@@ -49,16 +49,16 @@ function ErrorFallback({ error, resetError }: { error: Error; resetError: () => 
   return (
     <View style={styles.container} testID="error-fallback">
       <View style={styles.content}>
-        <Text style={styles.title}>Something went wrong</Text>
-        <Text style={styles.message}>Please reload the app to continue.</Text>
-        {__DEV__ ? <Text style={styles.devMessage}>{error.message}</Text> : null}
+        <Text style={styles.title}>No hemos podido abrir esta pantalla</Text>
+        <Text style={styles.message}>Prueba a reabrir la pantalla. Si vuelve a fallar, puedes copiar el mensaje del error para que podamos corregirlo.</Text>
+        {(Platform.OS === "web" || __DEV__) ? <Text selectable style={styles.devMessage}>{error.name}: {error.message}</Text> : null}
         <Pressable
           onPress={handleReload}
           testID="error-fallback-reload"
           accessibilityRole="button"
           style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
         >
-          <Text style={styles.buttonText}>Reload app</Text>
+          <Text style={styles.buttonText}>Volver a intentar</Text>
         </Pressable>
         {__DEV__ ? (
           <Pressable onPress={() => setShowDetails((v) => !v)} accessibilityRole="button" hitSlop={8}>
