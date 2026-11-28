@@ -60,7 +60,7 @@ export function OnaMascot({size=44,onPress,testID="ona-mascot",state="idle"}:Pro
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(()=>{});
     onPress?.();
   };
-  const display = size >= 60 || Platform.OS === "web" ? (
+  const display = size >= 60 && Platform.OS !== "web" ? (
     <WebView
       testID={testID+"-visual"}
       source={{html}}
