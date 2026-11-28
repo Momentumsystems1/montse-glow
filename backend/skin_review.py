@@ -89,7 +89,23 @@ async def discard_photo(cid: str, user: dict = Depends(S.current_user)):
 def client_report(rec: dict | None):
     if not rec:
         return None
-    return {k: rec.get(k) for k in ["id", "status", "created_at", "expires_at", "quality", "stage", "schema_version"]} | {"final": rec.get("final") if rec.get("status") == "validated" else None}
+    # Only surface the six strictly descriptive visual categories for the account owner.
+    # This is unverified computer-generated observation, NEVER professional validation.
+    preliminary = None
+    if rec.get("status") == "pending_review" and isinstance(rec.get("report"), dict):
+        items = rec["report"].get("observations") or []
+        allowed = {"imperfecciones", "rojeces", "manchas_tono", "lineas", "textura", "brillos"}
+        preliminary = [
+            {"category": item.get("category"), "visibility": item.get("visibility"),
+             "area": (item.get("area") or "")[:100],
+             "evidence": (item.get("evidence") or "")[:400],
+             "limitation": (item.get("limitation") or "")[:300]}
+            for item in items if item.get("category") in allowed
+        ][:6]
+    return {k: rec.get(k) for k in ["id", "status", "created_at", "expires_at", "quality", "stage", "schema_version"]} | {
+        "final": rec.get("final") if rec.get("status") == "validated" else None,
+        "preliminary": preliminary
+    }
 
 async def generate_report(aid: str, capture: dict, answers: dict):
     try:
