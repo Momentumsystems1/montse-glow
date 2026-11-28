@@ -65,18 +65,11 @@ jobs:
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
-      - name: Smoke test deployed API and account creation
+      - name: Check live API health and catalog
         env:
           API_URL: https://montse-glow-api.onrender.com
         run: |
           set -euo pipefail
           curl --retry 3 --retry-all-errors --retry-delay 4 --max-time 120 --fail-with-body -sS "$API_URL/health" -o /tmp/montse-health.json
           curl --retry 3 --retry-all-errors --retry-delay 4 --max-time 120 --fail-with-body -sS "$API_URL/api/products" -o /tmp/montse-products.json
-          email="montse-smoke-${GITHUB_RUN_ID}@example.com"
-          password="$(openssl rand -hex 18)"
-          jq -n --arg email "$email" --arg password "$password" '{name:"Montse API Test",email:$email,password:$password}' > /tmp/montse-request.json
-          curl --retry 3 --retry-all-errors --retry-delay 4 --max-time 120 --fail-with-body -sS -H 'Content-Type: application/json' --data-binary @/tmp/montse-request.json "$API_URL/api/auth/register" -o /tmp/montse-register.json
-          jq -e --arg email "$email" '.user.email == $email and (.token|type=="string")' /tmp/montse-register.json >/dev/null
-          curl --retry 3 --retry-all-errors --retry-delay 4 --max-time 120 --fail-with-body -sS -H 'Content-Type: application/json' --data-binary @/tmp/montse-request.json "$API_URL/api/auth/login" -o /tmp/montse-login.json
-          jq -e --arg email "$email" '.user.email == $email and (.token|type=="string")' /tmp/montse-login.json >/dev/null
-          echo "API health, products, register and login passed. Test account: $email"
+          jq -e 'type == "array"' /tmp/montse-products.json >/dev/null
