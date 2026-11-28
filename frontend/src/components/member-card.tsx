@@ -1,114 +1,125 @@
-// Tarjeta de socia con material realista por nivel: marfil, plata, oro y platino.
-import React, { useEffect, useState } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+// Tarjeta de socia estática. Sin rotaciones, contadores ni efectos animados.
+import React from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Feather from "@/src/components/icon";
-import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from "react-native-reanimated";
-import { Counter } from "@/src/components/fx";
 import { fonts, materials } from "@/src/theme";
 
-const RATIO = 1.586; // proporción de una tarjeta real
-const LINES = Array.from({ length: 54 }, (_, i) => {
-  const r = ((Math.sin(i * 91.7) * 43758.5453) % 1 + 1) % 1;
-  return { o: 0.25 + r * 0.75, light: i % 2 === 0, h: r > 0.8 ? 2 : 1 };
-});
-const SPRING = { damping: 14, stiffness: 120 };
+const TIER_LABELS = ["Marfil", "Plata", "Oro", "Platino"];
 
-export function MemberCard({ name, points, tier, since, testID }: { name: string; points: number; tier: string; since?: string; testID?: string }) {
-  const m = materials[tier as keyof typeof materials] || materials.Marfil;
-  const [w, setW] = useState(0);
-  const h = w / RATIO;
-  const idle = useSharedValue(0);
-  const tx = useSharedValue(0); // inclinación por el dedo: -1..1
-  const ty = useSharedValue(0);
-
-  useEffect(() => {
-    idle.set(withRepeat(withTiming(1, { duration: 4200, easing: Easing.inOut(Easing.sin) }), -1, true));
-  }, [idle]);
-
-  const tilt = (x: number, y: number) => {
-    if (!w) return;
-    tx.set(withSpring(Math.max(-1, Math.min(1, (x / w) * 2 - 1)), SPRING));
-    ty.set(withSpring(Math.max(-1, Math.min(1, (y / h) * 2 - 1)), SPRING));
-  };
-  const rest = () => {
-    tx.set(withSpring(0, SPRING));
-    ty.set(withSpring(0, SPRING));
-  };
-
-  const card = useAnimatedStyle(() => {
-    const sway = (idle.value - 0.5) * 2; // -1..1
-    return { transform: [{ perspective: 900 }, { rotateY: `${tx.value * 12 + sway * 4}deg` }, { rotateX: `${-ty.value * 9 + sway * 1.5}deg` }] };
-  });
-  // El reflejo recorre la tarjeta según su inclinación, como la luz sobre un material real
-  const glare = useAnimatedStyle(() => {
-    const k = Math.max(-1, Math.min(1, tx.value + (idle.value - 0.5) * 1.4));
-    return { transform: [{ translateX: interpolate(k, [-1, 1], [-w * 0.75, w * 0.75]) }, { rotate: "20deg" }], opacity: 0.55 + Math.abs(k) * 0.45 };
-  });
-
-  const emboss = { textShadowColor: m.emboss, textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 0.5 };
-  const web: any = Platform.OS === "web" ? { onPointerMove: (e: any) => tilt(e.nativeEvent.offsetX, e.nativeEvent.offsetY), onPointerLeave: rest } : {};
+export function MemberCard({ name, points, tier, since, testID }: {
+  name: string;
+  points: number;
+  tier: string;
+  since?: string;
+  testID?: string;
+}) {
+  const level = TIER_LABELS.includes(tier) ? tier : "Marfil";
+  const m = materials[level as keyof typeof materials];
+  const titleColor = m.ink;
+  const mutedColor = m.inkSoft;
+  const memberSince = since && /^\\d{4}-\\d{2}/.test(since)
+    ? `DESDE ${since.slice(5, 7)}/${since.slice(2, 4)}`
+    : "MIEMBRO DEL CLUB";
 
   return (
-    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height: h || 200 }}>
-      {w ? (
-        <Animated.View
-          testID={testID}
-          {...web}
-          onTouchStart={(e) => tilt(e.nativeEvent.locationX, e.nativeEvent.locationY)}
-          onTouchMove={(e) => tilt(e.nativeEvent.locationX, e.nativeEvent.locationY)}
-          onTouchEnd={rest}
-          onTouchCancel={rest}
-          style={[{ width: w, height: h, borderRadius: 18, boxShadow: `0 18px 34px ${m.shadow}, 0 3px 6px ${m.shadow}` }, card]}
-        >
-          <View style={[styles.face, { borderTopColor: m.edgeLight, borderLeftColor: m.edgeLight, borderBottomColor: m.edgeDark, borderRightColor: m.edgeDark }]} pointerEvents="none">
-            <LinearGradient colors={m.base as any} locations={[0, 0.28, 0.5, 0.76, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-            {/* textura del material: cepillado del metal / veta del marfil */}
-            <View style={[StyleSheet.absoluteFill, { justifyContent: "space-between", opacity: m.grain }]}>
-              {LINES.map((l, i) => <View key={i} style={{ height: l.h, opacity: l.o, backgroundColor: l.light ? m.edgeLight : m.edgeDark }} />)}
-            </View>
-            <LinearGradient colors={[m.clear, m.sheenSoft, m.clear]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={[StyleSheet.absoluteFill, { height: "55%" }]} />
-            <Animated.View style={[{ position: "absolute", top: -h * 0.5, bottom: -h * 0.5, left: w * 0.3, width: w * 0.4 }, glare]}>
-              <LinearGradient colors={[m.clear, m.sheen, m.clear]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
-            </Animated.View>
+    <View testID={testID} style={[styles.shell, { borderColor: m.edgeDark, shadowColor: m.shadow }]}>
+      <LinearGradient
+        colors={m.base as [string, string, string, string, string]}
+        locations={[0, 0.25, 0.53, 0.77, 1]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <View pointerEvents="none" style={[styles.innerBorder, { borderColor: m.edgeLight }]} />
+      <View pointerEvents="none" style={[styles.accentLine, { backgroundColor: m.edgeDark, opacity: 0.55 }]} />
+      <View pointerEvents="none" style={[styles.cornerArc, { borderColor: m.edgeLight }]} />
 
-            <View style={styles.content}>
-              <View style={styles.rowBetween}>
-                <View>
-                  <Text style={[styles.brand, { color: m.ink }, emboss]}>MONTSE JIMÉNEZ</Text>
-                  <Text style={[styles.sub, { color: m.inkSoft }]}>CLUB DE ESTÉTICA</Text>
-                </View>
-                <View style={styles.tier} testID="home-tier">
-                  <Feather name="award" size={15} color={m.ink} />
-                  <Text style={[styles.tierText, { color: m.ink }, emboss]}>{tier}</Text>
-                </View>
-              </View>
-
-              <View>
-                <Text style={[styles.sub, { color: m.inkSoft, marginBottom: 2 }]}>SOCIA{since ? ` DESDE ${since.slice(5, 7)}/${since.slice(2, 4)}` : ""}</Text>
-                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[styles.name, { color: m.ink }, emboss]} testID="home-greeting">{name}</Text>
-              </View>
-
-              <View style={styles.points}>
-                <Counter value={points} size={30} style={[{ color: m.ink }, emboss]} testID="home-points" />
-                <Text style={[styles.sub, { color: m.inkSoft, marginBottom: 5 }]}>PUNTOS</Text>
-              </View>
-            </View>
+      <View style={styles.content}>
+        <View style={styles.top}>
+          <View style={styles.brandWrap}>
+            <Text style={[styles.brand, { color: titleColor }]}>MONTSE JIMÉNEZ</Text>
+            <Text style={[styles.subtitle, { color: mutedColor }]}>CLUB DE ESTÉTICA</Text>
           </View>
-        </Animated.View>
-      ) : null}
+          <View style={[styles.seal, { borderColor: m.edgeDark, backgroundColor: m.sheenSoft }]}>
+            <Text style={[styles.sealLetter, { color: titleColor }]}>M</Text>
+            <View style={[styles.sealDot, { backgroundColor: titleColor }]} />
+          </View>
+        </View>
+
+        <View style={styles.center}>
+          <Text style={[styles.memberLabel, { color: mutedColor }]}>{memberSince}</Text>
+          <Text testID="home-greeting" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65} style={[styles.name, { color: titleColor }]}>
+            {name}
+          </Text>
+        </View>
+
+        <View style={styles.bottom}>
+          <View>
+            <Text style={[styles.smallLabel, { color: mutedColor }]}>SALDO DE PUNTOS</Text>
+            <Text testID="home-points" style={[styles.points, { color: titleColor }]}>{Number(points || 0).toLocaleString("es-ES")}</Text>
+          </View>
+          <View testID="home-tier" style={styles.levelWrap}>
+            <Feather name="award" size={16} color={titleColor} />
+            <Text style={[styles.level, { color: titleColor }]}>{level}</Text>
+          </View>
+        </View>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  face: { flex: 1, borderRadius: 18, overflow: "hidden", borderWidth: 1.5 },
-  content: { flex: 1, padding: 18, justifyContent: "space-between" },
-  rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: 12 },
-  brand: { fontFamily: fonts.text, fontSize: 11, letterSpacing: 3.2, fontWeight: "600" },
-  sub: { fontFamily: fonts.text, fontSize: 8.5, letterSpacing: 1.8, marginTop: 2 },
-  tier: { flexDirection: "row", alignItems: "center", gap: 5 },
-  tierText: { fontFamily: fonts.displayItalic, fontSize: 24, lineHeight: 26 },
-  points: { flexDirection: "row", alignItems: "flex-end", gap: 6 },
-  name: { fontFamily: fonts.displaySemi, fontSize: 34, lineHeight: 40, letterSpacing: -0.6 },
+  shell: {
+    width: "100%",
+    maxWidth: 520,
+    alignSelf: "center",
+    aspectRatio: 1.586,
+    minHeight: 205,
+    borderRadius: 19,
+    borderWidth: 1,
+    overflow: "hidden",
+    shadowOpacity: 0.17,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 7 },
+    elevation: 3,
+    backgroundColor: "#F5EBDD",
+  },
+  innerBorder: {
+    position: "absolute",
+    top: 6, right: 6, bottom: 6, left: 6,
+    borderRadius: 14, borderWidth: 1, opacity: 0.75,
+  },
+  accentLine: {
+    position: "absolute", bottom: 15, left: 20,
+    width: 44, height: 2, borderRadius: 1,
+  },
+  cornerArc: {
+    position: "absolute", top: -82, right: -74,
+    width: 230, height: 230, borderWidth: 1,
+    borderRadius: 115, opacity: 0.35,
+  },
+  content: {
+    flex: 1, paddingTop: 21, paddingHorizontal: 23, paddingBottom: 21,
+    justifyContent: "space-between",
+  },
+  top: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" },
+  brandWrap: { flexShrink: 1, paddingTop: 3 },
+  brand: { fontFamily: fonts.text, fontSize: 12, fontWeight: "700", letterSpacing: 2.1 },
+  subtitle: { fontFamily: fonts.text, fontSize: 8, letterSpacing: 2.5, marginTop: 5 },
+  seal: {
+    width: 51, height: 51, borderWidth: 1,
+    borderRadius: 26, alignItems: "center", justifyContent: "center",
+    marginLeft: 12,
+  },
+  sealLetter: { fontFamily: fonts.displaySemi, fontSize: 24, lineHeight: 27 },
+  sealDot: { width: 3, height: 3, borderRadius: 2, marginTop: -4 },
+  center: { paddingVertical: 6 },
+  memberLabel: { fontFamily: fonts.text, fontSize: 9, letterSpacing: 1.7 },
+  name: { fontFamily: fonts.displaySemi, fontSize: 30, lineHeight: 37, marginTop: 3 },
+  bottom: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" },
+  smallLabel: { fontFamily: fonts.text, fontSize: 8, letterSpacing: 1.6 },
+  points: { fontFamily: fonts.displaySemi, fontSize: 25, lineHeight: 29, marginTop: 1 },
+  levelWrap: { flexDirection: "row", alignItems: "center", gap: 5, paddingBottom: 5 },
+  level: { fontFamily: fonts.displayItalic, fontSize: 23, lineHeight: 26 },
 });
