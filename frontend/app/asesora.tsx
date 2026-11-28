@@ -28,6 +28,9 @@ export default function Asesora() {
   const [text, setText] = useState("");
   const [photo, setPhoto] = useState<Picked | null>(null);
   const [sending, setSending] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const onaMood = sending ? "think" : speaking ? "alive" : focused || text ? "listen" : undefined;
   const [perm, setPerm] = useState<null | { kind: "camera" | "library"; blocked: boolean }>(null);
   const listRef = useRef<FlatList>(null);
   const msgs = q.data?.messages || [];
@@ -74,6 +77,8 @@ export default function Asesora() {
       setText("");
       setPhoto(null);
       await q.refetch();
+      setSpeaking(true);
+      setTimeout(() => setSpeaking(false), 3500);
       setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 300);
     } catch (e: any) {
       toast(e.message, "error");
@@ -146,7 +151,7 @@ export default function Asesora() {
           <Eyebrow>Tu asistente virtual</Eyebrow>
           <Display size={22}>Ona</Display>
         </View>
-        <OnaMascot size={44} onPress={() => {}} testID="advisor-header-ona" mood={sending ? "think" : undefined} />
+        <OnaMascot size={44} onPress={() => {}} testID="advisor-header-ona" mood={onaMood} />
       </View>
       <KeyboardAvoidingView behavior="translate-with-padding" style={{ flex: 1 }}>
         {q.isLoading ? <Loading /> : (
@@ -159,7 +164,7 @@ export default function Asesora() {
             contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
             ListEmptyComponent={
               <View style={styles.empty} testID="advisor-empty">
-                <OnaMascot size={104} onPress={() => {}} testID="advisor-ona-mascot" />
+                <OnaMascot size={104} onPress={() => {}} testID="advisor-ona-mascot" mood={onaMood} />
                 <Display size={28} style={{ textAlign: "center" }}>Hola, soy Ona</Display>
                 <Body muted style={{ textAlign: "center" }}>Tu asistente virtual de piel. Envíame una foto con luz natural o cuéntame qué te preocupa y te respondo al momento.</Body>
                 <Body size={13} weight="600" style={{ textAlign: "center", color: colors.brand }}>Mis respuestas son provisionales: no son definitivas hasta que Montse las aprueba.</Body>
@@ -178,7 +183,7 @@ export default function Asesora() {
           <View style={styles.inputRow}>
             <IconButton name="camera" testID="advisor-camera-button" onPress={() => askPhoto("camera")} />
             <IconButton name="image" testID="advisor-gallery-button" onPress={() => askPhoto("library")} />
-            <TextInput testID="advisor-text-input" value={text} onChangeText={setText} placeholder="Escríbele a Ona..." placeholderTextColor={colors.muted} style={styles.input} multiline />
+            <TextInput testID="advisor-text-input" value={text} onChangeText={setText} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} placeholder="Escríbele a Ona..." placeholderTextColor={colors.muted} style={styles.input} multiline />
             <PressableScale testID="advisor-send-button" onPress={send} disabled={sending || (!text.trim() && !photo)} style={[styles.send, (!text.trim() && !photo) && { opacity: 0.4 }]}>
               <Feather name={sending ? "loader" : "arrow-up"} size={20} color={colors.onBrandPrimary} />
             </PressableScale>

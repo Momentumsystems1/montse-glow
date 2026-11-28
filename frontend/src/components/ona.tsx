@@ -73,16 +73,22 @@ function Tracer({ g, size, start, fast, energy }: { g: ReturnType<typeof diamond
   );
 }
 
-// Masa de luz que gira despacio dentro del orbe; varias superpuestas dan el movimiento orgánico
-function Blob({ size, color, r, s, ms, dir, energy }: { size: number; color: string; r: number; s: number; ms: number; dir: number; energy: SharedValue<number> }) {
+type Mood = keyof typeof onaMoods;
+type Motion = { energy: SharedValue<number>; spin: SharedValue<number>; voice: SharedValue<number> };
+
+// Masa de luz líquida: gira, se estira y se encoge; varias superpuestas dan el movimiento orgánico
+function Blob({ size, color, r, s, ms, dir, m }: { size: number; color: string; r: number; s: number; ms: number; dir: number; m: Motion }) {
   const t = useSharedValue(0);
   const pulse = useSharedValue(0);
   useEffect(() => {
     t.set(withRepeat(withTiming(1, { duration: ms, easing: Easing.linear }), -1, false));
     pulse.set(withRepeat(withTiming(1, { duration: ms * 0.37, easing: Easing.inOut(Easing.sin) }), -1, true));
   }, [t, pulse, ms]);
-  const spin = useAnimatedStyle(() => ({ transform: [{ rotate: `${dir * (t.value * 360 + energy.value * 300)}deg` }] }));
-  const blob = useAnimatedStyle(() => ({ opacity: 0.55 + pulse.value * 0.3 + energy.value * 0.15, transform: [{ scale: 0.8 + pulse.value * 0.35 + energy.value * 0.5 }] }));
+  const spin = useAnimatedStyle(() => ({ transform: [{ rotate: `${dir * (t.value * 360 + m.energy.value * 300 + m.spin.value * 360)}deg` }] }));
+  const blob = useAnimatedStyle(() => {
+    const k = 0.8 + m.energy.value * 0.5 + m.voice.value * 0.45;
+    return { opacity: 0.55 + pulse.value * 0.3 + m.energy.value * 0.15, transform: [{ scaleX: k + pulse.value * 0.45 }, { scaleY: k + (1 - pulse.value) * 0.3 }] };
+  });
   const d = size * s;
   return (
     <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, top: 0, width: size, height: size }, spin]}>
@@ -91,33 +97,96 @@ function Blob({ size, color, r, s, ms, dir, energy }: { size: number; color: str
   );
 }
 
-// Ona, la asistente inteligente de Montse: un orbe vivo (luz líquida que respira) bajo la geometría quieta del diamante.
-export function OnaMascot({ size = 44, onPress, testID = "ona-mascot", mood }: { size?: number; onPress?: () => void; testID?: string; mood?: keyof typeof onaMoods }) {
+// Una capa de color por estado; se funden entre sí para que el cambio de color sea líquido
+function Palette({ size, pal, on, m }: { size: number; pal: string[]; on: boolean; m: Motion }) {
+  const o = useSharedValue(on ? 1 : 0);
+  useEffect(() => { o.set(withTiming(on ? 1 : 0, { duration: 700, easing: Easing.inOut(Easing.quad) })); }, [on, o]);
+  const st = useAnimatedStyle(() => ({ opacity: o.value }));
+  return (
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, st]}>
+      <Blob size={size} color={pal[0]} r={0.2} s={0.34} ms={9000} dir={1} m={m} />
+      <Blob size={size} color={pal[1]} r={0.24} s={0.28} ms={13000} dir={-1} m={m} />
+      <Blob size={size} color={pal[2]} r={0.14} s={0.36} ms={17000} dir={1} m={m} />
+      <Blob size={size} color={pal[3]} r={0.27} s={0.22} ms={11000} dir={-1} m={m} />
+    </Animated.View>
+  );
+}
+
+// Halo exterior del color del estado, con forma irregular que gira
+function Halo({ size, pal, on, style }: { size: number; pal: string[]; on: boolean; style: any }) {
+  const o = useSharedValue(on ? 1 : 0);
+  useEffect(() => { o.set(withTiming(on ? 1 : 0, { duration: 700 })); }, [on, o]);
+  const st = useAnimatedStyle(() => ({ opacity: o.value }));
+  const d = size * 0.84;
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: "absolute", left: size * 0.08, top: size * 0.08, width: d, height: d }, st]}>
+      <Animated.View style={[{ width: d, height: d, borderTopLeftRadius: d * 0.62, borderTopRightRadius: d * 0.44, borderBottomRightRadius: d * 0.6, borderBottomLeftRadius: d * 0.46, boxShadow: `0 0 ${size * 0.4}px ${size * 0.1}px ${pal[0]}, 0 0 ${size * 0.25}px ${size * 0.04}px ${pal[1]}` }, style]} />
+    </Animated.View>
+  );
+}
+
+const MOODS: Mood[] = ["calm", "listen", "think", "alive"];
+
+// Ona, la asistente de Montse: un orbe de luz líquida bajo la geometría quieta del diamante.
+// mood: "listen" (escucha: ondas turquesa hacia dentro), "think" (piensa: remolino violeta), "alive" (responde: late en magentas como una voz)
+export function OnaMascot({ size = 44, onPress, testID = "ona-mascot", mood }: { size?: number; onPress?: () => void; testID?: string; mood?: Mood }) {
   const { colors } = useTheme();
   const g = useMemo(() => diamond(size), [size]);
   const fast = useRef(false);
-  const [touched, setTouched] = useState<keyof typeof onaMoods | null>(null);
-  const pal = onaMoods[touched || mood || "calm"];
+  const [touched, setTouched] = useState<Mood | null>(null);
+  const cur: Mood = touched || mood || "calm";
   const breathe = useSharedValue(0);
   const energy = useSharedValue(0);
   const burst = useSharedValue(0);
   const press = useSharedValue(1);
+  const spin = useSharedValue(0);
+  const voice = useSharedValue(0);
+  const ring = useSharedValue(0);
+  const turn = useSharedValue(0);
+  const m = useMemo(() => ({ energy, spin, voice }), [energy, spin, voice]);
 
   useEffect(() => {
     breathe.set(withRepeat(withTiming(1, { duration: 2600, easing: Easing.inOut(Easing.sin) }), -1, true));
-  }, [breathe]);
+    turn.set(withRepeat(withTiming(1, { duration: 14000, easing: Easing.linear }), -1, false));
+  }, [breathe, turn]);
 
-  const aura = useAnimatedStyle(() => ({ opacity: 0.3 + breathe.value * 0.3 + energy.value * 0.4, transform: [{ scale: 1 + breathe.value * 0.06 + energy.value * 0.18 }] }));
-  const orb = useAnimatedStyle(() => ({ transform: [{ scale: press.value * (1 + breathe.value * 0.025) }] }));
-  const core = useAnimatedStyle(() => ({ opacity: energy.value * 0.85, transform: [{ scale: 0.5 + energy.value * 0.9 }] }));
+  useEffect(() => {
+    const ease = Easing.inOut(Easing.sin);
+    fast.current = cur === "think" || cur === "alive";
+    // pensar: remolino continuo
+    if (cur === "think") {
+      spin.set(0);
+      spin.set(withRepeat(withTiming(1, { duration: 1600, easing: Easing.linear }), -1, false));
+    } else spin.set(withTiming(Math.ceil(spin.get()), { duration: 700, easing: Easing.out(Easing.cubic) }));
+    // responder: late con el ritmo irregular de una voz
+    if (cur === "alive") {
+      const beats = [1, 0.25, 0.7, 0.1, 0.9, 0.4, 0.6, 0];
+      voice.set(withRepeat(withSequence(...beats.map((v, i) => withTiming(v, { duration: 150 + ((i * 53) % 130), easing: ease }))), -1, false));
+    } else voice.set(withTiming(0, { duration: 500 }));
+    // escuchar: ondas que entran hacia el centro
+    if (cur === "listen") {
+      ring.set(0);
+      ring.set(withRepeat(withTiming(1, { duration: 1500, easing: Easing.out(Easing.quad) }), -1, false));
+    } else ring.set(withTiming(0, { duration: 300 }));
+  }, [cur, spin, voice, ring]);
+
+  const aura = useAnimatedStyle(() => ({
+    opacity: 0.3 + breathe.value * 0.3 + energy.value * 0.4 + voice.value * 0.4,
+    transform: [{ rotate: `${turn.value * 360 + spin.value * 360}deg` }, { scaleX: 1 + breathe.value * 0.08 + energy.value * 0.18 + voice.value * 0.16 }, { scaleY: 1 + (1 - breathe.value) * 0.06 + energy.value * 0.18 + voice.value * 0.1 }],
+  }));
+  const orb = useAnimatedStyle(() => ({ transform: [{ scaleX: press.value * (1 + breathe.value * 0.025 + voice.value * 0.05) }, { scaleY: press.value * (1 + breathe.value * 0.025 - voice.value * 0.02) }] }));
+  const core = useAnimatedStyle(() => ({ opacity: energy.value * 0.85 + voice.value * 0.45, transform: [{ scale: 0.5 + energy.value * 0.9 + voice.value * 0.5 }] }));
   const wave = useAnimatedStyle(() => ({ opacity: burst.value > 0 ? 0.8 * (1 - burst.value) : 0, transform: [{ scale: 0.3 + burst.value }] }));
+  const ripple = useAnimatedStyle(() => ({ opacity: Math.sin(Math.PI * ring.value) * 0.8, transform: [{ scale: 1 - ring.value * 0.7 }] }));
+  const ripple2 = useAnimatedStyle(() => {
+    const v = (ring.value + 0.5) % 1;
+    return { opacity: ring.value > 0 ? Math.sin(Math.PI * v) * 0.6 : 0, transform: [{ scale: 1 - v * 0.7 }] };
+  });
 
   const tap = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-    fast.current = true;
     setTouched("alive");
-    setTimeout(() => setTouched("think"), 900);
-    setTimeout(() => { fast.current = false; setTouched(null); }, 2200);
+    setTimeout(() => setTouched(null), 1400);
     press.set(withSequence(withTiming(0.9, { duration: 110 }), withSpring(1, { damping: 6, stiffness: 140 })));
     energy.set(withSequence(withTiming(1, { duration: 350, easing: Easing.out(Easing.cubic) }), withTiming(0, { duration: 1700, easing: Easing.inOut(Easing.quad) })));
     burst.set(withSequence(withTiming(0, { duration: 0 }), withTiming(1, { duration: 800, easing: Easing.out(Easing.cubic) }), withTiming(0, { duration: 0 })));
@@ -127,13 +196,11 @@ export function OnaMascot({ size = 44, onPress, testID = "ona-mascot", mood }: {
   const w = Math.max(0.5, size * 0.008);
   const body = (
     <View style={{ width: size, height: size }}>
-      <Animated.View pointerEvents="none" style={[{ position: "absolute", left: size * 0.08, top: size * 0.08, width: size * 0.84, height: size * 0.84, borderRadius: size, boxShadow: `0 0 ${size * 0.4}px ${size * 0.1}px ${pal[0]}, 0 0 ${size * 0.25}px ${size * 0.04}px ${pal[1]}` }, aura]} />
+      {MOODS.map((k) => <Halo key={k} size={size} pal={onaMoods[k]} on={cur === k} style={aura} />)}
       <Animated.View style={[{ width: size, height: size, borderRadius: size / 2, overflow: "hidden" }, orb]}>
         <LinearGradient colors={[colors.orbTop, colors.orbBottom]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} />
-        <Blob size={size} color={pal[0]} r={0.2} s={0.34} ms={9000} dir={1} energy={energy} />
-        <Blob size={size} color={pal[1]} r={0.24} s={0.28} ms={13000} dir={-1} energy={energy} />
-        <Blob size={size} color={pal[2]} r={0.14} s={0.36} ms={17000} dir={1} energy={energy} />
-        <Blob size={size} color={pal[3]} r={0.27} s={0.22} ms={11000} dir={-1} energy={energy} />
+        {MOODS.map((k) => <Palette key={k} size={size} pal={onaMoods[k]} on={cur === k} m={m} />)}
+        {[ripple, ripple2].map((st, i) => <Animated.View key={i} pointerEvents="none" style={[{ position: "absolute", left: 0, top: 0, width: size, height: size, borderRadius: size / 2, borderWidth: Math.max(1, size * 0.03), borderColor: colors.onSurfaceInverse }, st]} />)}
         <Animated.View pointerEvents="none" style={[{ position: "absolute", left: size * 0.3, top: size * 0.3, width: size * 0.4, height: size * 0.4, borderRadius: size, backgroundColor: colors.onSurfaceInverse, boxShadow: `0 0 ${size * 0.3}px ${size * 0.12}px ${colors.brandSecondary}` }, core]} />
         <View pointerEvents="none" style={{ position: "absolute", left: size * 0.04, top: size * 0.04, width: size * 0.92, height: size * 0.92, borderRadius: size, borderWidth: w, borderColor: colors.brandSecondary, opacity: 0.7 }} />
         {g.edges.map(([a, b], i) => {

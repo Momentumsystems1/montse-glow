@@ -64,3 +64,4 @@ App móvil (Expo + FastAPI + MongoDB) para el centro Montse Jiménez Estética: 
 - Producto: componentes con veredicto según tipo de piel (GET /api/products/{id}/ingredients) y aviso de desaconsejado.
 - Trayecto: geocodificación prioriza Barcelona cuando la dirección no indica ciudad (antes "Paseo de Gracia" resolvía en Salamanca → 884 km).
 - Pendiente: 12 errores TypeScript antiguos (tipos de theme.ts / FlatList), no afectan a la ejecución.
+- Ona con estados en la conversación (asesora.tsx → mood): listen (turquesa, ondas hacia dentro al escribir), think (violeta, remolino mientras se envía), alive (magenta, late como una voz 3,5 s al responder). Capas de color con fundido en ona.tsx.

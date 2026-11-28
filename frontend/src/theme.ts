@@ -75,7 +75,8 @@ export const materials = {
 // Colores de Ona según cómo se expresa (iguales en cualquier tema)
 export const onaMoods = {
   calm: ["#EDB24E", "#FCE5B4", "#E8973A", "#F6D08A"], // dorado: en reposo
-  think: ["#4FA3FF", "#7B6CFF", "#38D6E8", "#B58AE0"], // azules: escuchando o pensando
+  listen: ["#38D6E8", "#4FA3FF", "#7FE3D0", "#9CC8FF"], // turquesas y azules: escuchando
+  think: ["#7B6CFF", "#4FA3FF", "#B58AE0", "#5B4BD6"], // violetas y azules: pensando
   alive: ["#FF2E93", "#FF4D6D", "#C2415F", "#FF8A3D"], // magentas y rojos: respondiendo con energía
 };
 
