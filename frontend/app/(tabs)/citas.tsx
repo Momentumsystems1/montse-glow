@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
