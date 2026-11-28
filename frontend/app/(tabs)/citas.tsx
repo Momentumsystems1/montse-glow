@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Appointment, api } from "@/src/api";
+import { Appointment, Service, api } from "@/src/api";
 import { useApi } from "@/src/use-api";
-import { todayIso } from "@/src/brand";
+import { photo, todayIso } from "@/src/brand";
 import { Body, Button, Chip, Display, ErrorState, Eyebrow, Loading, PressableScale, StatusPill, eur, fmtDate, fmtLong } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
 import { PlanSection, TravelCard, WaitlistSection, addToCalendar } from "@/src/components/citas-extras";
@@ -21,6 +22,8 @@ export default function Citas() {
   const [tab, setTab] = useState<"next" | "past">("next");
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const q = useApi<Appointment[]>("/appointments/mine");
+  const services = useApi<Service[]>("/services");
+  const photoOf = (id: string) => (services.data || []).find((s) => s.id === id)?.image;
   const bottomChrome = insets.bottom + TAB_SPACE;
   const today = todayIso();
   const all = q.data || [];
