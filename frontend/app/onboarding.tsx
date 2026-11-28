@@ -5,14 +5,14 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { media } from "@/src/brand";
+import { ONBOARDING_PHOTOS } from "@/src/onboarding-photos";
 import { Body, Button, Display, Eyebrow } from "@/src/components/ui";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 const SLIDES = [
-  { img: "onb-asesora", eyebrow: "Conoce a Ona", title: "Una asistente que", accent: "escucha tu piel", body: "Envía una foto y cuéntale a Ona qué te preocupa. Te responde al momento y Montse revisa cada recomendación antes de darla por definitiva." },
-  { img: "onb-citas", eyebrow: "Agenda inteligente", title: "Tu cita perfecta,", accent: "en segundos", body: "Te proponemos los mejores momentos según tu tratamiento y la agenda del centro. Sin llamadas, sin esperas." },
-  { img: "onb-productos", eyebrow: "La línea Montse Jiménez", title: "El cuidado de cabina,", accent: "también en casa", body: "Tu rutina de mañana y noche con nuestra cosmética, puntos por cada visita y un regalo en tu cumpleaños." },
+  { img: ONBOARDING_PHOTOS.asesora, eyebrow: "Conoce a Ona", title: "Una asistente que", accent: "escucha tu piel", body: "Envía una foto y cuéntale a Ona qué te preocupa. Te responde al momento y Montse revisa cada recomendación antes de darla por definitiva." },
+  { img: ONBOARDING_PHOTOS.citas, eyebrow: "Agenda inteligente", title: "Tu cita perfecta,", accent: "en segundos", body: "Te proponemos los mejores momentos según tu tratamiento y la agenda del centro. Sin llamadas, sin esperas." },
+  { img: ONBOARDING_PHOTOS.productos, eyebrow: "La línea Montse Jiménez", title: "El cuidado de cabina,", accent: "también en casa", body: "Tu rutina de mañana y noche con nuestra cosmética, puntos por cada visita y un regalo en tu cumpleaños." },
 ];
 
 export default function Onboarding() {
@@ -27,7 +27,7 @@ export default function Onboarding() {
   return (
     <View style={styles.root} testID="onboarding-screen">
       <Animated.View key={`img-${i}`} entering={FadeIn.duration(500)} style={styles.imageWrap}>
-        <Image source={{ uri: media(s.img) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
+        <Image source={{ uri: s.img }} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
         <LinearGradient colors={[colors.veil, colors.surface]} locations={[0.6, 1]} style={StyleSheet.absoluteFill} />
       </Animated.View>
 
