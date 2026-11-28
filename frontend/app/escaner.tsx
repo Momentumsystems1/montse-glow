@@ -17,9 +17,9 @@ import { useToast } from "@/src/components/toast";
 import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export const VERDICT = {
-  apto: { label: "Apto para tu piel", icon: "check-circle", tone: "success" },
-  precaucion: { label: "Úsalo con precaución", icon: "alert-circle", tone: "warning" },
-  no_recomendado: { label: "No recomendado para tu piel", icon: "x-circle", tone: "error" },
+  apto: { label: "Sin objeciones detectadas · provisional", icon: "info", tone: "success" },
+  precaucion: { label: "Precauciones por revisar", icon: "alert-circle", tone: "warning" },
+  no_recomendado: { label: "Posible incompatibilidad · consulta a Montse", icon: "alert-triangle", tone: "error" },
 } as const;
 
 export default function Escaner() {
