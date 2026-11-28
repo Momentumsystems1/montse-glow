@@ -16,11 +16,12 @@ import { useToast } from "@/src/components/toast";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 const CATS = ["Faciales", "Corporales", "Rituales", "Depilación"];
+const ASSESSMENT = "Valoración inicial de la piel";
 type Sel = Slot & { date: string };
 
 export default function Reservar() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ service?: string; reschedule?: string; date?: string; category?: string }>();
+  const params = useLocalSearchParams<{ service?: string; reschedule?: string; date?: string; category?: string; intent?: string }>();
   const insets = useSafeAreaInsets();
   const styles = useStyles();
   const { colors } = useTheme();
@@ -33,6 +34,8 @@ export default function Reservar() {
   const [cat, setCat] = useState(() => params.category === "Depilación" ? "Depilación" : "Faciales");
   const [picked, setPicked] = useState<Service[]>([]);
   const service = picked[0] ?? null;
+  const diagnosticIntent = params.intent === "diagnostico";
+  const assessmentSelected = service?.name === ASSESSMENT;
   const ids = picked.map((p) => p.id).join(",");
   const totalMin = picked.reduce((n, p) => n + p.duration, 0);
   const totalEur = picked.reduce((n, p) => n + p.price, 0);
@@ -52,7 +55,7 @@ export default function Reservar() {
   useEffect(() => {
     if (service || !services.data) return;
     const wanted = params.service || (old as any)?.service_id;
-    const s = services.data.find((x) => x.id === wanted);
+    const s = diagnosticIntent ? services.data.find((x) => x.name === ASSESSMENT) : services.data.find((x) => x.id === wanted);
     if (s) {
       setPicked([s]);
       setStep(2);
@@ -62,7 +65,7 @@ export default function Reservar() {
         setDay(params.date);
       }
     }
-  }, [services.data, params.service, params.date, old, service]);
+  }, [services.data, params.service, params.date, old, service, diagnosticIntent]);
 
   const staffQS = staffId ? `&staff_id=${staffId}` : "";
   const monthKey = `${ym.y}-${String(ym.m).padStart(2, "0")}`;
@@ -89,7 +92,7 @@ export default function Reservar() {
 
   const back = () => {
     if (step === 3) return setStep(2);
-    if (step === 2 && !params.reschedule && !params.service) {
+    if (step === 2 && !params.reschedule && !params.service && !diagnosticIntent) {
       setSel(null);
       setDay(null);
       return setStep(1);
@@ -181,13 +184,14 @@ export default function Reservar() {
     );
 
   const titles = { 1: "Elige tu tratamiento", 2: "Día y hora", 3: "Confirma tu cita" };
+  const assessmentPrice = "Precio pendiente de confirmar";
 
   return (
     <View style={styles.root} testID="booking-screen">
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <IconButton name={step === 1 ? "x" : "arrow-left"} testID="booking-back-button" onPress={back} />
         <View style={{ flex: 1, alignItems: "center" }}>
-          <Body size={15} weight="600" testID="booking-step-title">{params.reschedule ? "Cambiar cita" : titles[step]}</Body>
+          <Body size={15} weight="600" testID="booking-step-title">{params.reschedule ? "Cambiar cita" : diagnosticIntent ? "Valoración de piel · " + (step === 1 ? "Preparando agenda" : titles[step]) : titles[step]}</Body>
         </View>
         <View style={{ width: 44 }} />
       </View>
@@ -202,7 +206,8 @@ export default function Reservar() {
           </ScrollView>
           {services.isLoading ? <Loading /> : (
             <ScrollView contentContainerStyle={{ padding: spacing.xl, paddingTop: 0, gap: spacing.md, paddingBottom: spacing.xl }}>
-              <Body size={13} muted>Puedes combinar hasta 3 tratamientos en una misma visita: buscamos un hueco seguido para todos.</Body>
+              <Body size={13} muted>{diagnosticIntent ? "Preparando una valoración presencial de tu piel. No es una reserva de tratamiento." : "Puedes combinar hasta 3 tratamientos en una misma visita: buscamos un hueco seguido para todos."}</Body>
+              {diagnosticIntent && !(services.data || []).some((s) => s.name === ASSESSMENT) ? <Body muted>La valoración todavía no está habilitada en la agenda del centro. Actualiza el servidor para activar este servicio.</Body> : null}
               {(services.data || []).filter((s) => s.category === cat).map((s, i) => (
                 <Animated.View key={s.id} entering={FadeInDown.delay(i * 60)}>
                   <PressableScale testID={`booking-service-${s.id}`} onPress={() => toggleService(s)} style={[styles.service, picked.some((x) => x.id === s.id) && styles.serviceOn]}>
@@ -213,7 +218,7 @@ export default function Reservar() {
                       <View style={styles.meta}>
                         <Feather name="clock" size={12} color={colors.muted} />
                         <Body size={12} muted>{s.duration} min</Body>
-                        <Body size={14} weight="600" style={{ marginLeft: "auto" }}>{eur(s.price)}</Body>
+                        <Body size={14} weight="600" style={{ marginLeft: "auto" }}>{s.name === ASSESSMENT ? assessmentPrice : eur(s.price)}</Body>
                       </View>
                     </View>
                     <Feather name={picked.some((x) => x.id === s.id) ? "check-circle" : "plus-circle"} size={22} color={picked.some((x) => x.id === s.id) ? colors.brand : colors.border} />
@@ -226,7 +231,7 @@ export default function Reservar() {
             <View style={[styles.sticky, { paddingBottom: insets.bottom + spacing.md }]}>
               <View style={{ flex: 1 }}>
                 <Body size={12} muted testID="booking-picked-count">{picked.length} {picked.length === 1 ? "tratamiento" : "tratamientos"} · {totalMin} min</Body>
-                <Body size={15} weight="600">{eur(totalEur)}</Body>
+                <Body size={15} weight="600">{assessmentSelected ? assessmentPrice : eur(totalEur)}</Body>
               </View>
               <Button testID="booking-services-continue" title="Elegir día y hora" onPress={() => setStep(2)} />
             </View>
@@ -240,7 +245,7 @@ export default function Reservar() {
             <View style={[styles.padH, styles.chosen]}>
               <View style={{ flex: 1 }}>
                 <Display size={22}>{names}</Display>
-                <Body size={13} muted>{totalMin} min · {eur(totalEur)}</Body>
+                <Body size={13} muted>{totalMin} min · {assessmentSelected ? assessmentPrice : eur(totalEur)}</Body>
               </View>
             </View>
 
@@ -348,8 +353,8 @@ export default function Reservar() {
               ))}
               <View style={styles.confirmLine} />
               <View style={styles.rowBetween}>
-                <Body style={{ color: colors.border }}>Precio en el centro</Body>
-                <Display size={24} style={{ color: colors.onSurfaceInverse }}>{eur(totalEur)}</Display>
+                <Body style={{ color: colors.border }}>Precio de la valoración</Body>
+                <Display size={24} style={{ color: colors.onSurfaceInverse }}>{assessmentSelected ? assessmentPrice : eur(totalEur)}</Display>
               </View>
             </View>
             {sel.optimal ? (
@@ -359,10 +364,10 @@ export default function Reservar() {
               </View>
             ) : null}
             <Field testID="booking-notes-input" label="¿Algo que debamos saber? (opcional)" value={notes} onChangeText={setNotes} placeholder="Alergias, preferencias..." multiline style={{ minHeight: 88, paddingTop: spacing.md, textAlignVertical: "top" }} />
-            <Body size={12} muted>El centro revisa y confirma cada solicitud. Puedes cambiarla o cancelarla desde «Mis citas».</Body>
+            <Body size={12} muted>{assessmentSelected ? "Esta es una solicitud de valoración estética presencial, pendiente de confirmación por el centro. La duración es orientativa y el precio debe confirmarse antes de la cita; no se realiza ningún pago ahora." : "El centro revisa y confirma cada solicitud. Puedes cambiarla o cancelarla desde «Mis citas»."}</Body>
           </KeyboardAwareScrollView>
           <View style={[styles.sticky, { paddingBottom: insets.bottom + spacing.md }]}>
-            <Button testID="confirm-booking-button" title={params.reschedule ? "Solicitar cambio" : "Solicitar cita"} onPress={book} loading={busy} style={{ flex: 1 }} />
+            <Button testID="confirm-booking-button" title={params.reschedule ? "Solicitar cambio" : assessmentSelected ? "Solicitar valoración" : "Solicitar cita"} onPress={book} loading={busy} style={{ flex: 1 }} />
           </View>
         </>
       )}
