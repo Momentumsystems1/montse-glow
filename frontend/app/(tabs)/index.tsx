@@ -11,7 +11,7 @@ import { Appointment, Product, Promotion, Service, api } from "@/src/api";
 import { useApi } from "@/src/use-api";
 import { useCart } from "@/src/cart";
 import { storage } from "@/src/utils/storage";
-import { CATEGORY_PHOTOS, SKIN_TYPES, STOCK, img, labelOf, photo, todayIso } from "@/src/brand";
+import { CATEGORY_PHOTOS, SKIN_TYPES, STOCK, HERO, img, labelOf, photo, todayIso } from "@/src/brand";
 import { setChosenStaff, useChosenStaff } from "@/src/chosen-staff";
 import { Celebration, Counter, FlipCard, Progress, Rise, scrollY, useScrollDepth } from "@/src/components/fx";
 import { MemberCard } from "@/src/components/member-card";
@@ -124,6 +124,26 @@ export default function Home() {
             </PressableScale>
           </Rise>
         ) : null}
+
+        <Rise index={0} style={{ marginBottom: 8 }} testID="home-editorial-entry">
+          <View style={{ minHeight: 380, justifyContent: "flex-end", overflow: "hidden", backgroundColor: colors.orbBottom }}>
+            <Image source={{ uri: HERO }} accessibilityLabel="Montse Jiménez Estética, belleza y cuidado" contentFit="cover" contentPosition="center" style={StyleSheet.absoluteFill} />
+            <LinearGradient pointerEvents="none" colors={["rgba(30,14,21,0.10)", "rgba(25,11,19,0.35)", "rgba(25,11,19,0.93)"]} locations={[0,0.45,1]} style={StyleSheet.absoluteFill} />
+            <View style={{ paddingHorizontal: 26, paddingVertical: 28, gap: 12 }}>
+              <Body size={10} style={{ color: "#F4D6A9", letterSpacing: 2.2 }}>EL UNIVERSO MONTSE JIMÉNEZ</Body>
+              <Body style={{ color: "#FFFFFF", fontSize: 33, lineHeight: 39, fontWeight: "300", letterSpacing: -0.5 }}>Tu belleza, nuestra dedicación.</Body>
+              <Body size={13} style={{ color: "#F7E9DE", maxWidth: 350 }}>Cuidado personal, tratamientos y una selección de cosmética para acompañarte cada día.</Body>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, paddingTop: 6 }}>
+                <PressableScale testID="home-editorial-center" onPress={() => router.push("/tratamientos")} style={{ borderWidth: 1, borderColor: "#EAD5B2", paddingHorizontal: 17, paddingVertical: 13, backgroundColor: "#F0DEC1" }}>
+                  <Body size={11} weight="600" style={{ color: "#38271F", letterSpacing: 0.8 }}>CENTRO DE ESTÉTICA  ↗</Body>
+                </PressableScale>
+                <PressableScale testID="home-editorial-shop" onPress={() => router.push("/(tabs)/tienda")} style={{ borderWidth: 1, borderColor: "#EAD5B2", paddingHorizontal: 17, paddingVertical: 13, backgroundColor: "rgba(24,12,17,0.38)" }}>
+                  <Body size={11} weight="600" style={{ color: "#FFFFFF", letterSpacing: 0.8 }}>TIENDA INTELIGENTE  ↗</Body>
+                </PressableScale>
+              </View>
+            </View>
+          </View>
+        </Rise>
 
         <Rise style={[styles.pad, { gap: 6 }]} testID="home-team">
           <Eyebrow>¿Con quién quieres tratarte?</Eyebrow>
