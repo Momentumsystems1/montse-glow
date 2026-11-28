@@ -3,7 +3,7 @@ import { useFonts } from "expo-font";
 import { Stack, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { Linking, LogBox, Modal, Platform, StyleSheet, View } from "react-native";
+import { Linking, LogBox, Modal, Platform, StyleSheet, View, Text } from "react-native";
 import * as Notifications from "expo-notifications";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
@@ -113,6 +113,7 @@ export default function RootLayout() {
                       <Stack.Screen name="analisis" options={{ presentation: "modal" }} />
                     </Stack>
                     <OnaAssistant />
+                    {process.env.EXPO_PUBLIC_UI_PREVIEW === "true" ? <View pointerEvents="none" style={styles.previewLabel}><Text style={styles.previewText}>VISTA DE DISEÑO · SIN CUENTAS NI CITAS REALES</Text></View> : null}
                     </View>
                   ) : (
                     <View style={[styles.root, { backgroundColor: colors.surface }]} />
@@ -129,6 +130,8 @@ export default function RootLayout() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  previewLabel: { position: "absolute", bottom: 8, left: 8, zIndex: 100, backgroundColor: "rgba(54,24,30,0.86)", borderRadius: 9, paddingHorizontal: 10, paddingVertical: 6 },
+  previewText: { color: "#FFE9BE", fontSize: 9, fontWeight: "700", letterSpacing: 0.6 },
   nudgeBg: { flex: 1, backgroundColor: colors.scrim, justifyContent: "center", padding: 24 },
   nudge: { backgroundColor: colors.surface, borderRadius: 20, padding: 24, gap: 12 },
 });
