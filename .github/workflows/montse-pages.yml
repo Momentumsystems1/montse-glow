@@ -20,8 +20,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
+      - name: Checkout latest Emergent version (nuevolook)
         uses: actions/checkout@v4
+        with:
+          ref: 40280bd3f291aaf13a5bddc25a904e218c57b9e0
       - name: Node.js
         uses: actions/setup-node@v4
         with:
@@ -31,6 +33,20 @@ jobs:
       - name: Install dependencies
         working-directory: frontend
         run: yarn install --non-interactive
+      - name: Configure GitHub Pages base path without changing Emergent source
+        working-directory: frontend
+        run: |
+          cat > app.config.js <<'EOF'
+          const appJson = require("./app.json");
+          module.exports = ({ config }) => ({
+            ...config,
+            ...appJson.expo,
+            experiments: {
+              ...(appJson.expo.experiments || {}),
+              baseUrl: "/montse-glow",
+            },
+          });
+          EOF
       - name: Build Expo web preview
         working-directory: frontend
         env:
