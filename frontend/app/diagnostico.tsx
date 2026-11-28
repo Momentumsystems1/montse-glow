@@ -18,7 +18,7 @@ const STEPS = [
   { key: "skin_type", eyebrow: "Paso 1 de 5", title: "¿Qué tipo de piel", accent: "se parece más a la tuya?", hint: "Selecciona un ejemplo. También fíjate en cómo se comporta tu piel." },
   { key: "concerns", eyebrow: "Paso 2 de 5", title: "¿Qué te gustaría", accent: "mejorar?", hint: "Puedes marcar varias características o pasar sin seleccionar ninguna." },
   { key: "tone", eyebrow: "Paso 3 de 5", title: "¿Qué tono", accent: "se parece al tuyo?", hint: "Elige un tono aproximado; es independiente de tu tipo de piel." },
-  { key: "goals", eyebrow: "Paso 4 de 5", title: "¿Qué buscas", accent: "en tu cuidado?", hint: "Puedes elegir varios objetivos." },
+  { key: "goals", eyebrow: "Paso 4 de 5", title: "¿Qué te gustaría", accent: "conseguir para tu piel?", hint: "Elige uno o varios objetivos que te importen." },
   { key: "sensitivity", eyebrow: "Paso 5 de 5", title: "¿Tu piel reacciona", accent: "con facilidad?", hint: "La sensibilidad puede aparecer con cualquier tipo de piel." },
 ] as const;
 const SKIN_PHOTOS: Record<string, string> = {
@@ -127,7 +127,31 @@ export default function Diagnostico() {
               ))}
               <Body muted size={12}>El tono visual no sustituye la evaluación del fototipo y la reacción al sol, especialmente antes del láser.</Body>
             </View>}
-            {step === 3 && <View style={styles.col}>{GOALS.map((o) => <Option key={o.id} {...o} selected={goals.includes(o.id)} onPress={() => toggle(goals, setGoals, o.id)} />)}</View>}
+            {step === 3 && (
+              <View style={styles.goalGrid}>
+                {GOALS.map((o) => {
+                  const selected = goals.includes(o.id);
+                  return (
+                    <PressableScale
+                      key={o.id}
+                      testID={`quiz-goal-${o.id}`}
+                      onPress={() => toggle(goals, setGoals, o.id)}
+                      style={[styles.goalCard, selected && styles.goalCardSelected]}
+                    >
+                      <View style={styles.goalTop}>
+                        <View style={[styles.goalIcon, selected && styles.goalIconSelected]}>
+                          <Feather name={o.icon} size={25} color={selected ? colors.onBrandPrimary : colors.brand} />
+                        </View>
+                        <Feather name={selected ? "check-circle" : "circle"} size={20} color={selected ? colors.brand : colors.borderStrong} />
+                      </View>
+                      <Body size={15} weight="600">{o.label}</Body>
+                      <Body size={12} muted>{o.desc}</Body>
+                    </PressableScale>
+                  );
+                })}
+                <Body size={12} muted style={{width:"100%"}}>Selecciona lo que buscas. Puedes elegir varias opciones y cambiarlo más adelante.</Body>
+              </View>
+            )}
             {step === 4 && <View style={styles.col}>{SENSITIVITY.map((o) => <Option key={o.id} {...o} selected={sens === o.id} onPress={() => setSens(o.id)} />)}</View>}
           </Animated.View>
         ) : (
@@ -200,6 +224,12 @@ const useStyles = makeStyles((c) => ({
   photoSelected: { borderColor: c.brand, borderWidth: 2, backgroundColor: c.brandTertiary },
   photo: { width: "100%", aspectRatio: 1, backgroundColor: "#F5E9E1" },
   photoText: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 10, paddingVertical: 8 },
+  goalGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: spacing.md },
+  goalCard: { width: "48%", minHeight: 174, borderRadius: radius.lg, borderWidth: 1.5, borderColor: c.border, backgroundColor: c.surfaceSecondary, padding: spacing.md, gap: spacing.sm },
+  goalCardSelected: { borderColor: c.brand, backgroundColor: c.brandTertiary },
+  goalTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 5 },
+  goalIcon: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center", backgroundColor: c.surface },
+  goalIconSelected: { backgroundColor: c.brandPrimary },
   toneGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: spacing.md },
   toneCard: { width: "48%", alignItems: "center", padding: spacing.md, borderRadius: radius.lg, backgroundColor: c.surfaceSecondary, borderWidth: 1.5, borderColor: c.border, gap: spacing.sm },
   toneSwatch: { width: "100%", aspectRatio: 1, borderRadius: radius.md, borderWidth: 1, borderColor: "rgba(80,40,30,0.12)" },
