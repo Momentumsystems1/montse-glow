@@ -23,7 +23,7 @@ jobs:
       - name: Checkout latest Emergent version (nuevolook)
         uses: actions/checkout@v4
         with:
-          ref: 181e3ce85ffefc28d90481c70c3eb29a4dd9386f
+          ref: feature/montse-photo-editorial
       - name: Node.js
         uses: actions/setup-node@v4
         with:
@@ -52,7 +52,7 @@ jobs:
         env:
           MONTSE_GITHUB_PAGES: "1"
           EXPO_PUBLIC_UI_PREVIEW: "true"
-          EXPO_PUBLIC_BACKEND_URL: "https://example.invalid"
+          EXPO_PUBLIC_BACKEND_URL: "https://montse-glow-api.onrender.com"
         run: yarn expo export --platform web
       - name: Disable Jekyll
         run: touch frontend/dist/.nojekyll
