@@ -1,10 +1,10 @@
 // Efectos visuales compartidos: fondo en movimiento, cristal, entradas escalonadas, contadores y celebración.
 import React, { useEffect, useRef, useState } from "react";
-import { StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from "react-native";
+import { Pressable, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from "react-native";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
-import Animated, { Easing, FadeInDown, SharedValue, interpolate, makeMutable, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from "react-native-reanimated";
+import Animated, { Easing, FadeInDown, SharedValue, interpolate, makeMutable, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { fonts, radius, useTheme } from "@/src/theme";
 
 // Desplazamiento de la pantalla activa: el fondo se mueve con él para dar profundidad.
@@ -33,6 +33,7 @@ export function Aurora({ subtle }: { subtle?: boolean }) {
   return (
     <View style={[StyleSheet.absoluteFill, { overflow: "hidden", opacity: subtle ? 0.6 : 1 }]} pointerEvents="none" testID="aurora-background">
       <LinearGradient colors={[colors.surface, colors.auroraMid, colors.surface]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={[colors.glowRose, colors.veil, colors.brandTertiary]} start={{ x: 1, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
       <Blob color={colors.glow} size={90} x="68%" y="6%" dx={-70} dy={60} duration={9000} depth={0.25} />
       <Blob color={colors.glowRose} size={80} x="4%" y="34%" dx={80} dy={-50} duration={12000} depth={0.4} />
       <Blob color={colors.glowSoft} size={100} x="56%" y="70%" dx={-90} dy={-70} duration={14000} depth={0.15} />
@@ -158,5 +159,26 @@ export function Celebration({ fire }: { fire: number }) {
     <View pointerEvents="none" testID="celebration" style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", zIndex: 50 }]}>
       {PARTS.map((part, i) => <Particle key={i} p={p} part={part} />)}
     </View>
+  );
+}
+
+// Tarjeta que, al tocarla, se encuadra (crece un poco) y gira para enseñar su reverso.
+export function FlipCard({ front, back, style, testID }: { front: React.ReactNode; back: React.ReactNode; style?: StyleProp<ViewStyle>; testID?: string }) {
+  const [flipped, setFlipped] = useState(false);
+  const rot = useSharedValue(0);
+  const frame = useSharedValue(1);
+  const toggle = () => {
+    Haptics.selectionAsync().catch(() => {});
+    setFlipped(!flipped);
+    frame.set(withSequence(withTiming(1.05, { duration: 160 }), withSpring(1, { damping: 12 })));
+    rot.set(withTiming(flipped ? 0 : 180, { duration: 600, easing: Easing.inOut(Easing.cubic) }));
+  };
+  const a = useAnimatedStyle(() => ({ transform: [{ perspective: 1000 }, { scale: frame.value }, { rotateY: `${rot.value}deg` }], opacity: rot.value < 90 ? 1 : 0 }));
+  const b = useAnimatedStyle(() => ({ transform: [{ perspective: 1000 }, { scale: frame.value }, { rotateY: `${rot.value + 180}deg` }], opacity: rot.value >= 90 ? 1 : 0 }));
+  return (
+    <Pressable testID={testID} onPress={toggle}>
+      <Animated.View style={[style, a]} pointerEvents={flipped ? "none" : "auto"}>{front}</Animated.View>
+      <Animated.View style={[style, StyleSheet.absoluteFill, b]} pointerEvents={flipped ? "auto" : "none"}>{back}</Animated.View>
+    </Pressable>
   );
 }

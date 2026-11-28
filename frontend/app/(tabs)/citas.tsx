@@ -11,6 +11,7 @@ import { Body, Button, Chip, Display, ErrorState, Eyebrow, Loading, PressableSca
 import { useToast } from "@/src/components/toast";
 import { PlanSection, TravelCard, WaitlistSection, addToCalendar } from "@/src/components/citas-extras";
 import { HeroCard, Rise } from "@/src/components/fx";
+import { MonthAgenda } from "@/src/components/month-agenda";
 import { TAB_SPACE, glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export default function Citas() {
@@ -87,6 +88,7 @@ export default function Citas() {
           refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} tintColor={colors.brand} />}
           showsVerticalScrollIndicator={false}
         >
+          {tab === "next" ? <MonthAgenda appts={all} /> : null}
           {tab === "next" && upcoming.length === 0 ? (
             <View style={styles.empty} testID="citas-empty">
               <Image source={{ uri: photo("photo-04-small") }} style={styles.emptyPhoto} contentFit="cover" transition={300} />

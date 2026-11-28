@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useAuth } from "@/src/auth";
 import { HERO } from "@/src/brand";
-import { Body, Button, Display, Field, IconButton, Logo } from "@/src/components/ui";
+import { Body, Button, Display, Field, IconButton } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
 import { makeStyles, spacing, useTheme } from "@/src/theme";
 
@@ -39,12 +39,10 @@ export default function Login() {
     <View style={styles.root}>
       <KeyboardAwareScrollView bottomOffset={24} contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xl }} keyboardShouldPersistTaps="handled">
         <View style={styles.hero}>
-          <Image source={{ uri: HERO }} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: "49%", top: "40%" }} transition={400} />
-          <LinearGradient colors={[colors.surface, colors.veil, colors.veil, colors.surface]} locations={[0, 0.4, 0.6, 1]} style={StyleSheet.absoluteFill} />
+          <Image source={{ uri: HERO }} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={400} />
+          <LinearGradient colors={[colors.veil, colors.veil, colors.surface]} locations={[0, 0.7, 1]} style={StyleSheet.absoluteFill} />
           <View style={[styles.heroTop, { paddingTop: insets.top + spacing.sm }]}>
             <IconButton name="arrow-left" testID="login-back-button" onPress={() => (router.canGoBack() ? router.back() : router.replace("/welcome"))} />
-            <Logo width={150} />
-            <View style={{ width: 44 }} />
           </View>
         </View>
         <View style={styles.form}>

@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import { Promotion, Service } from "@/src/api";
 import { useApi } from "@/src/use-api";
-import { img } from "@/src/brand";
+import { STOCK, img } from "@/src/brand";
 import { Rise } from "@/src/components/fx";
 import { Body, Button, Display, Eyebrow, ErrorState, Loading, PressableScale, eur, fmtDate } from "@/src/components/ui";
 import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
@@ -25,6 +25,7 @@ export function EspacioPanel() {
 
   return (
     <View style={{ gap: spacing.lg }} testID="my-space">
+      <Image source={{ uri: STOCK.space }} style={[styles.photo, { borderRadius: radius.lg }]} contentFit="cover" transition={300} />
       <View style={styles.head}>
         <View style={styles.lock}><Feather name="lock" size={18} color={colors.brand} /></View>
         <View style={{ flex: 1 }}>

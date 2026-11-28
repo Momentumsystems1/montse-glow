@@ -20,7 +20,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#FAF9F6"
+        "backgroundColor": "#FFF9F2"
       },
       "package": "com.emergent.montseglow.an4bvd",
       "permissions": [
@@ -43,7 +43,7 @@
           "image": "./assets/images/splash-image.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#FAF9F6"
+          "backgroundColor": "#FFF9F2"
         }
       ],
       "expo-font",

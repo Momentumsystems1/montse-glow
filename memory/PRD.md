@@ -48,3 +48,19 @@ App móvil (Expo + FastAPI + MongoDB) para el centro Montse Jiménez Estética: 
 - Panel admin (`/admin`): pestañas nuevas **Clientas** (lista con buscador, ficha con historial de citas/pedidos/puntos, piel, asignación manual de profesional, revisión de productos analizados por Ona) y **Centro** (tratamientos: crear/editar/ocultar + aprobar ficha de Ona; productos: crear/editar/stock/destacado; horario de apertura que usa el motor de huecos). Backend en `backend/admin_extras.py`.
 - Rediseño visual: tokens nuevos en `src/theme.ts` (`glassCard`, `TAB_SPACE`), efectos en `src/components/fx.tsx` (Aurora en movimiento, HeroCard con brillo, Rise escalonado, Counter, Progress, Celebration de partículas, Glass), barra inferior flotante de cristal con indicador animado y Ona con halo.
 - Pendiente: probar pago Stripe completo/webhook; push solo en build nativa; TomTom sin clave (usa datos abiertos); foto propia para productos/tratamientos nuevos (usan imagen por defecto).
+
+## v6 (nov 2026) — Agenda nueva, promos con foto, espacio privado, estilo del anuncio
+- Agenda admin: calendario por esteticista (libres / por aprobar / confirmadas), hoja de cita con «No me va bien · buscar otra opción» (`POST /api/admin/agenda/alternatives/{id}` prioriza ingresos, `POST /api/admin/agenda/apply`).
+- Promos: foto (`POST /api/admin/promo-photo/{id}`) y audiencia privada (`client_ids`). Espacio privado de clienta: protocolos + tratamientos + promos privadas (`/api/admin/clients/{id}/protocols`, `/api/my-space`, pestaña «Mi espacio» en Mi piel).
+- Estilo: paleta del anuncio (oro, granate, rosa, crema) sobre fondo claro con degradados; Ona = diamante geométrico estático con destellos que recorren las aristas (más rápidos y rosados al tocar); iconos Phosphor; fotos Unsplash (`STOCK` en brand.ts) y fotos reales del centro.
+- Tarjeta de socia realista por nivel (`member-card.tsx`). Documento para la clienta: `/app/docs/Guia_App_Montse_Jimenez.md`.
+- Pendiente: Stripe end-to-end, push solo en build nativa, TomTom sin clave, borrar datos de prueba, republicar.
+
+## Nov 2026 — iteración bienvenida/tarjetas/Ona/trayecto
+- Welcome: intro en blanco con "MONTSE JIMÉNEZ" que sube y da paso a la imagen de marca; diamante con brillos en bucle corto; lema único "Estética a otro nivel".
+- Tarjeta de socia estática (material plástico + brillo al abrir) que gira 180° y muestra puntos, tratamientos y promociones. Contenedores de funciones giran al tocar (FlipCard).
+- Selector de las 3 esteticistas arriba en Inicio. Calendario mensual tipo Google en Citas (month-agenda.tsx).
+- Ona con estados de color (dorado / azul / magenta-rojo) según expresión.
+- Producto: componentes con veredicto según tipo de piel (GET /api/products/{id}/ingredients) y aviso de desaconsejado.
+- Trayecto: geocodificación prioriza Barcelona cuando la dirección no indica ciudad (antes "Paseo de Gracia" resolvía en Salamanca → 884 km).
+- Pendiente: 12 errores TypeScript antiguos (tipos de theme.ts / FlatList), no afectan a la ejecución.

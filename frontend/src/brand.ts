@@ -1,7 +1,20 @@
 import { BACKEND_URL } from "@/src/api";
 
 // Imagen de marca subida por el centro (sin el rótulo antiguo del logo).
-export const HERO = `${BACKEND_URL}/api/media/hero.jpg`;
+// Imágenes de marca subidas por el centro
+export const HERO = "https://customer-assets-rejwkqb3.emergentagent.net/job_montse-glow--5ro51s0z/artifacts/14e06c87076404c8_Anuncio%20dorado%20de%20Montse%20Jim%C3%A9nez.png";
+export const WELCOME = "https://customer-assets-rejwkqb3.emergentagent.net/job_montse-glow--5ro51s0z/artifacts/d176aa13a16aa011_Bienvenida%20a%20Montse%20Jim%C3%A9nez%20Est%C3%A8tica.png";
+// Fotografías de alta calidad de Unsplash (uso libre)
+export const STOCK = {
+  scan: "https://images.unsplash.com/photo-1715702480583-0b365e59c00f?auto=format&fit=crop&w=900&q=80",
+  traffic: "https://images.unsplash.com/photo-1775657325246-14cafacc0821?auto=format&fit=crop&w=900&q=80",
+  promos: "https://images.unsplash.com/photo-1760804775871-ccf97811de4d?auto=format&fit=crop&w=900&q=80",
+  skin: "https://images.unsplash.com/photo-1564750197755-4621e1b410e9?auto=format&fit=crop&w=900&q=80",
+  treatments: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=900&q=80",
+  shelf: "https://images.unsplash.com/photo-1512206973099-46128b60f85e?auto=format&fit=crop&w=900&q=80",
+  space: "https://images.unsplash.com/photo-1598901986949-f593ff2a31a6?auto=format&fit=crop&w=900&q=80",
+  routine: "https://images.unsplash.com/photo-1786118791436-531a094afc3e?auto=format&fit=crop&w=900&q=80",
+};
 
 // Fotografías reales del centro (las mismas de su web).
 export const photo = (n: string) => `https://esteticamontsejimenez.com/assets/${n}.webp`;

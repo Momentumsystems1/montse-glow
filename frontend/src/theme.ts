@@ -6,54 +6,60 @@ import { Appearance, StyleSheet, useColorScheme } from "react-native";
 
 export type ColorScheme = "light" | "dark";
 
+// Paleta tomada del anuncio de la marca (oro luminoso, granate, rosa seda y crema) sobre fondo claro.
 const light = {
-  surface: "#FCF7F3",
-  onSurface: "#4A3A40",
+  surface: "#FFF9F2",
+  onSurface: "#3B1620",
   surfaceSecondary: "rgba(255,255,255,0.72)",
-  onSurfaceSecondary: "#4A3A40",
-  surfaceTertiary: "#F3E8E2",
-  onSurfaceTertiary: "#7A6468",
-  surfaceInverse: "#A9695F",
+  onSurfaceSecondary: "#3B1620",
+  surfaceTertiary: "#F8E9DF",
+  onSurfaceTertiary: "#6E4650",
+  surfaceInverse: "#8E1B3A",
   onSurfaceInverse: "#FFFFFF",
-  inverseMuted: "rgba(255,255,255,0.82)",
-  muted: "#9A878A",
-  disabled: "rgba(74,58,64,0.28)",
+  inverseMuted: "rgba(255,255,255,0.84)",
+  muted: "#957A80",
+  disabled: "rgba(59,22,32,0.28)",
 
-  brand: "#B0843A",
+  brand: "#B47A1E",
   onBrand: "#FFFFFF",
-  brandPrimary: "#DDB76A",
-  onBrandPrimary: "#4A3A40",
-  brandSecondary: "#F8E7BE",
-  onBrandSecondary: "#5C4A17",
-  brandTertiary: "rgba(212,175,55,0.14)",
-  onBrandTertiary: "#7A6117",
+  brandPrimary: "#EDB24E",
+  onBrandPrimary: "#3B1620",
+  brandSecondary: "#FCE5B4",
+  onBrandSecondary: "#5C3D08",
+  brandTertiary: "rgba(237,178,78,0.16)",
+  onBrandTertiary: "#7A5410",
 
   success: "#3E9B6B",
   onSuccess: "#FFFFFF",
   warning: "#E8943A",
-  onWarning: "#4A3A40",
+  onWarning: "#3B1620",
   error: "#D2453C",
   onError: "#FFFFFF",
   info: "#5B7C8D",
   onInfo: "#FFFFFF",
 
-  border: "rgba(110,90,50,0.13)",
-  borderStrong: "rgba(212,175,55,0.45)",
-  divider: "rgba(110,90,50,0.09)",
-  scrim: "rgba(74,58,64,0.34)",
-  veil: "rgba(252,247,243,0)",
-  photoScrim: "rgba(92,52,56,0.78)",
+  border: "rgba(142,27,58,0.1)",
+  borderStrong: "rgba(237,178,78,0.6)",
+  divider: "rgba(142,27,58,0.08)",
+  scrim: "rgba(59,22,32,0.38)",
+  veil: "rgba(255,249,242,0)",
+  photoScrim: "rgba(92,16,40,0.82)",
 
-  // Cristal luminoso
-  glass: "rgba(255,255,255,0.58)",
-  glassBorder: "rgba(255,255,255,0.9)",
-  auroraMid: "#F9E6DF",
-  glow: "rgba(212,175,55,0.34)",
-  glowSoft: "rgba(246,190,180,0.5)",
-  glowRose: "rgba(214,190,235,0.42)",
-  sheen: "rgba(255,255,255,0.22)",
-  inkTop: "#D29C8B",
-  shadow: "rgba(150,95,85,0.16)",
+  glass: "rgba(255,255,255,0.62)",
+  glassBorder: "rgba(255,255,255,0.95)",
+  auroraMid: "#FFE3D2",
+  glow: "rgba(245,178,78,0.45)",
+  glowSoft: "rgba(232,120,140,0.34)",
+  glowRose: "rgba(196,160,214,0.36)",
+  sheen: "rgba(255,255,255,0.24)",
+  inkTop: "#C2415F",
+  shadow: "rgba(142,60,50,0.16)",
+
+  // Ona: orbe del diamante
+  orbTop: "#6A1230",
+  orbBottom: "#2E0716",
+  orbPulse: "#FF8FB0",
+  orbViolet: "#B58AE0",
 };
 
 export type ThemeColors = typeof light;
@@ -64,6 +70,13 @@ export const materials = {
   Plata: { base: ["#F4F5F7", "#B9BEC6", "#EEF0F3", "#9DA3AC", "#D9DCE1"], ink: "#2E333A", inkSoft: "rgba(46,51,58,0.72)", emboss: "rgba(255,255,255,0.85)", edgeLight: "#FFFFFF", edgeDark: "#7E848D", sheen: "rgba(255,255,255,0.85)", sheenSoft: "rgba(255,255,255,0.3)", clear: "rgba(255,255,255,0)", grain: 0.22, shadow: "rgba(60,66,76,0.34)" },
   Oro: { base: ["#FBEBB0", "#CFA332", "#FCF0C4", "#AE8220", "#E8C760"], ink: "#4A3608", inkSoft: "rgba(74,54,8,0.74)", emboss: "rgba(255,246,205,0.9)", edgeLight: "#FFF6CF", edgeDark: "#8E6A14", sheen: "rgba(255,252,230,0.85)", sheenSoft: "rgba(255,250,220,0.3)", clear: "rgba(255,255,255,0)", grain: 0.2, shadow: "rgba(130,95,15,0.38)" },
   Platino: { base: ["#6B7078", "#2A2D32", "#8C929B", "#1D1F23", "#555A62"], ink: "#F3F4F6", inkSoft: "rgba(243,244,246,0.72)", emboss: "rgba(0,0,0,0.65)", edgeLight: "#B9BEC6", edgeDark: "#0E0F11", sheen: "rgba(255,255,255,0.42)", sheenSoft: "rgba(255,255,255,0.12)", clear: "rgba(255,255,255,0)", grain: 0.26, shadow: "rgba(15,16,18,0.5)" },
+};
+
+// Colores de Ona según cómo se expresa (iguales en cualquier tema)
+export const onaMoods = {
+  calm: ["#EDB24E", "#FCE5B4", "#E8973A", "#F6D08A"], // dorado: en reposo
+  think: ["#4FA3FF", "#7B6CFF", "#38D6E8", "#B58AE0"], // azules: escuchando o pensando
+  alive: ["#FF2E93", "#FF4D6D", "#C2415F", "#FF8A3D"], // magentas y rojos: respondiendo con energía
 };
 
 export const fonts = {

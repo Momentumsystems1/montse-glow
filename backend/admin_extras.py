@@ -403,3 +403,61 @@ async def my_space(user: dict = Depends(S.current_user)):
         p["services"] = [services[i] for i in p.get("service_ids", []) if i in services]
     promos = await db.promotions.find({"client_ids": user["id"], "status": "published"}, {"_id": 0, "client_ids": 0}).sort("created_at", -1).to_list(50)
     return {"protocols": protocols, "promotions": promos}
+
+
+# ---------------------------------------------------------------- Componentes de los productos Montse Jiménez
+ALL_SKIN = ["seca", "grasa", "mixta", "sensible", "normal"]
+# nombre, para qué sirve, pieles a las que va bien, pieles con precaución, motivo de la precaución
+PRODUCT_INGREDIENTS = {
+    "Sérum Luminosidad Vitamina C": [
+        ("Vitamina C", "Antioxidante que ilumina y unifica el tono", ["seca", "grasa", "mixta", "normal"], ["sensible"], "puede picar en pieles reactivas; empieza en días alternos"),
+        ("Ácido ferúlico", "Estabiliza la vitamina C y refuerza la protección antioxidante", ALL_SKIN, [], ""),
+        ("Vitamina E", "Nutre y protege la barrera de la piel", ["seca", "sensible", "normal", "mixta"], ["grasa"], "en exceso puede aportar grasa; usa poca cantidad"),
+    ],
+    "Crema Hidratante Hialurónica": [
+        ("Ácido hialurónico", "Retiene agua y rellena la piel", ALL_SKIN, [], ""),
+        ("Ceramidas", "Reparan la barrera y reducen la tirantez", ALL_SKIN, [], ""),
+        ("Manteca de karité", "Nutre en profundidad", ["seca", "sensible", "normal"], ["grasa", "mixta"], "es rica y puede resultar pesada en zonas con brillos"),
+    ],
+    "Crema Despigmentante Anti-manchas": [
+        ("Niacinamida", "Unifica el tono y regula el sebo", ALL_SKIN, [], ""),
+        ("Ácido tranexámico", "Atenúa manchas y marcas", ALL_SKIN, [], ""),
+        ("Ácido glicólico", "Renueva la superficie de la piel", ["grasa", "mixta", "normal"], ["sensible", "seca"], "es exfoliante y puede irritar o resecar; úsalo solo de noche y con protector solar"),
+    ],
+    "Gel Limpiador Suave": [
+        ("Glicerina", "Limpia sin resecar", ALL_SKIN, [], ""),
+        ("Pantenol", "Calma y repara", ALL_SKIN, [], ""),
+        ("Ácido salicílico", "Limpia el poro y reduce brillos", ["grasa", "mixta"], ["seca", "sensible"], "puede resecar; úsalo solo una vez al día"),
+    ],
+    "Contorno de Ojos Péptidos": [
+        ("Péptidos", "Mejoran la firmeza y las líneas finas", ALL_SKIN, [], ""),
+        ("Cafeína", "Descongestiona bolsas y ojeras", ALL_SKIN, [], ""),
+        ("Ácido hialurónico", "Hidrata la zona más fina del rostro", ALL_SKIN, [], ""),
+    ],
+    "Aceite Corporal Reafirmante": [
+        ("Aceite de almendras dulces", "Nutre y da elasticidad", ["seca", "normal", "sensible", "mixta"], ["grasa"], "en zonas con tendencia a granitos (espalda, escote) puede obstruir"),
+        ("Centella asiática", "Favorece la firmeza y la reparación", ALL_SKIN, [], ""),
+        ("Cafeína", "Activa la microcirculación", ALL_SKIN, [], ""),
+    ],
+}
+
+
+@api.get("/products/{pid}/ingredients")
+async def product_ingredients(pid: str, user: dict = Depends(S.current_user)):
+    p = await db.products.find_one({"id": pid}, {"_id": 0})
+    if not p:
+        raise HTTPException(404, "Producto no encontrado")
+    skin = user.get("skin_type")
+    out = []
+    for name, purpose, good, caution, why in PRODUCT_INGREDIENTS.get(p["name"], []):
+        if not skin:
+            verdict, reason = "neutral", "Haz tu análisis de piel y te diré si es adecuado para ti."
+        elif skin in caution:
+            verdict, reason = "caution", f"Con piel {skin}, {why}. Consúltalo antes con Montse."
+        elif skin in good:
+            verdict, reason = "good", f"Va bien con tu piel {skin}."
+        else:
+            verdict, reason = "neutral", "Sin contraindicaciones conocidas para tu piel."
+        out.append({"name": name, "purpose": purpose, "verdict": verdict, "reason": reason})
+    suitable = not skin or skin in (p.get("skin_types") or ALL_SKIN)
+    return {"skin_type": skin, "skin_validated": bool(user.get("skin_validated")), "suitable": suitable and not any(i["verdict"] == "caution" for i in out), "ingredients": out}

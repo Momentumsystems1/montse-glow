@@ -647,25 +647,42 @@ async def polite_get(url: str, **kw):
     return r
 
 
+def km_to_center(lat: float, lon: float) -> float:
+    kx = 111.32 * math.cos(math.radians(CENTER["lat"]))
+    return math.hypot((lon - CENTER["lon"]) * kx, (lat - CENTER["lat"]) * 110.54)
+
+
+BCN_BOX = "1.90,41.62,2.35,41.25"  # área metropolitana de Barcelona
+
+
+async def _geocode_once(q: str, local: bool) -> Optional[dict]:
+    if tomtom_key():
+        extra = {"lat": CENTER["lat"], "lon": CENTER["lon"], "radius": 25000} if local else {}
+        r = await http.get(f"https://api.tomtom.com/search/2/geocode/{quote(q, safe='')}.json", params={"key": tomtom_key(), "countrySet": "ES", "language": "es-ES", "limit": 1, **extra})
+        res = (r.json().get("results") or [None])[0]
+        return {"lat": res["position"]["lat"], "lon": res["position"]["lon"], "label": res["address"]["freeformAddress"]} if res else None
+    extra = {"viewbox": BCN_BOX, "bounded": 1} if local else {}
+    r = await polite_get("https://nominatim.openstreetmap.org/search", params={"q": q, "format": "jsonv2", "limit": 1, "countrycodes": "es", **extra})
+    res = (r.json() or [None])[0]
+    return {"lat": float(res["lat"]), "lon": float(res["lon"]), "label": res["display_name"]} if res else None
+
+
 async def geocode(q: str) -> Optional[dict]:
-    key = re.sub(r"\s+", " ", q.strip().lower())
+    key = "v4:" + re.sub(r"\s+", " ", q.strip().lower())
     hit = await db.geocache.find_one({"q": key}, {"_id": 0})
     if hit:
         return hit
     try:
-        if tomtom_key():
-            r = await http.get(f"https://api.tomtom.com/search/2/geocode/{quote(q, safe='')}.json", params={"key": tomtom_key(), "countrySet": "ES", "language": "es-ES", "limit": 1})
-            res = (r.json().get("results") or [None])[0]
-            found = {"lat": res["position"]["lat"], "lon": res["position"]["lon"], "label": res["address"]["freeformAddress"]} if res else None
-        else:
-            r = await polite_get("https://nominatim.openstreetmap.org/search", params={"q": q, "format": "jsonv2", "limit": 1, "countrycodes": "es"})
-            res = (r.json() or [None])[0]
-            found = {"lat": float(res["lat"]), "lon": float(res["lon"]), "label": res["display_name"]} if res else None
+        # Sin ciudad indicada, una calle puede existir en otra provincia: buscamos primero en Barcelona
+        found = None if "," in q else await _geocode_once(q, True)
+        if not found:
+            found = await _geocode_once(q, False)
     except Exception:
         logger.exception("geocode failed")
         raise HTTPException(502, "No pudimos localizar la dirección ahora. Inténtalo de nuevo.")
     if found:
         await db.geocache.insert_one({"q": key, **found})
+        found.pop("_id", None)
     return found
 
 

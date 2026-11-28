@@ -11,8 +11,8 @@ import { Appointment, Product, Promotion, Service, api } from "@/src/api";
 import { useApi } from "@/src/use-api";
 import { useCart } from "@/src/cart";
 import { storage } from "@/src/utils/storage";
-import { CATEGORY_PHOTOS, SKIN_TYPES, img, labelOf, photo, todayIso } from "@/src/brand";
-import { Celebration, Counter, Progress, Rise, scrollY, useScrollDepth } from "@/src/components/fx";
+import { CATEGORY_PHOTOS, SKIN_TYPES, STOCK, img, labelOf, photo, todayIso } from "@/src/brand";
+import { Celebration, Counter, FlipCard, Progress, Rise, scrollY, useScrollDepth } from "@/src/components/fx";
 import { MemberCard } from "@/src/components/member-card";
 import { Avatar, Body, Button, Display, Eyebrow, IconButton, PressableScale, StatusPill, Wordmark, eur, fmtDate, fmtLong } from "@/src/components/ui";
 import { TAB_SPACE, glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
@@ -41,6 +41,7 @@ export default function Home() {
   const products = useApi<Product[]>("/products");
   const notifs = useApi<any[]>("/notifications");
   const services = useApi<Service[]>("/services");
+  const team = useApi<{ id: string; name: string; role: string }[]>("/staff");
   const photoOf = (serviceId: string) => (services.data || []).find((s) => s.id === serviceId)?.image;
   const cats = Array.from(new Set((services.data || []).map((s) => s.category)));
   const onScroll = useScrollDepth();
@@ -76,15 +77,15 @@ export default function Home() {
   }));
 
   const quick = [
-    { id: "scan", icon: "maximize", label: "Escanear", go: () => router.push("/escaner") },
-    { id: "skin", icon: "camera", label: "Analizar piel", go: () => router.push("/analisis") },
-    { id: "treatments", icon: "book-open", label: "Tratamientos", go: () => router.push("/tratamientos") },
-    { id: "shelf", icon: "archive", label: "Mi neceser", go: () => router.push("/neceser") },
+    { id: "scan", photo: STOCK.scan, label: "Escanear", go: () => router.push("/escaner") },
+    { id: "skin", photo: STOCK.skin, label: "Analizar piel", go: () => router.push("/analisis") },
+    { id: "treatments", photo: STOCK.treatments, label: "Tratamientos", go: () => router.push("/tratamientos") },
+    { id: "shelf", photo: STOCK.shelf, label: "Mi neceser", go: () => router.push("/neceser") },
   ];
   const features = [
-    { id: "scan", photo: photo("photo-18"), icon: "maximize", title: "Escanea cualquier producto", text: "Descubre qué ingredientes lleva y si son adecuados para tu piel.", cta: "Escanear", go: () => router.push("/escaner") },
-    { id: "citas", photo: photo("photo-02-small"), icon: "navigation", title: "Citas sin pensar en el tráfico", text: "Gestiona tus citas: te avisamos de cuándo salir según tu trayecto.", cta: "Mis citas", go: () => router.push("/(tabs)/citas") },
-    { id: "promos", photo: photo("photo-28-small"), icon: "gift", title: "Promociones para ti", text: "Consulta tus cupones, regalos y ofertas del club.", cta: "Ver promociones", go: () => router.push({ pathname: "/(tabs)/mi-piel", params: { tab: "club" } }) },
+    { id: "scan", photo: STOCK.scan, icon: "maximize", title: "Escanea cualquier producto", text: "Descubre qué ingredientes lleva y si son adecuados para tu piel.", cta: "Escanear", go: () => router.push("/escaner") },
+    { id: "citas", photo: STOCK.traffic, icon: "navigation", title: "Citas sin pensar en el tráfico", text: "Gestiona tus citas: te avisamos de cuándo salir según tu trayecto.", cta: "Mis citas", go: () => router.push("/(tabs)/citas") },
+    { id: "promos", photo: STOCK.promos, icon: "gift", title: "Promociones para ti", text: "Consulta tus cupones, regalos y ofertas del club.", cta: "Ver promociones", go: () => router.push({ pathname: "/(tabs)/mi-piel", params: { tab: "club" } }) },
   ];
   const Head = ({ title, action, onPress, testID }: { title: string; action?: string; onPress?: () => void; testID?: string }) => (
     <View style={styles.rowBetween}>
@@ -120,27 +121,50 @@ export default function Home() {
           </Rise>
         ) : null}
 
+        <Rise style={[styles.pad, { gap: 6 }]} testID="home-team">
+          <Eyebrow>¿Con quién quieres tratarte?</Eyebrow>
+          <View style={styles.team}>
+            {(team.data || []).slice(0, 3).map((s) => (
+              <PressableScale key={s.id} testID={`home-team-${s.id}`} onPress={() => router.push({ pathname: "/reservar", params: { staff: s.id } })} style={[styles.teamBtn, h?.professional.id === s.id && styles.teamOn]}>
+                <Body size={14} weight="700">{s.name}</Body>
+                <Body size={10} muted numberOfLines={1}>{h?.professional.id === s.id ? "Tu profesional" : "Reservar"}</Body>
+              </PressableScale>
+            ))}
+          </View>
+        </Rise>
+
         <Rise style={styles.pad}>
           <Animated.View style={heroDepth} testID="home-profile-card">
             <Body size={13} muted style={{ marginBottom: spacing.sm }}>{greet}, {(h?.name || user?.name || "").split(" ")[0]}{user?.skin_type ? ` · ${user.skin_validated ? "piel" : "posible piel"} ${labelOf(SKIN_TYPES, user.skin_type).toLowerCase()}` : ""}</Body>
-            <MemberCard testID="member-card" name={h?.name || user?.name || ""} points={points ?? user?.points ?? 0} tier={h?.tier || "Marfil"} since={h?.stats.member_since} />
+            <MemberCard testID="member-card" name={h?.name || user?.name || ""} points={points ?? user?.points ?? 0} tier={h?.tier || "Marfil"} since={h?.stats.member_since} treatments={h?.history || []} promos={promos.data?.length ?? 0} onPromos={() => router.push({ pathname: "/(tabs)/mi-piel", params: { tab: "espacio" } })} />
           </Animated.View>
         </Rise>
 
         <Rise index={1}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={SLIDE_W + spacing.md} decelerationRate="fast" contentContainerStyle={styles.hList} testID="home-features">
             {features.map((f) => (
-              <PressableScale key={f.id} testID={`home-feature-${f.id}`} onPress={f.go} style={styles.slide}>
-                <View>
-                  <Image source={{ uri: f.photo }} style={styles.slidePhoto} contentFit="cover" transition={300} />
-                  <View style={styles.slideIcon}><Feather name={f.icon} size={18} color={colors.brand} /></View>
-                </View>
-                <View style={styles.slideText}>
-                  <Body size={14} weight="700" numberOfLines={1}>{f.title}</Body>
-                  <Body size={12} muted numberOfLines={2}>{f.text}</Body>
-                  <View style={[styles.row, { gap: 4, marginTop: 2 }]}><Body size={12} weight="600" style={{ color: colors.brand }}>{f.cta}</Body><Feather name="arrow-right" size={13} color={colors.brand} /></View>
-                </View>
-              </PressableScale>
+              <FlipCard
+                key={f.id}
+                testID={`home-feature-${f.id}`}
+                style={styles.slide}
+                front={
+                  <>
+                    <Image source={{ uri: f.photo }} style={styles.slidePhoto} contentFit="cover" transition={300} />
+                    <View style={styles.slideText}>
+                      <Body size={14} weight="700" numberOfLines={1}>{f.title}</Body>
+                      <Body size={11} muted>Toca para girar</Body>
+                    </View>
+                  </>
+                }
+                back={
+                  <View style={styles.slideBack}>
+                    <Feather name={f.icon} size={24} color={colors.brand} />
+                    <Body size={14} weight="700">{f.title}</Body>
+                    <Body size={13} muted>{f.text}</Body>
+                    <Button testID={`home-feature-go-${f.id}`} title={f.cta} icon="arrow-right" onPress={f.go} style={{ minHeight: 44 }} />
+                  </View>
+                }
+              />
             ))}
           </ScrollView>
         </Rise>
@@ -243,7 +267,7 @@ export default function Home() {
           {quick.map((q, i) => (
             <Rise key={q.id} index={5 + i}>
               <PressableScale testID={`home-quick-${q.id}`} onPress={q.go} style={styles.quickItem}>
-                <View style={styles.quickIcon}><Feather name={q.icon as any} size={19} color={colors.brand} /></View>
+                <Image source={{ uri: q.photo }} style={styles.quickIcon} contentFit="cover" transition={300} />
                 <Body size={11} weight="500" style={{ textAlign: "center" }} numberOfLines={1}>{q.label}</Body>
               </PressableScale>
             </Rise>
@@ -344,11 +368,15 @@ const useStyles = makeStyles((c) => ({
   routine: { flex: 1, ...glassCard(c), borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   quick: { flexDirection: "row", justifyContent: "space-between" },
   quickItem: { alignItems: "center", gap: 6, width: 76 },
-  quickIcon: { width: 52, height: 52, borderRadius: 14, ...glassCard(c), alignItems: "center", justifyContent: "center" },
+  quickIcon: { width: 76, height: 76, borderRadius: 16, backgroundColor: c.surfaceTertiary, borderWidth: 1, borderColor: c.glassBorder },
   slide: { width: SLIDE_W, ...glassCard(c), borderRadius: radius.md, overflow: "hidden" },
   slidePhoto: { width: SLIDE_W, height: 128, backgroundColor: c.surfaceTertiary },
   slideIcon: { position: "absolute", left: spacing.md, bottom: -16, width: 36, height: 36, borderRadius: 10, backgroundColor: c.surface, borderWidth: 1, borderColor: c.borderStrong, alignItems: "center", justifyContent: "center" },
-  slideText: { padding: spacing.md, paddingTop: spacing.xl, gap: 2 },
+  slideText: { padding: spacing.md, gap: 2 },
+  slideBack: { flex: 1, padding: spacing.md, gap: spacing.sm, justifyContent: "center" },
+  team: { flexDirection: "row", gap: spacing.sm },
+  teamBtn: { flex: 1, minHeight: 48, borderRadius: 12, ...glassCard(c), alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
+  teamOn: { borderColor: c.borderStrong, backgroundColor: c.brandTertiary },
   cat: { width: 132, height: 164, borderRadius: radius.md, overflow: "hidden", justifyContent: "flex-end", padding: spacing.md, backgroundColor: c.surfaceTertiary },
   ticketPhoto: { width: 56, height: 68, borderRadius: 10, backgroundColor: c.surfaceTertiary },
   histPhoto: { width: 40, height: 40, borderRadius: 10, backgroundColor: c.surfaceTertiary },

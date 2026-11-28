@@ -22,6 +22,7 @@ export default function ProductDetail() {
   const cart = useCart();
   const toast = useToast();
   const q = useApi<Product>(`/products/${id}`);
+  const ing = useApi<{ skin_type: string | null; suitable: boolean; ingredients: { name: string; purpose: string; verdict: "good" | "caution" | "neutral"; reason: string }[] }>(`/products/${id}/ingredients`);
   const [qty, setQty] = useState(1);
   const p = q.data;
 
@@ -44,6 +45,28 @@ export default function ProductDetail() {
             <Body muted>{p.size}</Body>
           </View>
           <Body style={{ lineHeight: 22 }}>{p.description}</Body>
+          {ing.data && ing.data.ingredients.length ? (
+            <View style={styles.ingBox} testID="product-ingredients">
+              <Eyebrow>Sus componentes y tu piel</Eyebrow>
+              {!ing.data.suitable ? (
+                <View style={styles.ingWarn} testID="product-not-advised">
+                  <Feather name="alert-triangle" size={16} color={colors.warning} />
+                  <Body size={13} style={{ flex: 1 }}>Este producto no es el más indicado para tu piel {ing.data.skin_type}. Antes de comprarlo, consúltalo con Montse.</Body>
+                </View>
+              ) : null}
+              {ing.data.ingredients.map((i) => (
+                <PressableScale key={i.name} testID={`product-ingredient-${i.name}`} onPress={() => router.push({ pathname: "/ingrediente", params: { name: i.name } })} style={styles.ingRow}>
+                  <Feather name={i.verdict === "good" ? "check-circle" : i.verdict === "caution" ? "alert-circle" : "info"} size={18} color={i.verdict === "good" ? colors.success : i.verdict === "caution" ? colors.warning : colors.muted} />
+                  <View style={{ flex: 1 }}>
+                    <Body size={14} weight="700">{i.name}</Body>
+                    <Body size={12} muted>{i.purpose}</Body>
+                    <Body size={12} weight="600" style={{ color: i.verdict === "good" ? colors.success : i.verdict === "caution" ? colors.warning : colors.muted }}>{i.reason}</Body>
+                  </View>
+                  <Feather name="chevron-right" size={16} color={colors.muted} />
+                </PressableScale>
+              ))}
+            </View>
+          ) : null}
           <View style={styles.skin}>
             <Feather name="droplet" size={14} color={colors.brand} />
             <Body size={13} muted>Ideal para piel {p.skin_types.join(", ")}</Body>
@@ -75,6 +98,9 @@ export default function ProductDetail() {
 }
 
 const useStyles = makeStyles((c) => ({
+  ingBox: { gap: spacing.sm, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, backgroundColor: c.glass, padding: spacing.md },
+  ingWarn: { flexDirection: "row", gap: spacing.sm, alignItems: "center", backgroundColor: c.brandTertiary, borderRadius: radius.md, padding: spacing.sm },
+  ingRow: { flexDirection: "row", alignItems: "center", gap: spacing.md, borderTopWidth: 1, borderTopColor: c.divider, paddingTop: spacing.sm, minHeight: 56 },
   root: { flex: 1, backgroundColor: c.surface },
   hero: { height: 440, backgroundColor: c.surfaceTertiary },
   fill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },

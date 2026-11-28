@@ -1,13 +1,33 @@
-import { StyleSheet, View } from "react-native";
+import { useEffect } from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Redirect, useRouter } from "expo-router";
-import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
+import Animated, { Easing, FadeInDown, interpolate, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/src/auth";
-import { HERO } from "@/src/brand";
-import { Body, Button, Display, Loading, Logo } from "@/src/components/ui";
-import { makeStyles, spacing, useTheme } from "@/src/theme";
+import { WELCOME } from "@/src/brand";
+import { Button, Display, Loading } from "@/src/components/ui";
+import { fonts, makeStyles, spacing, useTheme } from "@/src/theme";
+
+// Vértices del diamante del fondo (en % de la pantalla): los brillos viajan de uno a otro
+const PATHS: [number, number][][] = [
+  [[50, 22], [78, 27], [93, 42], [78, 27]],
+  [[50, 22], [22, 27], [6, 42], [22, 27]],
+  [[30, 34], [50, 22], [70, 34], [50, 22]],
+];
+
+function Sparkle({ path, delay, t }: { path: [number, number][]; delay: number; t: any }) {
+  const { colors } = useTheme();
+  const st = useAnimatedStyle(() => {
+    const k = (t.value + delay) % 1;
+    const xs = path.map((p) => p[0]);
+    const ys = path.map((p) => p[1]);
+    const stops = path.map((_, i) => i / (path.length - 1));
+    return { left: `${interpolate(k, stops, xs)}%`, top: `${interpolate(k, stops, ys)}%`, opacity: 0.55 + 0.45 * Math.sin(k * Math.PI * 6) };
+  });
+  return <Animated.View pointerEvents="none" style={[{ position: "absolute", width: 8, height: 8, marginLeft: -4, marginTop: -4, borderRadius: 4, backgroundColor: colors.onSurfaceInverse, boxShadow: `0 0 26px 12px ${colors.glow}` }, st]} />;
+}
 
 export default function Welcome() {
   const { user, loading } = useAuth();
@@ -15,35 +35,49 @@ export default function Welcome() {
   const insets = useSafeAreaInsets();
   const styles = useStyles();
   const { colors } = useTheme();
+  const intro = useSharedValue(0); // 0 = página en blanco con el nombre · 1 = bienvenida
+  const t = useSharedValue(0);
+  useEffect(() => {
+    intro.set(withDelay(1300, withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.cubic) })));
+    t.set(withRepeat(withTiming(1, { duration: 5000, easing: Easing.linear }), -1, false)); // un único bucle corto
+  }, [intro, t]);
+  const cover = useAnimatedStyle(() => ({ opacity: 1 - intro.value }));
+  const name = useAnimatedStyle(() => ({ opacity: 1 - intro.value, transform: [{ translateY: interpolate(intro.value, [0, 1], [0, -300]) }, { scale: interpolate(intro.value, [0, 1], [1, 0.72]) }] }));
+  // La luz del diamante baña la foto y los productos
+  const light = useAnimatedStyle(() => ({ opacity: 0.1 + 0.16 * (0.5 + 0.5 * Math.sin(t.value * Math.PI * 2)) }));
   if (loading) return <Loading />;
   if (user) return <Redirect href={user.role === "admin" ? "/admin" : "/(tabs)"} />;
 
   return (
     <View style={styles.root} testID="welcome-screen">
-      <Image source={{ uri: HERO }} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: "49%", top: "50%" }} transition={600} testID="welcome-hero-image" />
-      <LinearGradient colors={[colors.surface, colors.surface, colors.veil]} locations={[0, 0.45, 1]} style={styles.topFade} />
-      <LinearGradient colors={[colors.veil, colors.surface, colors.surface]} locations={[0, 0.55, 1]} style={styles.bottomFade} />
+      <Image source={{ uri: WELCOME }} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={400} testID="welcome-hero-image" />
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, light]}>
+        <LinearGradient colors={[colors.glow, colors.brandSecondary, colors.veil]} locations={[0, 0.4, 0.85]} style={StyleSheet.absoluteFill} />
+      </Animated.View>
+      {PATHS.map((p, i) => <Sparkle key={i} path={p} delay={i * 0.31} t={t} />)}
+      <LinearGradient pointerEvents="none" colors={[colors.veil, colors.orbBottom, colors.orbBottom]} locations={[0, 0.5, 1]} style={styles.bottomFade} />
 
-      <Animated.View entering={FadeIn.duration(900)} style={[styles.logo, { paddingTop: insets.top + spacing.lg }]}>
-        <Logo width={210} />
+      <Animated.View entering={FadeInDown.delay(2300).duration(700)} style={[styles.bottom, { paddingBottom: insets.bottom + spacing.xl }]}>
+        <Display size={30} italic style={styles.tagline} testID="welcome-tagline">Estética a otro nivel</Display>
+        <Button testID="welcome-start-button" variant="gold" icon="arrow-right" title="Comenzar" onPress={() => router.push("/onboarding")} />
+        <Button testID="welcome-login-button" title="Ya tengo cuenta" variant="ghost" onPress={() => router.push("/login")} style={styles.login} />
       </Animated.View>
 
-      <Animated.View entering={FadeInDown.delay(300).duration(700)} style={[styles.bottom, { paddingBottom: insets.bottom + spacing.xl }]}>
-        <Display size={38} style={styles.center}>Tu piel,</Display>
-        <Display size={38} italic style={[styles.center, { color: colors.brand, marginTop: -6 }]}>en las mejores manos</Display>
-        <Body muted size={15} style={[styles.center, { marginBottom: spacing.md }]}>35 años cuidando tu piel en cabina. Ahora, tu asesora personal también va contigo.</Body>
-        <Button testID="welcome-start-button" title="Comenzar" onPress={() => router.push("/onboarding")} />
-        <Button testID="welcome-login-button" title="Ya tengo cuenta" variant="ghost" onPress={() => router.push("/login")} />
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.cover, cover]} testID="welcome-intro" />
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center, name]}>
+        <Text style={styles.name}>MONTSE JIMÉNEZ</Text>
       </Animated.View>
     </View>
   );
 }
 
 const useStyles = makeStyles((c) => ({
-  root: { flex: 1, backgroundColor: c.surface },
-  topFade: { position: "absolute", top: 0, left: 0, right: 0, height: "30%" },
-  bottomFade: { position: "absolute", bottom: 0, left: 0, right: 0, height: "52%" },
-  logo: { alignItems: "center" },
+  root: { flex: 1, backgroundColor: c.orbBottom },
+  bottomFade: { position: "absolute", bottom: 0, left: 0, right: 0, height: "30%" },
   bottom: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: spacing.xl, gap: spacing.sm },
-  center: { textAlign: "center" },
+  tagline: { textAlign: "center", color: c.brandSecondary, marginBottom: spacing.sm },
+  login: { borderWidth: 1, borderColor: c.borderStrong, backgroundColor: c.glass },
+  cover: { backgroundColor: c.surface },
+  center: { alignItems: "center", justifyContent: "center" },
+  name: { fontFamily: fonts.text, fontSize: 26, letterSpacing: 7, color: c.onSurface },
 }));

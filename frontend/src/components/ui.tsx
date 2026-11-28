@@ -1,5 +1,4 @@
 import React from "react";
-import { Image } from "expo-image";
 import { OnaMascot } from "@/src/components/ona";
 import { ActivityIndicator, Pressable, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, View, ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -165,7 +164,14 @@ export function StatusPill({ status }: { status: string }) {
 }
 
 export function Logo({ width = 200 }: { width?: number }) {
-  return <Image source={require("../../assets/images/logo.png")} style={{ width, height: width * (308 / 550) }} contentFit="contain" testID="brand-logo" />;
+  const { colors } = useTheme();
+  return (
+    <View style={{ alignItems: "center", gap: 6 }} testID="brand-logo">
+      <OnaMascot size={width * 0.42} testID="brand-logo-diamond" />
+      <Text style={{ fontFamily: fonts.text, fontSize: width * 0.085, letterSpacing: width * 0.022, color: colors.onSurface }}>MONTSE JIMÉNEZ</Text>
+      <Text style={{ fontFamily: fonts.text, fontSize: width * 0.05, letterSpacing: width * 0.03, color: colors.brand }}>ESTÈTICA</Text>
+    </View>
+  );
 }
 
 // Ona: la asistente virtual (mascota) del centro

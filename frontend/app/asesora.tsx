@@ -146,7 +146,7 @@ export default function Asesora() {
           <Eyebrow>Tu asistente virtual</Eyebrow>
           <Display size={22}>Ona</Display>
         </View>
-        <OnaMascot size={44} onPress={() => {}} testID="advisor-header-ona" />
+        <OnaMascot size={44} onPress={() => {}} testID="advisor-header-ona" mood={sending ? "think" : undefined} />
       </View>
       <KeyboardAvoidingView behavior="translate-with-padding" style={{ flex: 1 }}>
         {q.isLoading ? <Loading /> : (
