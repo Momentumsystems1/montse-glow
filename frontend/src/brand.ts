@@ -54,8 +54,18 @@ export const SENSITIVITY = [
   { id: "alta", label: "Con frecuencia", desc: "Reacciona con facilidad" },
 ] as const;
 
+// Tonos percibidos: ilustrativos, no equivalen a fototipo Fitzpatrick.
+export const SKIN_TONES = [
+  { id: "muy_clara", label: "Muy clara", color: "#F4D6CA" },
+  { id: "clara", label: "Clara", color: "#E8B8A0" },
+  { id: "media", label: "Media", color: "#CB9472" },
+  { id: "morena", label: "Morena", color: "#AA6E4E" },
+  { id: "oscura", label: "Oscura", color: "#75442F" },
+  { id: "muy_oscura", label: "Muy oscura", color: "#4A2923" },
+] as const;
+
 export const labelOf = (list: readonly { id: string; label: string }[], id?: string | null) => list.find((x) => x.id === id)?.label ?? id ?? "";
 
-export type QuizAnswers = { skin_type?: string; concerns: string[]; goals: string[]; sensitivity?: string };
+export type QuizAnswers = { skin_type?: string; concerns: string[]; goals: string[]; sensitivity?: string; tone?: string };
 // Respuestas del diagnóstico hechas antes de crear la cuenta.
 export const quizDraft: { value: QuizAnswers | null } = { value: null };
