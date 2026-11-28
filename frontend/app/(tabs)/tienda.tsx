@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FlatList, RefreshControl, ScrollView, View, Modal, Pressable, StyleSheet } from "react-native";
+import { FlatList, RefreshControl, ScrollView, View, Modal, Pressable, StyleSheet, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import { useAuth } from "@/src/auth";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
