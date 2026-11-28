@@ -56,7 +56,7 @@ export default function MiPielScreen() {
       ) : (
         <ScrollView
           contentContainerStyle={{ padding: spacing.xl, paddingTop: spacing.sm, gap: spacing.lg, paddingBottom: bottomChrome }}
-          refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} tintColor={colors.brand} />}
+          refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={async () => { await q.refetch(); }} tintColor={colors.brand} />}
           showsVerticalScrollIndicator={false}
         >
           {tab === "rutina" ? (
@@ -65,15 +65,15 @@ export default function MiPielScreen() {
                 <View style={styles.profileIcon}><Feather name="droplet" size={20} color={colors.brand} /></View>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Body size={11} weight="600" style={{ letterSpacing: 1.2, color: user?.skin_validated ? colors.success : colors.brand }} testID="mi-piel-profile-status">
-                    {!d.profile.skin_type ? "MI PERFIL" : user?.skin_validated ? "DIAGNÓSTICO VALIDADO POR MONTSE" : "PRE-EVALUACIÓN · PENDIENTE DE MONTSE"}
+                    {!d.profile.skin_type ? "MI PERFIL" : user?.skin_validated ? "PERFIL REVISADO POR MONTSE" : "PREFERENCIAS QUE NOS HAS INDICADO"}
                   </Body>
-                  <Display size={22}>{d.profile.skin_type ? `${user?.skin_validated ? "Piel" : "Posible piel"} ${labelOf(SKIN_TYPES, d.profile.skin_type).toLowerCase()}` : "Diagnóstico pendiente"}</Display>
-                  <Body size={12} muted numberOfLines={2}>{d.profile.concerns.length ? d.profile.concerns.map((c) => labelOf(CONCERNS, c)).join(" · ") : "Foto guiada y cuestionario en 2 minutos"}</Body>
+                  <Display size={22}>{d.profile.skin_type ? `${user?.skin_validated ? "Piel" : "Perfil indicado:"} ${labelOf(SKIN_TYPES, d.profile.skin_type).toLowerCase()}` : "Una mirada experta a tu piel"}</Display>
+                  <Body size={12} muted numberOfLines={2}>{d.profile.concerns.length ? d.profile.concerns.map((c) => labelOf(CONCERNS, c)).join(" · ") : "Foto guiada, tus sensaciones y el criterio de Montse"}</Body>
                 </View>
               </View>
               <View style={styles.profileBtns}>
                 <Button testID="mi-piel-analysis-button" title="Analizar piel" icon="camera" onPress={() => router.push("/analisis")} style={styles.smallBtn} />
-                <Button testID="mi-piel-prediagnosis-button" title="Ver resultado" variant="secondary" onPress={() => router.push("/prediagnostico")} style={styles.smallBtn} />
+                <Button testID="mi-piel-prediagnosis-button" title="Mi expediente" variant="secondary" onPress={() => router.push("/prediagnostico")} style={styles.smallBtn} />
               </View>
               <PressableScale testID="mi-piel-scanner-link" onPress={() => router.push("/escaner")} style={styles.scanLink}>
                 <Feather name="maximize" size={16} color={colors.onSurface} />
@@ -103,12 +103,12 @@ export default function MiPielScreen() {
 const useStyles = makeStyles((c) => ({
   root: { flex: 1 },
   header: { flexDirection: "row", alignItems: "flex-end", paddingHorizontal: spacing.xl },
-  chipRow: { height: 48, flexGrow: 0, flexShrink: 0 },
-  chipContent: { gap: spacing.sm, paddingHorizontal: spacing.xl, alignItems: "center", height: 48 },
+  chipRow: { height: 56, flexGrow: 0, flexShrink: 0 },
+  chipContent: { gap: spacing.sm, paddingHorizontal: spacing.xl, alignItems: "center", height: 56 },
   profile: { gap: spacing.sm, borderRadius: radius.lg, ...glassCard(c), padding: spacing.md },
   profileTop: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   profileBtns: { flexDirection: "row", gap: spacing.sm },
   smallBtn: { flex: 1, minHeight: 44, paddingHorizontal: spacing.md },
   scanLink: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 44, borderTopWidth: 1, borderTopColor: c.divider, paddingTop: spacing.sm },
-  profileIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: c.brandTertiary, alignItems: "center", justifyContent: "center" },
+  profileIcon: { width: 38, height: 38, borderRadius: radius.sm, backgroundColor: c.brandTertiary, borderWidth: 1, borderColor: c.border, alignItems: "center", justifyContent: "center" },
 }));

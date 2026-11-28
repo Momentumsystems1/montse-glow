@@ -2,62 +2,75 @@
 // A plain key is a background; its `on` partner is the text/icon color on top of it.
 
 import { useMemo } from "react";
-import { Appearance, StyleSheet, useColorScheme } from "react-native";
+import { Appearance, ImageStyle, StyleSheet, TextStyle, ViewStyle, useColorScheme } from "react-native";
 
 export type ColorScheme = "light" | "dark";
 
-// Paleta tomada del anuncio de la marca (oro luminoso, granate, rosa seda y crema) sobre fondo claro.
+// Marfil, champagne y burdeos del universo visual de Montse.
 const light = {
-  surface: "#FFF9F2",
-  onSurface: "#3B1620",
-  surfaceSecondary: "rgba(255,255,255,0.72)",
-  onSurfaceSecondary: "#3B1620",
-  surfaceTertiary: "#F8E9DF",
-  onSurfaceTertiary: "#6E4650",
-  surfaceInverse: "#8E1B3A",
+  surface: "#FAF8F5",
+  onSurface: "#30231F",
+  surfaceSecondary: "rgba(255,255,255,0.94)",
+  onSurfaceSecondary: "#30231F",
+  surfaceTertiary: "#F0E9DF",
+  onSurfaceTertiary: "#655249",
+  surfaceInverse: "#632B38",
   onSurfaceInverse: "#FFFFFF",
-  inverseMuted: "rgba(255,255,255,0.84)",
-  muted: "#957A80",
-  disabled: "rgba(59,22,32,0.28)",
+  inverseMuted: "rgba(255,247,237,0.84)",
+  muted: "#7C6B60",
+  disabled: "rgba(48,35,31,0.32)",
 
-  brand: "#B47A1E",
+  brand: "#86653D",
   onBrand: "#FFFFFF",
-  brandPrimary: "#EDB24E",
-  onBrandPrimary: "#3B1620",
-  brandSecondary: "#FCE5B4",
-  onBrandSecondary: "#5C3D08",
-  brandTertiary: "rgba(237,178,78,0.16)",
-  onBrandTertiary: "#7A5410",
+  brandPrimary: "#D2B175",
+  onBrandPrimary: "#38291D",
+  brandSecondary: "#F5E8CF",
+  onBrandSecondary: "#66502E",
+  brandTertiary: "#F3ECE0",
+  onBrandTertiary: "#76552F",
 
-  success: "#3E9B6B",
+  success: "#267354",
   onSuccess: "#FFFFFF",
-  warning: "#E8943A",
-  onWarning: "#3B1620",
-  error: "#D2453C",
+  warning: "#E6BB70",
+  onWarning: "#38291D",
+  error: "#B84343",
   onError: "#FFFFFF",
-  info: "#5B7C8D",
+  info: "#76685D",
   onInfo: "#FFFFFF",
 
-  border: "rgba(142,27,58,0.1)",
-  borderStrong: "rgba(237,178,78,0.6)",
-  divider: "rgba(142,27,58,0.08)",
-  scrim: "rgba(59,22,32,0.38)",
-  veil: "rgba(255,249,242,0)",
-  photoScrim: "rgba(92,16,40,0.82)",
+  border: "#E2D9CC",
+  borderStrong: "#BCA075",
+  divider: "rgba(113,86,59,0.15)",
+  scrim: "rgba(48,35,31,0.48)",
+  veil: "rgba(250,248,245,0)",
+  photoScrim: "rgba(58,31,34,0.86)",
 
-  glass: "rgba(255,255,255,0.62)",
-  glassBorder: "rgba(255,255,255,0.95)",
-  auroraMid: "#FFE3D2",
-  glow: "rgba(245,178,78,0.45)",
-  glowSoft: "rgba(232,120,140,0.34)",
-  glowRose: "rgba(196,160,214,0.36)",
-  sheen: "rgba(255,255,255,0.24)",
-  inkTop: "#C2415F",
-  shadow: "rgba(142,60,50,0.16)",
+  glass: "rgba(255,255,255,0.91)",
+  glassBorder: "#FFFFFF",
+  auroraMid: "#F1E8D8",
+  glow: "rgba(212,181,117,0.25)",
+  glowSoft: "rgba(231,212,179,0.32)",
+  glowRose: "rgba(218,189,180,0.24)",
+  sheen: "rgba(255,255,255,0.28)",
+  inkTop: "#88505A",
+  shadow: "rgba(71,45,22,0.09)",
+  shadowSoft: "rgba(71,45,22,0.035)",
+  backgroundBlue: "#E9DCC7",
+  backgroundPearl: "#FFFEFC",
+  backgroundChampagne: "#EFE3CE",
+  technicalLine: "rgba(153,120,70,0.09)",
+  technicalGold: "rgba(153,120,70,0.18)",
+  inputFocus: "#977348",
+  campaignAmber: "#AA733B",
+  campaignIce: "#7A9BAA",
+  campaignSapphire: "#284971",
+  campaignSage: "#66836B",
+  campaignRose: "#A37891",
+  campaignTerracotta: "#AD7049",
 
   // Ona: orbe del diamante
-  orbTop: "#6A1230",
-  orbBottom: "#2E0716",
+  orbTop: "#85535C",
+  orbBottom: "#582333",
   orbPulse: "#FF8FB0",
   orbViolet: "#B58AE0",
 };
@@ -88,11 +101,11 @@ export const fonts = {
 };
 
 export const spacing = { xs: 4, sm: 8, md: 10, lg: 14, xl: 16, xxl: 24, xxxl: 32 };
-export const radius = { sm: 8, md: 12, lg: 14, pill: 999 };
+export const radius = { sm: 6, md: 9, lg: 12, pill: 999 };
 // Espacio que ocupa la barra inferior flotante (sin contar el margen seguro)
 export const TAB_SPACE = 84;
-// Tarjeta de cristal: translúcida, con borde de luz y sombra suave
-export const glassCard = (c: ThemeColors) => ({ backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder, boxShadow: `0 3px 10px ${c.shadow}` });
+// Superficie técnica: borde definido, blanco frío y dos niveles de sombra contenida.
+export const glassCard = (c: ThemeColors) => ({ backgroundColor: c.glass, borderWidth: 1, borderColor: c.border, boxShadow: `0 2px 3px ${c.shadowSoft}, 0 7px 18px ${c.shadowSoft}` } satisfies ViewStyle);
 
 export const defaultScheme = "light" satisfies ColorScheme;
 
@@ -112,8 +125,10 @@ export function useTheme(): { scheme: ColorScheme; colors: ThemeColors } {
   return { scheme, colors: themes[scheme] ?? themes.light };
 }
 
-export function makeStyles<T extends StyleSheet.NamedStyles<T> | StyleSheet.NamedStyles<any>>(
-  factory: (colors: ThemeColors) => T & StyleSheet.NamedStyles<any>,
+type NamedStyles<T> = { [P in keyof T]: ViewStyle | TextStyle | ImageStyle };
+
+export function makeStyles<T extends NamedStyles<T>>(
+  factory: (colors: ThemeColors) => T & NamedStyles<T>,
 ): () => T {
   return function useStyles(): T {
     const { colors } = useTheme();

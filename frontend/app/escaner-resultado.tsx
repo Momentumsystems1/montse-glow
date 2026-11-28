@@ -4,6 +4,7 @@ import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TechnicalBackground } from "@/src/components/technical-background";
 import { useQueryClient } from "@tanstack/react-query";
 import { Scan, api } from "@/src/api";
 import { useApi } from "@/src/use-api";
@@ -46,6 +47,7 @@ export default function EscanerResultado() {
 
   return (
     <View style={styles.root} testID="scan-result-screen">
+      <TechnicalBackground />
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <IconButton name="arrow-left" testID="scan-result-back" onPress={() => router.back()} />
         <Body weight="600" size={15}>Análisis del producto</Body>

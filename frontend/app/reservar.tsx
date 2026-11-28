@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TechnicalBackground } from "@/src/components/technical-background";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useQueryClient } from "@tanstack/react-query";
 import { Appointment, Service, Slot, Staff, api } from "@/src/api";
@@ -197,6 +198,7 @@ export default function Reservar() {
 
   return (
     <View style={styles.root} testID="booking-screen">
+      <TechnicalBackground />
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <IconButton name={step === 1 ? "x" : "arrow-left"} testID="booking-back-button" onPress={back} />
         <View style={{ flex: 1, alignItems: "center" }}>
@@ -399,9 +401,9 @@ const useStyles = makeStyles((c) => ({
   stepOn: { backgroundColor: c.brandPrimary },
   chipRow: { height: 48, flexGrow: 0, flexShrink: 0 },
   chipContent: { gap: spacing.sm, paddingHorizontal: spacing.xl, alignItems: "center", height: 48 },
-  service: { flexDirection: "row", alignItems: "center", gap: spacing.md, ...glassCard(c), borderRadius: radius.lg, padding: spacing.sm, borderWidth: 1.5, borderColor: c.surfaceSecondary },
+  service: { flexDirection: "row", alignItems: "center", gap: spacing.md, ...glassCard(c), borderRadius: radius.lg, padding: spacing.sm },
   serviceImg: { width: 60, height: 64, borderRadius: radius.md, backgroundColor: c.surfaceTertiary },
-  serviceOn: { borderWidth: 1.5, borderColor: c.borderStrong, backgroundColor: c.brandTertiary },
+  serviceOn: { borderWidth: 1, borderColor: c.brand, backgroundColor: c.brandTertiary },
   wait: { flexDirection: "row", alignItems: "center", gap: spacing.md, borderWidth: 1, borderColor: c.borderStrong, borderRadius: radius.lg, padding: spacing.lg },
   meta: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 },
   padH: { paddingHorizontal: spacing.xl },
@@ -409,7 +411,7 @@ const useStyles = makeStyles((c) => ({
   hList: { paddingHorizontal: spacing.xl, gap: spacing.sm, paddingVertical: spacing.xs },
   lockedStaff: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   lockedChange: { minHeight: 44, justifyContent: "center", paddingHorizontal: spacing.sm },
-  staff: { alignItems: "center", gap: 4, width: 92, paddingVertical: spacing.sm, borderRadius: radius.lg, ...glassCard(c), borderWidth: 1.5, borderColor: c.surfaceSecondary },
+  staff: { alignItems: "center", gap: 4, width: 92, paddingVertical: spacing.sm, borderRadius: radius.md, ...glassCard(c) },
   staffOn: { borderColor: c.onSurface, backgroundColor: c.surface },
   anyIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.surface, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: c.border },
   groupHead: { flexDirection: "row", alignItems: "center", gap: 6 },

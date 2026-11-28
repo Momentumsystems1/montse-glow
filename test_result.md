@@ -164,10 +164,14 @@ frontend:
     needs_retesting: true
 
 test_plan:
-  current_focus: ["all tasks above"]
-  test_all: true
+  current_focus: ["Warm ivory/champagne palette and separated sections", "Guided selfie quality gate and private Montse report", "Consent, privacy activation, withdrawal, rights and no data leaks", "Preserve selected Raquel booking"]
+  test_all: false
 
 agent_communication:
+  - agent: "main"
+    message: "ACTIVE TASK changed: warm brand palette not ice blue; implement non-diagnostic guided skin photo documentation. Quality threshold mandatory, real OpenAI vision and encrypted managed object storage. Backend skin_models/files/privacy/review new. Consent adult own-photo flags before upload, low-quality no persistence, 24h drafts/30d submitted, owner/admin photos no JWT URL, client no draft until personal admin approval. User asked all data protection; legal prerequisites incomplete, service must remain disabled in actual database. See memory/PRIVACY_IMPLEMENTATION.md. Test in a SEPARATE ephemeral DB_NAME (do not change .env or real DB). Use actual backend and model, synthetic fixture URL in testing request. Can launch isolated backend and proxy browser API routes to it (not stub responses) to test full UI. No real client photos, no global legal-setting temporary activation on real DB, no drops/hard deletion of real data. Use saved credentials/read-only copies in isolated DB. Capture steps/quality/errors/admin review and rights, test access isolation and deletion/retention, then leave production setting ready=false. Existing 5 TS issues are recorded; new code lints pass."
+  - agent: "main"
+    message: "Nov 28 visual refresh: user requested sophisticated contrast and technical modern buttons/containers, explicitly chose Hielo, azul y champagne and muy moderno. Implemented global palette, compact radii, technical vector background, crisp card borders, blue/champagne buttons, focus inputs, rectangular tab dock, selected staff, segmented stats, calendar and shop controls. Background extended across client routes and admin theme. Preserve member material and Ona states. Lints passed. Initial screenshots confirmed client home/booking load; nested role=button warning introduced in shared PressableScale was removed. Test client tabs, Raquel continuity, card flips/CTAs, shop/cart, Ona sheet, admin tabs and small-mobile overflow. No backend changes. Use saved test credentials. Known pre-existing TS errors in src/api.ts token type and admin RefreshControl callbacks are outside this visual task; shared theme type errors were repaired. Needs visual regression testing, no real orders/payments or messages."
   - agent: "main"
     message: "v2 rediseño completo implementado. Credenciales en /app/memory/test_credentials.md. Probar backend y frontend end-to-end."
   - agent: "main"

@@ -6,6 +6,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import Animated, { Easing, FadeInDown, SharedValue, interpolate, makeMutable, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { fonts, radius, useTheme } from "@/src/theme";
+import { TechnicalBackground } from "@/src/components/technical-background";
 
 // Desplazamiento de la pantalla activa: el fondo se mueve con él para dar profundidad.
 export const scrollY = makeMutable(0);
@@ -16,29 +17,9 @@ export function useScrollDepth() {
   });
 }
 
-function Blob({ color, size, x, y, dx, dy, duration, depth }: { color: string; size: number; x: `${number}%`; y: `${number}%`; dx: number; dy: number; duration: number; depth: number }) {
-  const t = useSharedValue(0);
-  useEffect(() => {
-    t.set(withRepeat(withTiming(1, { duration, easing: Easing.inOut(Easing.sin) }), -1, true));
-  }, [t, duration]);
-  const st = useAnimatedStyle(() => ({
-    transform: [{ translateX: t.value * dx }, { translateY: t.value * dy - Math.min(scrollY.value, 600) * depth }, { scale: 1 + t.value * 0.25 }],
-  }));
-  return <Animated.View style={[{ position: "absolute", left: x, top: y, width: size, height: size, borderRadius: size / 2, backgroundColor: color, boxShadow: `0 0 ${size}px ${size * 0.6}px ${color}` }, st]} />;
-}
-
-// Fondo «cristal luminoso»: degradado perla con luces doradas que se mueven despacio.
+// Fondo arquitectónico hielo/azul, con planos satinados y líneas champagne.
 export function Aurora({ subtle }: { subtle?: boolean }) {
-  const { colors } = useTheme();
-  return (
-    <View style={[StyleSheet.absoluteFill, { overflow: "hidden", opacity: subtle ? 0.6 : 1 }]} pointerEvents="none" testID="aurora-background">
-      <LinearGradient colors={[colors.surface, colors.auroraMid, colors.surface]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      <LinearGradient colors={[colors.glowRose, colors.veil, colors.brandTertiary]} start={{ x: 1, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
-      <Blob color={colors.glow} size={90} x="68%" y="6%" dx={-70} dy={60} duration={9000} depth={0.25} />
-      <Blob color={colors.glowRose} size={80} x="4%" y="34%" dx={80} dy={-50} duration={12000} depth={0.4} />
-      <Blob color={colors.glowSoft} size={100} x="56%" y="70%" dx={-90} dy={-70} duration={14000} depth={0.15} />
-    </View>
-  );
+  return <TechnicalBackground subtle={subtle} />;
 }
 
 // Entrada escalonada: cada bloque sube y aparece con un pequeño retraso.
@@ -54,7 +35,7 @@ export function Rise({ index = 0, children, style, testID }: { index?: number; c
 export function Glass({ children, style, intensity = 60, testID }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; intensity?: number; testID?: string }) {
   const { colors } = useTheme();
   return (
-    <BlurView testID={testID} intensity={intensity} tint="light" style={[{ overflow: "hidden", backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.glassBorder }, style]}>
+    <BlurView testID={testID} intensity={intensity} tint="light" style={[{ overflow: "hidden", backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.border }, style]}>
       {children}
     </BlurView>
   );

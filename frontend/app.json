@@ -11,7 +11,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.emergent.montseglow.an4bvd",
       "infoPlist": {
-        "NSCameraUsageDescription": "Analiza tu piel y escanea productos cosméticos",
+        "NSCameraUsageDescription": "Prepara tu expediente de piel y escanea productos",
         "NSPhotoLibraryUsageDescription": "Comparte una foto de tu piel con tu asesora",
         "NSLocationWhenInUseUsageDescription": "Calcula a qué hora salir hacia tu cita",
         "NSCalendarsFullAccessUsageDescription": "Guarda tus citas en tu calendario"
@@ -62,7 +62,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Analiza tu piel y escanea productos cosméticos",
+          "cameraPermission": "Prepara tu expediente de piel y escanea productos",
           "recordAudioAndroid": false
         }
       ],
@@ -72,7 +72,8 @@
           "locationWhenInUsePermission": "Calcula a qué hora salir hacia tu cita"
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true

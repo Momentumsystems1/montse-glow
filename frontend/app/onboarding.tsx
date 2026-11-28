@@ -5,6 +5,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TechnicalBackground } from "@/src/components/technical-background";
 import { media } from "@/src/brand";
 import { Body, Button, Display, Eyebrow } from "@/src/components/ui";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
@@ -26,6 +27,7 @@ export default function Onboarding() {
 
   return (
     <View style={styles.root} testID="onboarding-screen">
+      <TechnicalBackground />
       <Animated.View key={`img-${i}`} entering={FadeIn.duration(500)} style={styles.imageWrap}>
         <Image source={{ uri: media(s.img) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
         <LinearGradient colors={[colors.veil, colors.surface]} locations={[0.6, 1]} style={StyleSheet.absoluteFill} />

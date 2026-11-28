@@ -4,6 +4,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TechnicalBackground } from "@/src/components/technical-background";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useAuth } from "@/src/auth";
 import { HERO } from "@/src/brand";
@@ -37,6 +38,7 @@ export default function Login() {
 
   return (
     <View style={styles.root}>
+      <TechnicalBackground />
       <KeyboardAwareScrollView bottomOffset={24} contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xl }} keyboardShouldPersistTaps="handled">
         <View style={styles.hero}>
           <Image source={{ uri: HERO }} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={400} />

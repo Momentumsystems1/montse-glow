@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import Feather from "@/src/components/icon";
 import { Body, Display, PressableScale, LONG_MONTHS } from "@/src/components/ui";
-import { makeStyles, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export type Availability = Record<string, { count: number; optimal: boolean }>;
 const WD = ["L", "M", "X", "J", "V", "S", "D"];
@@ -61,16 +61,16 @@ export function MonthCalendar({ year, month, onMonth, avail, selected, onSelect,
 }
 
 const useStyles = makeStyles((c) => ({
-  wrap: { backgroundColor: c.surfaceSecondary, borderRadius: 14, padding: spacing.md, gap: 4 },
+  wrap: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.md, gap: 4 },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  nav: { width: 36, height: 36, borderRadius: 10, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },
+  nav: { width: 44, height: 44, borderRadius: radius.sm, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSecondary, alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row" },
   grid: { flexDirection: "row", flexWrap: "wrap" },
   cell: { width: `${100 / 7}%`, alignItems: "center", paddingVertical: 2 },
-  day: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center", gap: 2 },
+  day: { width: "100%", height: 44, borderRadius: radius.sm, alignItems: "center", justifyContent: "center", gap: 2 },
   dayOpt: { backgroundColor: c.brandTertiary },
   daySel: { backgroundColor: c.surfaceInverse },
   dot: { width: 5, height: 5, borderRadius: 3 },
-  legend: { flexDirection: "row", gap: spacing.lg, justifyContent: "center", marginTop: spacing.xs },
+  legend: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: "center", marginTop: spacing.xs },
   legItem: { flexDirection: "row", alignItems: "center", gap: 6 },
 }));

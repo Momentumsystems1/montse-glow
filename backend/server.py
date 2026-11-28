@@ -1309,6 +1309,8 @@ async def admin_summary(_: dict = Depends(admin_user)):
 
 import extras  # noqa: E402  (registra sus rutas en `api`)
 import admin_extras  # noqa: E402,F401
+import skin_privacy  # noqa: E402,F401
+import skin_review  # noqa: E402,F401
 
 app.include_router(api)
 

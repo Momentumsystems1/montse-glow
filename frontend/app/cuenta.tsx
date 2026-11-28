@@ -2,6 +2,7 @@ import { ScrollView, View } from "react-native";
 import { Redirect, useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TechnicalBackground } from "@/src/components/technical-background";
 import { useAuth } from "@/src/auth";
 import { useApi } from "@/src/use-api";
 import { SKIN_TYPES, labelOf } from "@/src/brand";
@@ -28,6 +29,7 @@ export default function Cuenta() {
 
   return (
     <View style={styles.root} testID="account-screen">
+      <TechnicalBackground />
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <IconButton name="arrow-left" testID="account-back-button" onPress={() => router.back()} />
         <Body weight="600" size={15}>Mi cuenta</Body>
@@ -43,7 +45,8 @@ export default function Cuenta() {
         </View>
 
         <View>
-          <Row testID="account-skin-row" icon="droplet" label="Diagnóstico de piel" value={user.skin_type ? `Piel ${labelOf(SKIN_TYPES, user.skin_type).toLowerCase()}` : "Pendiente"} onPress={() => router.push("/diagnostico")} />
+          <Row testID="account-skin-row" icon="droplet" label="Valoración de mi piel" value={user.skin_type ? `Piel ${labelOf(SKIN_TYPES, user.skin_type).toLowerCase()}` : "Pendiente"} onPress={() => router.push("/prediagnostico")} />
+          <Row testID="account-privacy-row" icon="shield" label="Privacidad y mis datos" onPress={() => router.push("/privacidad")} />
           <Row testID="account-advisor-row" icon="message-circle" label="Mi asesora de piel" onPress={() => router.push("/asesora")} />
           <Row testID="account-phone-row" icon="phone" label="Teléfono" value={user.phone || "—"} />
           <Row testID="account-birthday-row" icon="gift" label="Cumpleaños" value={user.birthday ? user.birthday.split("-").reverse().join("/") : "—"} />

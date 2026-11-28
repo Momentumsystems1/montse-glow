@@ -3,6 +3,7 @@ import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TechnicalBackground } from "@/src/components/technical-background";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useAuth } from "@/src/auth";
 import { SKIN_TYPES, labelOf, quizDraft } from "@/src/brand";
@@ -50,6 +51,7 @@ export default function Register() {
 
   return (
     <View style={styles.root}>
+      <TechnicalBackground />
       <KeyboardAwareScrollView bottomOffset={24} contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.sm, paddingBottom: insets.bottom + spacing.xl }]} keyboardShouldPersistTaps="handled">
         <IconButton name="arrow-left" onPress={() => (router.canGoBack() ? router.back() : router.replace("/welcome"))} testID="register-back-button" />
         <View style={{ gap: spacing.xs }}>

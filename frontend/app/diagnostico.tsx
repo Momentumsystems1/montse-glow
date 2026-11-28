@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import Animated, { FadeInDown, FadeInRight } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TechnicalBackground } from "@/src/components/technical-background";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/src/api";
 import { useAuth } from "@/src/auth";
@@ -75,6 +76,7 @@ export default function Diagnostico() {
 
   return (
     <View style={styles.root} testID="skin-quiz-screen">
+      <TechnicalBackground />
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <IconButton name={step === 0 ? "x" : "arrow-left"} testID="quiz-back-button" onPress={() => (step === 0 ? (router.canGoBack() ? router.back() : router.replace("/")) : setStep(step - 1))} />
         <View style={styles.progress}>
@@ -101,12 +103,12 @@ export default function Diagnostico() {
           <Animated.View entering={FadeInDown.duration(500)} style={{ gap: spacing.lg }} testID="quiz-result">
             <View style={{ gap: spacing.xs }}>
               <Eyebrow>Tu perfil de piel</Eyebrow>
-              <Display size={34}>Posible piel {labelOf(SKIN_TYPES, skin).toLowerCase()}</Display>
+              <Display size={34}>Nos has indicado: piel {labelOf(SKIN_TYPES, skin).toLowerCase()}</Display>
               <Display size={24} italic style={{ color: colors.brand }}>con un plan pensado para ti</Display>
             </View>
             <View style={styles.notice} testID="quiz-disclaimer">
               <Feather name="alert-circle" size={18} color={colors.onBrandTertiary} />
-              <Body size={13} style={{ flex: 1, color: colors.onBrandTertiary }}>Es una pre-evaluación orientativa a partir de tus respuestas. No es un diagnóstico hasta que Montse la revise.</Body>
+              <Body size={13} style={{ flex: 1, color: colors.onBrandTertiary }}>Estas son tus preferencias declaradas, no un diagnóstico. Si quieres una valoración estética, prepara tu expediente para que Montse lo revise.</Body>
             </View>
             <View style={styles.resultCard}>
               <Body size={12} weight="600" style={styles.caps}>QUEREMOS MEJORAR</Body>
@@ -149,7 +151,7 @@ const useStyles = makeStyles((c) => ({
   progressFill: { height: 3, backgroundColor: c.brandPrimary },
   col: { gap: spacing.md },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
-  option: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 68, padding: spacing.lg, borderRadius: radius.lg, ...glassCard(c), borderWidth: 1.5, borderColor: c.surfaceSecondary },
+  option: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 68, padding: spacing.lg, borderRadius: radius.lg, ...glassCard(c) },
   half: { width: "47.5%", flexDirection: "column", alignItems: "flex-start", minHeight: 104 },
   optionOn: { borderColor: c.borderStrong, backgroundColor: c.brandTertiary },
   optIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },

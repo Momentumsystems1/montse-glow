@@ -4,6 +4,7 @@ import * as Location from "expo-location";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TechnicalBackground } from "@/src/components/technical-background";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useQueryClient } from "@tanstack/react-query";
 import { TravelPlan, api } from "@/src/api";
@@ -85,6 +86,7 @@ export default function Trayecto() {
 
   return (
     <View style={styles.root} testID="travel-screen">
+      <TechnicalBackground />
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <IconButton name="x" testID="travel-close" onPress={() => router.back()} />
         <Body weight="600" size={15}>Cómo llegar a tu cita</Body>
@@ -184,7 +186,7 @@ export default function Trayecto() {
 const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.surface },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingBottom: spacing.sm },
-  hero: { backgroundColor: c.surfaceInverse, borderRadius: 28, padding: spacing.xl, gap: spacing.sm },
+  hero: { backgroundColor: c.surfaceInverse, borderRadius: radius.lg, borderWidth: 1, borderColor: c.borderStrong, padding: spacing.lg, gap: spacing.sm },
   line: { height: 1, backgroundColor: c.sheen, marginVertical: spacing.xs },
   rowBetween: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   incident: { flexDirection: "row", gap: spacing.md, ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg },

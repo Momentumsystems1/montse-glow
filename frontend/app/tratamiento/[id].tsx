@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TechnicalBackground } from "@/src/components/technical-background";
 import { Service } from "@/src/api";
 import { useApi } from "@/src/use-api";
 import { Body, Button, Display, ErrorState, Eyebrow, IconButton, Loading, OnaNote, eur } from "@/src/components/ui";
@@ -35,6 +36,7 @@ export default function Tratamiento() {
 
   return (
     <View style={styles.root} testID="treatment-screen">
+      <TechnicalBackground />
       {q.isLoading ? <Loading label="Preparando la ficha del tratamiento..." /> : q.isError || !s ? <ErrorState onRetry={() => q.refetch()} /> : (
         <>
           <ScrollView contentContainerStyle={{ paddingBottom: spacing.xl }}>

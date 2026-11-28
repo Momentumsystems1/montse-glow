@@ -1,116 +1,41 @@
 import { useState } from "react";
 import { FlatList, RefreshControl, ScrollView, View, useWindowDimensions } from "react-native";
-import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Product } from "@/src/api";
 import { useApi } from "@/src/use-api";
 import { useCart } from "@/src/cart";
-import { Body, Button, Chip, Display, ErrorState, Eyebrow, IconButton, Loading, PressableScale, eur } from "@/src/components/ui";
+import { availableToAdd } from "@/src/product-art";
+import { Body, Button, Chip, ErrorState, Eyebrow, IconButton, Loading, eur } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
-import { img, media } from "@/src/brand";
-import { Rise } from "@/src/components/fx";
-import { TAB_SPACE, glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
-
-const CATS = ["Todo", "Facial", "Corporal"];
+import { CampaignDeck } from "@/src/components/shop/campaign-deck";
+import { CatalogCard } from "@/src/components/shop/catalog-card";
+import { TAB_SPACE, makeStyles, spacing, useTheme } from "@/src/theme";
 
 export default function Tienda() {
-  const insets = useSafeAreaInsets();
-  const router = useRouter();
-  const styles = useStyles();
-  const { colors } = useTheme();
-  const { width } = useWindowDimensions();
-  const cart = useCart();
-  const toast = useToast();
-  const [cat, setCat] = useState("Todo");
-  const q = useApi<Product[]>("/products");
-  const bottomChrome = insets.bottom + TAB_SPACE;
-  const colW = (Math.min(width, 600) - spacing.xl * 2 - spacing.md) / 2;
-  const data = (q.data || []).filter((p) => cat === "Todo" || p.category === cat);
-
-  return (
-    <View style={styles.root}>
-      <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
-        <View style={styles.rowBetween}>
-          <View>
-            <Eyebrow>Cosmética de autor</Eyebrow>
-            <Display size={28}>Tienda</Display>
-          </View>
-          <IconButton testID="open-cart-button" name="shopping-bag" badge={cart.count} onPress={() => router.push("/carrito")} />
-        </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow} contentContainerStyle={styles.chipContent}>
-          {CATS.map((c) => (
-            <Chip key={c} testID={`shop-category-${c}`} label={c} selected={cat === c} onPress={() => setCat(c)} />
-          ))}
-        </ScrollView>
-      </View>
-      {q.isLoading ? (
-        <Loading label="Cargando la colección..." />
-      ) : q.isError ? (
-        <ErrorState onRetry={() => q.refetch()} label="No pudimos cargar el catálogo." />
-      ) : (
-        <FlatList
-          data={data}
-          numColumns={2}
-          keyExtractor={(p) => p.id}
-          columnWrapperStyle={{ gap: spacing.md }}
-          contentContainerStyle={{ padding: spacing.xl, gap: spacing.md, paddingBottom: bottomChrome + (cart.count ? 64 : 0) }}
-          refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} tintColor={colors.brand} />}
-          ListHeaderComponent={
-            <View style={styles.banner}>
-              <Image source={{ uri: media("onb-productos") }} style={styles.bannerImg} contentFit="cover" />
-              <View style={{ flex: 1, gap: 4, padding: spacing.lg }}>
-                <Display size={20} italic>Tu piel. También en casa.</Display>
-                <Body size={13} muted>Formulada con 35 años de experiencia en cabina. Recoge en el centro o paga con tarjeta.</Body>
-              </View>
-            </View>
-          }
-          ListEmptyComponent={<Body muted>No hay productos en esta categoría.</Body>}
-          renderItem={({ item: p, index }) => (
-            <Rise index={index}>
-            <PressableScale testID={`product-card-${p.id}`} onPress={() => router.push(`/producto/${p.id}`)} style={[styles.card, { width: colW }]}>
-              <Image source={{ uri: img(p.image) }} style={[styles.img, { height: colW * 0.82 }]} contentFit="cover" transition={300} />
-              <View style={{ padding: spacing.md, gap: 2 }}>
-                <Body size={11} muted>{p.size}</Body>
-                <Body size={14} weight="600" numberOfLines={2}>{p.name}</Body>
-                <View style={styles.rowBetween}>
-                  <Body size={14}>{eur(p.price)}</Body>
-                  <PressableScale
-                    testID={`add-to-cart-${p.id}`}
-                    onPress={() => {
-                      cart.add(p);
-                      toast(`${p.name} añadido`);
-                    }}
-                    style={styles.add}
-                  >
-                    <Body size={18} style={{ color: colors.onBrandPrimary }}>+</Body>
-                  </PressableScale>
-                </View>
-              </View>
-            </PressableScale>
-            </Rise>
-          )}
-        />
-      )}
-      {cart.count > 0 && (
-        <View style={[styles.cartBar, { bottom: bottomChrome - spacing.md }]}>
-          <Button testID="cart-summary-button" title={`Ver bolsa · ${cart.count} · ${eur(cart.total)}`} variant="dark" icon="shopping-bag" onPress={() => router.push("/carrito")} />
-        </View>
-      )}
-    </View>
-  );
+  const insets = useSafeAreaInsets(); const router = useRouter(); const s = useStyles(); const { colors } = useTheme(); const { width } = useWindowDimensions();
+  const cart = useCart(); const toast = useToast(); const [cat, setCat] = useState("Todo"); const q = useApi<Product[]>("/products");
+  const bottomChrome = insets.bottom + TAB_SPACE; const contentWidth = Math.min(width, 680); const colW = (contentWidth - spacing.xl * 2 - 16) / 2;
+  const products = q.data || []; const categories = ["Todo", ...Array.from(new Set(products.map(p => p.category)))];
+  const data = products.filter(p => cat === "Todo" || p.category === cat);
+  const remaining = (p: Product) => availableToAdd(p, cart.lines.find(l => l.product.id === p.id)?.quantity || 0);
+  const add = (p: Product) => { if (!remaining(p)) return; cart.add(p); toast(`${p.name} · añadido a tu bolsa`); };
+  return <View style={s.root} testID="shop-screen">
+    <View style={[s.header, { paddingTop: insets.top + 8 }]}><View style={s.flex}><Eyebrow>MONTSE JIMÉNEZ</Eyebrow><Body testID="shop-title" style={s.headerTitle}>La colección</Body></View><IconButton testID="open-cart-button" name="shopping-bag" badge={cart.count} onPress={() => router.push("/carrito")} /></View>
+    {q.isLoading ? <Loading label="Preparando la colección…" /> : q.isError ? <ErrorState onRetry={() => q.refetch()} label="No pudimos cargar el catálogo." /> : <FlatList
+      testID="shop-product-list" data={data} numColumns={2} keyExtractor={p => p.id} showsVerticalScrollIndicator={false}
+      style={s.list} columnWrapperStyle={{ gap: 16, paddingHorizontal: spacing.xl, marginBottom: 30 }} contentContainerStyle={{ paddingBottom: bottomChrome + (cart.count ? 64 : 10) }}
+      refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={async () => { await q.refetch(); }} tintColor={colors.brand} />}
+      ListHeaderComponent={<>
+        <View style={s.intro}><Body testID="shop-editorial-eyebrow" style={s.eyebrow}>EL UNIVERSO DE TU CUIDADO</Body><Body testID="shop-editorial-title" style={s.editorialTitle}>{"Cada fórmula,\nun pequeño ritual."}</Body><Body testID="shop-editorial-description" size={13} muted>Descubre la cosmética de Montse, desde una nueva mirada.</Body></View>
+        <CampaignDeck products={products} />
+        <View style={s.catalogHead}><View style={s.row}><Body testID="shop-catalog-title" size={21} weight="500">Encuentra tu cuidado</Body><Body testID="shop-result-count" size={11} muted>{data.length} productos</Body></View><Body size={12} muted>La colección completa. Recogida en el centro.</Body><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>{categories.map(c => <Chip key={c} testID={`shop-category-${c}`} label={c} selected={cat === c} onPress={() => setCat(c)} />)}</ScrollView></View>
+      </>}
+      ListEmptyComponent={<Body testID="shop-empty" muted style={s.empty}>No hay productos en esta categoría.</Body>}
+      renderItem={({ item }) => <CatalogCard product={item} width={colW} canAdd={remaining(item) > 0} onOpen={() => router.push(`/producto/${item.id}`)} onAdd={() => add(item)} />}
+      ListFooterComponent={<View style={s.footer}><Eyebrow>EL CRITERIO DE MONTSE</Eyebrow><Body testID="shop-help-note" size={14}>¿No sabes por dónde empezar?</Body><Body size={12} muted>Tu asesora te ayuda a elegir una rutina adecuada para ti.</Body><Button testID="shop-ask-advisor" title="Consultar con Ona" variant="secondary" icon="message-circle" onPress={() => router.push("/asesora")} /></View>}
+    />}
+    {cart.count > 0 && <View style={[s.cartBar, { bottom: bottomChrome - 8 }]}><Button testID="cart-summary-button" title={`Ver bolsa · ${cart.count} · ${eur(cart.total)}`} icon="shopping-bag" onPress={() => router.push("/carrito")} /></View>}
+  </View>;
 }
-
-const useStyles = makeStyles((c) => ({
-  root: { flex: 1 },
-  header: { paddingHorizontal: spacing.xl },
-  rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  chipRow: { height: 46, flexGrow: 0, flexShrink: 0, marginHorizontal: -spacing.xl },
-  chipContent: { gap: spacing.sm, paddingHorizontal: spacing.xl, alignItems: "center" },
-  banner: { flexDirection: "row", ...glassCard(c), borderRadius: radius.lg, overflow: "hidden", marginBottom: spacing.sm },
-  bannerImg: { width: 84 },
-  card: { ...glassCard(c), borderRadius: radius.lg, overflow: "hidden" },
-  img: { width: "100%", backgroundColor: c.surfaceTertiary },
-  add: { width: 34, height: 34, borderRadius: 17, backgroundColor: c.brandPrimary, alignItems: "center", justifyContent: "center" },
-  cartBar: { position: "absolute", left: spacing.xl, right: spacing.xl },
-}));
+const useStyles = makeStyles(c => ({ root: { flex: 1, backgroundColor: c.backgroundPearl }, header: { paddingHorizontal: spacing.xl, paddingBottom: 13, flexDirection: "row", alignItems: "center", borderBottomWidth: 1, borderBottomColor: c.border }, flex: { flex: 1, gap: 3 }, headerTitle: { fontSize: 25, lineHeight: 30, fontWeight: "400", letterSpacing: -0.5 }, list: { alignSelf: "center", width: "100%", maxWidth: 680 }, intro: { padding: spacing.xl, gap: 9 }, eyebrow: { fontSize: 9, letterSpacing: 1.8, color: c.brand, fontWeight: "600" }, editorialTitle: { fontSize: 29, lineHeight: 34, letterSpacing: -0.6, fontWeight: "300" }, catalogHead: { marginTop: 20, padding: spacing.xl, gap: 9, borderTopWidth: 1, borderTopColor: c.border }, row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }, filters: { gap: 8, paddingTop: 9 }, empty: { padding: spacing.xl }, footer: { margin: spacing.xl, paddingVertical: 24, gap: 12, borderTopWidth: 1, borderTopColor: c.border }, cartBar: { position: "absolute", left: spacing.xl, right: spacing.xl, maxWidth: 640, alignSelf: "center" } }));

@@ -4,6 +4,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TechnicalBackground } from "@/src/components/technical-background";
 import { useQueryClient } from "@tanstack/react-query";
 import { Product, ShelfItem, api } from "@/src/api";
 import { useApi } from "@/src/use-api";
@@ -55,6 +56,7 @@ export default function Neceser() {
 
   return (
     <View style={styles.root} testID="shelf-screen">
+      <TechnicalBackground />
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <IconButton name="arrow-left" testID="shelf-back" onPress={() => router.back()} />
         <Body weight="600" size={15}>Mi neceser</Body>
@@ -135,11 +137,11 @@ export default function Neceser() {
 const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.surface },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingBottom: spacing.sm },
-  conf: { backgroundColor: c.surfaceSecondary, borderRadius: 24, padding: spacing.lg, gap: spacing.md },
+  conf: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
   conflict: { backgroundColor: c.surface, borderRadius: radius.lg, padding: spacing.md, gap: 4 },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   empty: { gap: spacing.md, padding: spacing.lg },
-  item: { flexDirection: "row", alignItems: "center", ...glassCard(c), borderRadius: radius.lg, paddingLeft: spacing.md, borderWidth: 1.5, borderColor: c.surfaceSecondary },
+  item: { flexDirection: "row", alignItems: "center", ...glassCard(c), borderRadius: radius.lg, paddingLeft: spacing.md },
   itemOn: { borderColor: c.borderStrong },
   itemMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.md },
   score: { width: 44, height: 44, borderRadius: 22, borderWidth: 3, alignItems: "center", justifyContent: "center", backgroundColor: c.surface },

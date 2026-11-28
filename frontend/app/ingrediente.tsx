@@ -2,6 +2,7 @@ import { ScrollView, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TechnicalBackground } from "@/src/components/technical-background";
 import { useApi } from "@/src/use-api";
 import { useAuth } from "@/src/auth";
 import { SKIN_TYPES, labelOf } from "@/src/brand";
@@ -39,6 +40,7 @@ export default function Ingrediente() {
 
   return (
     <View style={styles.root} testID="ingredient-screen">
+      <TechnicalBackground />
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <IconButton name="arrow-left" testID="ingredient-back" onPress={() => router.back()} />
         <Body weight="600" size={15}>Ficha del ingrediente</Body>

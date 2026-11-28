@@ -67,3 +67,35 @@ App móvil (Expo + FastAPI + MongoDB) para el centro Montse Jiménez Estética: 
 - Ona con estados en la conversación (asesora.tsx → mood): listen (turquesa, ondas hacia dentro al escribir), think (violeta, remolino mientras se envía), alive (magenta, late como una voz 3,5 s al responder). Capas de color con fundido en ona.tsx.
 - Profesional elegida persistente (src/chosen-staff.ts): si la clienta elige esteticista en Inicio, /reservar no vuelve a preguntar "¿Con quién?" (fila "Con X · Cambiar"), también entrando desde el catálogo de tratamientos. Solo pregunta si esa profesional no hace el tratamiento.
 - Compactación global: spacing/radius reducidos en theme.ts, tarjeta de socia más baja, fotos y contenedores más pequeños en Inicio, Citas, Mi piel, Tienda, Tratamientos, Reservar, fichas de producto y tratamiento, calendarios.
+
+## Nov 2026 — acabado técnico hielo, azul y champagne
+- Petición: fondo más sofisticado y con contraste; todos los botones y contenedores mucho más técnicos y modernos. Elección explícita: «Hielo, azul y champagne», «tiene que verse muy moderno».
+- Paleta global azul profundo/hielo con acentos champagne, superficies blancas definidas, radios 6/9/12, sombras de dos niveles, botones rectangulares satinados, estados seleccionados claros e inputs con foco visible.
+- Nuevo `src/components/technical-background.tsx`: fondo vectorial ligero con planos satinados, diagonales finas y detalles champagne; compartido por Aurora en pestañas/panel y por las pantallas secundarias. Sin imágenes nuevas ni dependencias.
+- Inicio: selector de profesional azul, métricas en una superficie segmentada, accesos y tarjetas más técnicos. Barra inferior rectangular con Ona centrada. Calendarios, reserva, tienda, fichas y herramientas usan el mismo lenguaje.
+- Conservados materiales y giro de tarjeta de socia, estados de Ona, avisos de revisión por Montse, profesional seleccionada, datos y lógica de negocio. Backend sin cambios.
+- Tipado del tema adaptado a la versión instalada de React Native, refresco de pestañas tipado correctamente. Persisten errores TypeScript previos en token de src/api.ts y RefreshControl de componentes admin, fuera del rediseño.
+- Iteración hielo/azul sustituida por la siguiente petición de la usuaria.
+
+## Petición activa — foto guiada, expediente privado y privacidad
+- Usuaria cambia dirección visual: basarse en su foto de bienvenida, estilo más limpio y organizado. Paleta actual marfil/champagne/bronce/burdeos; fondo tranquilo, secciones separadas en Inicio. Referencias Lancôme solo como inspiración, no se copian marcas ni se afirma tecnología/validación clínica.
+- Solicita muy buena experiencia de foto: porcentaje de calidad útil estimada, instrucciones de iluminación/enfoque, actividad real durante procesamiento, observaciones visibles solo para Montse (granos/rojeces/manchas/líneas, no diagnósticos).
+- Decisión explícita: repetir la foto hasta que sea suficiente antes del envío. Añadir protección de datos exigida.
+- Nuevos módulos backend: `skin_models.py`, `skin_files.py`, `skin_privacy.py`, `skin_review.py`; sustituyen antiguos endpoints de prediagnóstico en extras. Usan integración OpenAI existente gpt-5.4 y almacenamiento gestionado real; ninguna respuesta simulada de producto.
+- Calidad: 4 criterios 0–4, media en %, umbral75 y condiciones de rostro/encuadre. No certeza clínica. Fotos rechazadas no almacenadas; aceptadas cifradas AES-GCM con llave individual, metadatos EXIF eliminados, accesos privados y no-cache.
+- Consentimiento previo y adulto/foto propia, informe no visible para clienta hasta texto escrito y aprobado personalmente por admin, recuperación de generación fallida. Sin copiar fotos al diario ni usar nombre/email en modelo.
+- Privacidad: `/privacidad`, export JSON, retirada y eliminación de contenido/llave, solicitudes de derechos; panel admin Privacidad con información jurídica pendiente. Retención24h captura no enviada/30d expediente, consentimiento12mo, auditoría90d.
+- Almacenamiento no tiene API de borrado físico: eliminación activa de llave + sobrescritura en cola. No prometer borrado de todas las copias ni cumplimiento RGPD certificado. Requisitos extratécnicos en `memory/PRIVACY_IMPLEMENTATION.md`.
+- Servicio de fotos BLOQUEADO por defecto hasta que responsable complete identidad, contacto, transferencias, conservación proveedores y confirme contratos/riesgos/aviso. No inventar datos legales ni activar temporalmente en base real para pruebas.
+- Frontend: `analisis.tsx` paso permiso/foto/cuestionario; `prediagnostico.tsx` progreso real/pendiente/validado; `components/skin` calidad/consentimiento/cuestionario/foto privada; admin `diagnosticos.tsx` nuevo expediente de evidencias; admin `privacy.tsx`; controles y paleta compartidos.
+- P0: ejecutar pruebas aisladas backend real/modelo/almacenamiento y navegación móvil; corregir fallos. P1: responsable completa y revisa datos legales y contratos antes de activar. P2: validación en dispositivos nativos y revisión jurídica completa de los otros módulos históricos.
+- TypeScript: nuevos archivos sin errores tras correcciones. Persisten errores previos en src/api.ts getToken y RefreshControl de clientes/orders/promos; no afirmar typecheck global limpio.
+
+## Petición más reciente — campañas de producto de alta calidad
+- Usuaria aporta referencias de escenas cosméticas y catálogo Lancôme y pide esa experiencia para productos de Montse. Elección explícita: «Un ambiente por producto».
+- Seis nuevas imágenes de campaña generadas a partir de los packshots existentes, sin marcas ajenas ni claims nuevos: sérum ámbar, crema hialurónica cristal, antimanchas azul, limpiador botánico, contorno rosa y aceite terracota.
+- Guardadas en almacenamiento gestionado vía `backend/scripts/publish_product_campaign.py`, rutas públicas `/api/media/campaign-v1-{serum,hyaluronic,tone,cleanser,eye,oil}.jpg`. Script idempotente solo añade nuevos assets; no modifica originales, precios, stock ni datos personales.
+- Tienda: carrusel editorial navegable, contador/avance, catálogo limpio de dos columnas, imagen original, nombre/formato/precio reales y CTA alineado. Sin reseñas, descuentos ni sellos inventados.
+- Fichas: galería Campaña/Producto, imagen ampliada, descripción/componentes existentes, CTA de bolsa fijo y control de cantidad/stock. Inicio usa escenas en escaparate.
+- Nuevos archivos `src/product-art.ts`, `components/shop/{product-photo,campaign-deck,catalog-card,product-gallery}.tsx`; `cart.tsx` limita cantidad a stock real y10.
+- Comprobación inicial: carga de escenas y cambio de carrusel correctos. Un selector de prueba falló buscando el texto hijo «02», pero captura mostró posición02 y producto cambiado. Salto de línea literal corregido. Lint limpio. P0 pendiente: pruebas de catálogo/galería/bolsa responsive y flujo de piel/privacidad en base aislada.

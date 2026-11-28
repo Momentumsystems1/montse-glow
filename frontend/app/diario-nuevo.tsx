@@ -4,6 +4,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TechnicalBackground } from "@/src/components/technical-background";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiUpload } from "@/src/api";
@@ -47,6 +48,7 @@ export default function DiarioNuevo() {
 
   return (
     <View style={styles.root} testID="diary-new-screen">
+      <TechnicalBackground />
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <IconButton name="x" testID="diary-close-button" onPress={() => router.back()} />
         <Body weight="600" size={15}>Nueva entrada</Body>

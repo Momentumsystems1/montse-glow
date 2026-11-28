@@ -50,7 +50,7 @@ export function usePhotoPicker(onPicked: (p: Picked) => void, reason = "La usare
           <Display size={24}>{perm?.blocked ? "Activa el acceso en Ajustes" : perm?.kind === "camera" ? "Una foto de tu piel" : "Elige una foto"}</Display>
           <Body muted>
             {perm?.blocked
-              ? "Has desactivado el permiso. Puedes activarlo en los ajustes del teléfono o continuar sin foto."
+              ? "Has desactivado el permiso. Puedes activarlo en los ajustes del teléfono o cancelar y elegir otra opción."
               : reason}
           </Body>
           <Button testID="permission-continue-button" title={perm?.blocked ? "Abrir ajustes" : "Continuar"} onPress={confirm} />

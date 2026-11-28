@@ -85,7 +85,7 @@ export default function Citas() {
       ) : (
         <ScrollView
           contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg, paddingBottom: bottomChrome }}
-          refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} tintColor={colors.brand} />}
+          refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={async () => { await q.refetch(); }} tintColor={colors.brand} />}
           showsVerticalScrollIndicator={false}
         >
           {tab === "next" ? <MonthAgenda appts={all} /> : null}
@@ -178,7 +178,7 @@ export default function Citas() {
 const useStyles = makeStyles((c) => ({
   root: { flex: 1 },
   header: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", paddingHorizontal: spacing.xl },
-  add: { width: 48, height: 48, borderRadius: 24, backgroundColor: c.brandPrimary, boxShadow: `0 8px 18px ${c.glow}`, alignItems: "center", justifyContent: "center" },
+  add: { width: 46, height: 46, borderRadius: radius.md, borderWidth: 1, borderColor: c.borderStrong, backgroundColor: c.brandPrimary, boxShadow: `0 3px 6px ${c.shadow}`, alignItems: "center", justifyContent: "center" },
   chips: { flexDirection: "row", gap: spacing.sm, paddingHorizontal: spacing.xl, paddingTop: spacing.md },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   ticket: { padding: spacing.lg, gap: spacing.sm },

@@ -4,6 +4,7 @@ import { CameraView } from "expo-camera";
 import { useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TechnicalBackground } from "@/src/components/technical-background";
 import { useQueryClient } from "@tanstack/react-query";
 import { Scan, api, apiUpload } from "@/src/api";
 import { useAuth } from "@/src/auth";
@@ -13,7 +14,7 @@ import { useCameraAccess } from "@/src/camera-access";
 import { Picked, usePhotoPicker } from "@/src/photo-picker";
 import { Body, Button, Display, Eyebrow, Field, IconButton, Loading, PressableScale, fmtDate } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export const VERDICT = {
   apto: { label: "Apto para tu piel", icon: "check-circle", tone: "success" },
@@ -91,6 +92,7 @@ export default function Escaner() {
 
   return (
     <View style={styles.root} testID="scanner-screen">
+      <TechnicalBackground />
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <IconButton name="arrow-left" testID="scanner-back-button" onPress={() => router.back()} />
         <Body weight="600" size={15}>Escáner de productos</Body>
@@ -162,7 +164,7 @@ const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.surface },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingBottom: spacing.sm },
   notice: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.brandTertiary, borderRadius: radius.lg, padding: spacing.lg },
-  card: { backgroundColor: c.surfaceSecondary, borderRadius: 24, padding: spacing.xl, gap: spacing.md },
+  card: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
   cardIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row", gap: spacing.md },
   item: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 60, borderBottomWidth: 1, borderBottomColor: c.divider },

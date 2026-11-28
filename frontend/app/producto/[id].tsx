@@ -1,116 +1,39 @@
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
-import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Product } from "@/src/api";
 import { useApi } from "@/src/use-api";
 import { useCart } from "@/src/cart";
-import { Body, Button, Display, ErrorState, Eyebrow, IconButton, Loading, PressableScale, eur } from "@/src/components/ui";
+import { availableToAdd } from "@/src/product-art";
+import { Body, Button, ErrorState, Eyebrow, IconButton, Loading, PressableScale, eur } from "@/src/components/ui";
+import { ProductGallery } from "@/src/components/shop/product-gallery";
 import { useToast } from "@/src/components/toast";
-import { img } from "@/src/brand";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export default function ProductDetail() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const router = useRouter();
-  const insets = useSafeAreaInsets();
-  const styles = useStyles();
-  const { colors } = useTheme();
-  const cart = useCart();
-  const toast = useToast();
-  const q = useApi<Product>(`/products/${id}`);
+  const { id } = useLocalSearchParams<{ id: string }>(); const router = useRouter(); const insets = useSafeAreaInsets(); const s = useStyles(); const { colors } = useTheme();
+  const cart = useCart(); const toast = useToast(); const q = useApi<Product>(`/products/${id}`);
   const ing = useApi<{ skin_type: string | null; suitable: boolean; ingredients: { name: string; purpose: string; verdict: "good" | "caution" | "neutral"; reason: string }[] }>(`/products/${id}/ingredients`);
-  const [qty, setQty] = useState(1);
-  const p = q.data;
-
-  if (q.isLoading) return <View style={styles.root}><Loading /></View>;
-  if (!p) return <View style={[styles.root, { paddingTop: insets.top + 80 }]}><ErrorState onRetry={() => q.refetch()} /></View>;
-
-  return (
-    <View style={styles.root}>
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 110 }} showsVerticalScrollIndicator={false}>
-        <View style={styles.hero}>
-          <Image source={{ uri: img(p.image) }} style={styles.fill} contentFit="cover" transition={300} />
-          <LinearGradient colors={[colors.scrim, "transparent"]} style={[styles.fill, { height: 140 }]} />
-        </View>
-        <View style={styles.body}>
-          <Eyebrow>Montse Jiménez · {p.category}</Eyebrow>
-          <Display size={26} testID="product-name">{p.name}</Display>
-          <Display size={18} italic style={{ color: colors.brand }}>{p.tagline}</Display>
-          <View style={styles.meta}>
-            <Body size={22} weight="600" testID="product-price">{eur(p.price)}</Body>
-            <Body muted>{p.size}</Body>
-          </View>
-          <Body style={{ lineHeight: 22 }}>{p.description}</Body>
-          {ing.data && ing.data.ingredients.length ? (
-            <View style={styles.ingBox} testID="product-ingredients">
-              <Eyebrow>Sus componentes y tu piel</Eyebrow>
-              {!ing.data.suitable ? (
-                <View style={styles.ingWarn} testID="product-not-advised">
-                  <Feather name="alert-triangle" size={16} color={colors.warning} />
-                  <Body size={13} style={{ flex: 1 }}>Este producto no es el más indicado para tu piel {ing.data.skin_type}. Antes de comprarlo, consúltalo con Montse.</Body>
-                </View>
-              ) : null}
-              {ing.data.ingredients.map((i) => (
-                <PressableScale key={i.name} testID={`product-ingredient-${i.name}`} onPress={() => router.push({ pathname: "/ingrediente", params: { name: i.name } })} style={styles.ingRow}>
-                  <Feather name={i.verdict === "good" ? "check-circle" : i.verdict === "caution" ? "alert-circle" : "info"} size={18} color={i.verdict === "good" ? colors.success : i.verdict === "caution" ? colors.warning : colors.muted} />
-                  <View style={{ flex: 1 }}>
-                    <Body size={14} weight="700">{i.name}</Body>
-                    <Body size={12} muted>{i.purpose}</Body>
-                    <Body size={12} weight="600" style={{ color: i.verdict === "good" ? colors.success : i.verdict === "caution" ? colors.warning : colors.muted }}>{i.reason}</Body>
-                  </View>
-                  <Feather name="chevron-right" size={16} color={colors.muted} />
-                </PressableScale>
-              ))}
-            </View>
-          ) : null}
-          <View style={styles.skin}>
-            <Feather name="droplet" size={14} color={colors.brand} />
-            <Body size={13} muted>Ideal para piel {p.skin_types.join(", ")}</Body>
-          </View>
-          <PressableScale testID="product-ask-advisor" onPress={() => router.push("/asesora")} style={styles.ask}>
-            <Feather name="message-circle" size={18} color={colors.onBrandTertiary} />
-            <Body style={{ flex: 1, color: colors.onBrandTertiary }} weight="500">¿Es para mí? Pregunta a tu asesora</Body>
-            <Feather name="arrow-right" size={16} color={colors.onBrandTertiary} />
-          </PressableScale>
-          <View style={styles.pickup}>
-            <Feather name="map-pin" size={14} color={colors.muted} />
-            <Body size={13} muted>Recógelo en Joaquim Valls, 85 · Nou Barris, o paga con tarjeta en la app.</Body>
-          </View>
+  const [qty, setQty] = useState(1); const p = q.data; const count = cart.lines.find(l => l.product.id === p?.id)?.quantity || 0; const remaining = p ? availableToAdd(p, count) : 0;
+  const add = () => { if (!p || !remaining) return; const n = Math.min(qty, remaining); cart.add(p, n); setQty(1); toast(`${n > 1 ? `${n} unidades añadidas` : "Añadido"} a tu bolsa`); };
+  return <View style={s.root} testID="product-detail-screen">
+    <View style={[s.header, { paddingTop: insets.top + 8 }]}><IconButton name="arrow-left" testID="product-back-button" onPress={() => router.back()} /><Eyebrow>LA COLECCIÓN MONTSE</Eyebrow><IconButton testID="product-cart-button" name="shopping-bag" badge={cart.count} onPress={() => router.push("/carrito")} /></View>
+    {q.isLoading ? <Loading /> : !p ? <ErrorState onRetry={() => q.refetch()} label="Este producto no está disponible." /> : <>
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 126 }} showsVerticalScrollIndicator={false}>
+        <ProductGallery key={p.id} product={p} />
+        <View style={s.body}>
+          <View style={s.identity}><Eyebrow>MONTSE JIMÉNEZ · {p.category}</Eyebrow><Body style={s.name} testID="product-name">{p.name}</Body><Body testID="product-tagline" size={15} muted>{p.tagline}</Body><View style={s.meta}><Body size={26} weight="500" testID="product-price">{eur(p.price)}</Body><View style={s.format}><Body testID="product-size" size={12}>{p.size}</Body></View></View><Body testID="product-stock-status" size={11} muted>{p.stock > 0 ? "Disponible · recogida en el centro" : "Temporalmente agotado"}{count > 0 ? ` · ${count} en tu bolsa` : ""}</Body></View>
+          <View style={s.section}><Body testID="product-description-title" weight="600" size={18}>La fórmula</Body><Body testID="product-description" size={14} style={s.description}>{p.description}</Body><View style={s.skin}><Feather name="droplet" size={15} color={colors.brand} /><Body testID="product-skin-types" size={12} muted style={s.flex}>Según el catálogo: piel {p.skin_types.join(", ")}</Body></View></View>
+          {!!ing.data?.ingredients.length && <View style={s.section} testID="product-ingredients"><Body weight="600" size={18}>Sus componentes y tu piel</Body><Body size={12} muted>Conoce el papel de sus ingredientes y consulta cualquier duda con Montse.</Body>{!ing.data.suitable && <View style={s.warning} testID="product-not-advised"><Feather name="alert-triangle" size={17} color={colors.brand} /><Body size={13} style={s.flex}>Este producto puede no encajar con tu perfil de piel {ing.data.skin_type}. Consúltalo con Montse antes de comprar.</Body></View>}{ing.data.ingredients.map(i => <PressableScale key={i.name} testID={`product-ingredient-${i.name}`} onPress={() => router.push({ pathname: "/ingrediente", params: { name: i.name } })} style={s.ingredient}><Feather name={i.verdict === "good" ? "check-circle" : i.verdict === "caution" ? "alert-circle" : "info"} size={18} color={i.verdict === "good" ? colors.success : colors.brand} /><View style={s.flex}><Body size={14} weight="600">{i.name}</Body><Body size={12} muted>{i.purpose}</Body><Body size={12}>{i.reason}</Body></View><Feather name="chevron-right" size={16} color={colors.muted} /></PressableScale>)}</View>}
+          {ing.isError && <View style={s.section}><Body testID="product-ingredients-load-error" size={13} muted>No se han podido cargar los componentes.</Body><Button testID="product-ingredients-retry" title="Volver a cargar componentes" variant="secondary" onPress={() => ing.refetch()} /></View>}
+          <View style={s.advice}><Eyebrow>EL CRITERIO DE MONTSE</Eyebrow><Body size={18}>Tu cuidado, con orientación.</Body><Body size={13} muted>Si no sabes si esta fórmula es para ti, consulta antes de añadirla a tu rutina.</Body><Button testID="product-ask-advisor" title="Consultar con mi asesora" variant="secondary" icon="message-circle" onPress={() => router.push("/asesora")} /></View>
+          <View style={s.pickup}><Feather name="map-pin" size={17} color={colors.brand} /><Body testID="product-pickup-info" size={12} muted style={s.flex}>Recógelo en Joaquim Valls, 85 · Nou Barris. Reserva para recoger o paga con tarjeta en la app.</Body></View>
         </View>
       </ScrollView>
-      <View style={[styles.back, { top: insets.top + spacing.sm }]}>
-        <IconButton name="arrow-left" testID="product-back-button" onPress={() => router.back()} />
-      </View>
-      <View style={[styles.sticky, { paddingBottom: insets.bottom + spacing.md }]}>
-        <View style={styles.qty}>
-          <PressableScale testID="product-qty-minus" onPress={() => setQty(Math.max(1, qty - 1))} style={styles.qtyBtn}><Feather name="minus" size={16} color={colors.onSurface} /></PressableScale>
-          <Body weight="600" testID="product-qty">{qty}</Body>
-          <PressableScale testID="product-qty-plus" onPress={() => setQty(Math.min(10, qty + 1))} style={styles.qtyBtn}><Feather name="plus" size={16} color={colors.onSurface} /></PressableScale>
-        </View>
-        <Button testID="product-add-to-cart" title="Añadir a la bolsa" style={{ flex: 1 }} onPress={() => { cart.add(p, qty); toast("Añadido a tu bolsa"); }} />
-      </View>
-    </View>
-  );
+      <View style={[s.sticky, { paddingBottom: insets.bottom + 12 }]}><View style={s.qty}><PressableScale testID="product-qty-minus" label="Reducir cantidad" disabled={qty <= 1 || !remaining} onPress={() => setQty(Math.max(1, qty - 1))} style={s.qtyBtn}><Feather name="minus" size={15} color={qty <= 1 ? colors.disabled : colors.onSurface} /></PressableScale><Body weight="600" testID="product-qty">{qty}</Body><PressableScale testID="product-qty-plus" label="Aumentar cantidad" disabled={qty >= remaining} onPress={() => setQty(Math.min(remaining, qty + 1))} style={s.qtyBtn}><Feather name="plus" size={15} color={qty >= remaining ? colors.disabled : colors.onSurface} /></PressableScale></View><Button testID="product-add-to-cart" title={p.stock <= 0 ? "Agotado" : !remaining ? "Máximo en bolsa" : "Añadir a la bolsa"} disabled={!remaining} style={s.buy} onPress={add} /></View>
+    </>}
+  </View>;
 }
-
-const useStyles = makeStyles((c) => ({
-  ingBox: { gap: spacing.sm, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, backgroundColor: c.glass, padding: spacing.md },
-  ingWarn: { flexDirection: "row", gap: spacing.sm, alignItems: "center", backgroundColor: c.brandTertiary, borderRadius: radius.md, padding: spacing.sm },
-  ingRow: { flexDirection: "row", alignItems: "center", gap: spacing.md, borderTopWidth: 1, borderTopColor: c.divider, paddingTop: spacing.sm, minHeight: 48 },
-  root: { flex: 1, backgroundColor: c.surface },
-  hero: { height: 280, backgroundColor: c.surfaceTertiary },
-  fill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
-  body: { padding: spacing.xl, gap: spacing.md },
-  meta: { flexDirection: "row", alignItems: "baseline", gap: spacing.md },
-  skin: { flexDirection: "row", gap: spacing.sm, alignItems: "center" },
-  ask: { flexDirection: "row", gap: spacing.md, alignItems: "center", backgroundColor: c.brandTertiary, borderRadius: radius.lg, padding: spacing.lg, marginTop: spacing.sm },
-  pickup: { flexDirection: "row", gap: spacing.sm, alignItems: "flex-start" },
-  back: { position: "absolute", left: spacing.lg },
-  sticky: { position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", gap: spacing.md, alignItems: "center", paddingHorizontal: spacing.xl, paddingTop: spacing.md, backgroundColor: c.surfaceSecondary, borderTopWidth: 1, borderTopColor: c.border },
-  qty: { flexDirection: "row", alignItems: "center", gap: spacing.md, borderWidth: 1, borderColor: c.border, borderRadius: radius.md, paddingHorizontal: spacing.xs, height: 44 },
-  qtyBtn: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-}));
+const useStyles = makeStyles(c => ({ root: { flex: 1, backgroundColor: c.backgroundPearl }, header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingBottom: 9, backgroundColor: c.backgroundPearl }, body: { padding: spacing.xl, gap: 24, width: "100%", maxWidth: 680, alignSelf: "center" }, identity: { gap: 12 }, name: { fontSize: 27, lineHeight: 33, fontWeight: "400", letterSpacing: -0.5 }, meta: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 }, format: { borderWidth: 1, borderColor: c.border, paddingVertical: 7, paddingHorizontal: 13 }, section: { gap: 13, borderTopWidth: 1, borderTopColor: c.border, paddingTop: 23 }, description: { lineHeight: 23 }, skin: { flexDirection: "row", alignItems: "center", gap: 8 }, flex: { flex: 1 }, warning: { flexDirection: "row", gap: 10, alignItems: "center", backgroundColor: c.brandTertiary, padding: 14 }, ingredient: { flexDirection: "row", gap: 12, alignItems: "center", borderTopWidth: 1, borderTopColor: c.divider, paddingVertical: 13, minHeight: 60 }, advice: { padding: 18, gap: 13, backgroundColor: c.surfaceTertiary }, pickup: { flexDirection: "row", alignItems: "flex-start", gap: 10 }, sticky: { position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", gap: 10, alignItems: "center", paddingHorizontal: spacing.xl, paddingTop: 12, backgroundColor: c.backgroundPearl, borderTopWidth: 1, borderTopColor: c.border }, qty: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: c.border, borderRadius: radius.sm, height: 46, gap: 4 }, qtyBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" }, buy: { flex: 1, paddingHorizontal: 6, borderRadius: radius.sm } }));

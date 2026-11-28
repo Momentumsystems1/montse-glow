@@ -2,6 +2,7 @@ import { ScrollView, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TechnicalBackground } from "@/src/components/technical-background";
 import { Scan } from "@/src/api";
 import { useApi } from "@/src/use-api";
 import { Body, Display, Eyebrow, IconButton, Loading, OnaNote, PressableScale, fmtDate } from "@/src/components/ui";
@@ -33,6 +34,7 @@ export default function Comparar() {
     const others = (list.data || []).filter((s) => s.id !== a);
     return (
       <View style={styles.root} testID="compare-pick-screen">
+        <TechnicalBackground />
         {Header}
         <ScrollView contentContainerStyle={{ padding: spacing.xl, gap: spacing.md }}>
           <Display size={28}>¿Con cuál lo comparamos?</Display>
@@ -85,6 +87,7 @@ export default function Comparar() {
 
   return (
     <View style={styles.root} testID="compare-screen">
+      <TechnicalBackground />
       {Header}
       <ScrollView contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg, paddingBottom: insets.bottom + spacing.xxl }}>
         <View testID="compare-winner">

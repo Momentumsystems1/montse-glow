@@ -30,8 +30,8 @@ function TabItem({ it, focused, onPress }: { it: { label: string; icon: any; tes
   const icon = useAnimatedStyle(() => ({ transform: [{ translateY: -f.value * 2 }, { scale: 1 + f.value * 0.14 }] }));
   return (
     <Pressable testID={it.testID} accessibilityRole="tab" accessibilityState={{ selected: focused }} onPress={onPress} style={styles.item}>
-      <Animated.View style={icon}><Feather name={it.icon} size={20} color={focused ? colors.onSurface : colors.muted} /></Animated.View>
-      <Body size={10} weight={focused ? "600" : "500"} style={{ color: focused ? colors.onSurface : colors.muted, lineHeight: 13 }}>{it.label}</Body>
+      <Animated.View style={icon}><Feather name={it.icon} size={20} color={focused ? colors.brand : colors.muted} /></Animated.View>
+      <Body size={10} weight={focused ? "700" : "500"} style={{ color: focused ? colors.brand : colors.muted, lineHeight: 13 }}>{it.label}</Body>
     </Pressable>
   );
 }
@@ -120,10 +120,10 @@ const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.surface },
   scene: { backgroundColor: c.veil },
   wrap: { position: "absolute", left: 16, right: 16, height: 66, justifyContent: "flex-end" },
-  bar: { height: 62, borderRadius: 31, boxShadow: `0 10px 30px ${c.shadow}` },
+  bar: { height: 62, borderRadius: 14, backgroundColor: c.surfaceSecondary, boxShadow: `0 6px 22px ${c.shadow}` },
   row: { flex: 1, flexDirection: "row", alignItems: "center" },
   item: { flex: 1, alignItems: "center", justifyContent: "center", gap: 3, height: 62 },
-  pill: { position: "absolute", left: 5, top: 7, height: 48, borderRadius: 24, backgroundColor: c.brandTertiary, borderWidth: 1, borderColor: c.borderStrong },
+  pill: { position: "absolute", left: 5, top: 7, height: 48, borderRadius: 9, backgroundColor: c.brandTertiary, borderWidth: 1, borderColor: c.border },
   center: { position: "absolute", left: 0, right: 0, bottom: 5, alignItems: "center", gap: 0 },
   halo: { position: "absolute", top: -22, width: 58, height: 58, borderRadius: 29, backgroundColor: c.brandPrimary },
   plate: { width: 58, height: 58, borderRadius: 29, marginTop: -22, backgroundColor: c.surface, borderWidth: 1, borderColor: c.borderStrong, alignItems: "center", justifyContent: "center", boxShadow: `0 6px 16px ${c.glow}` },

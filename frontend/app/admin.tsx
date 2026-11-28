@@ -8,6 +8,7 @@ import { Chip, Display, Eyebrow, IconButton, Loading } from "@/src/components/ui
 import { AgendaPanel } from "@/src/components/admin/agenda";
 import { AdvisorPanel } from "@/src/components/admin/advisor";
 import { DiagnosticosPanel } from "@/src/components/admin/diagnosticos";
+import { PrivacyPanel } from "@/src/components/admin/privacy";
 import { OrdersPanel } from "@/src/components/admin/orders";
 import { PromosPanel } from "@/src/components/admin/promos";
 import { ClientesPanel } from "@/src/components/admin/clientes";
@@ -18,11 +19,12 @@ import { makeStyles, spacing } from "@/src/theme";
 const TABS = [
   ["agenda", "Agenda", "calendar"],
   ["ia", "Ona", "message-square"],
-  ["piel", "Diagnósticos", "droplet"],
+  ["piel", "Valoraciones", "droplet"],
   ["pedidos", "Pedidos", "shopping-bag"],
   ["promos", "Promos", "tag"],
   ["clientas", "Clientas", "users"],
   ["centro", "Centro", "settings"],
+  ["privacidad", "Privacidad", "shield"],
 ] as const;
 
 export default function Admin() {
@@ -39,7 +41,7 @@ export default function Admin() {
 
   return (
     <View style={styles.root}>
-      <Aurora subtle />
+      <Aurora />
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <View style={styles.row}>
           <View style={{ flex: 1 }}>
@@ -62,6 +64,7 @@ export default function Admin() {
         {tab === "promos" && <PromosPanel />}
         {tab === "clientas" && <ClientesPanel />}
         {tab === "centro" && <CentroPanel />}
+        {tab === "privacidad" && <PrivacyPanel />}
       </Rise>
     </View>
   );
@@ -69,7 +72,7 @@ export default function Admin() {
 
 const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.surface },
-  header: { paddingHorizontal: spacing.xl, borderBottomWidth: 1, borderBottomColor: c.glassBorder, backgroundColor: c.glass },
+  header: { paddingHorizontal: spacing.xl, borderBottomWidth: 1, borderBottomColor: c.border, backgroundColor: c.glass },
   row: { flexDirection: "row", alignItems: "center" },
   chipRow: { height: 56, flexGrow: 0, flexShrink: 0, marginHorizontal: -spacing.xl },
   chipContent: { gap: spacing.sm, paddingHorizontal: spacing.xl, alignItems: "center" },

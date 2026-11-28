@@ -15,6 +15,7 @@ import { CATEGORY_PHOTOS, SKIN_TYPES, STOCK, img, labelOf, photo, todayIso } fro
 import { setChosenStaff, useChosenStaff } from "@/src/chosen-staff";
 import { Celebration, Counter, FlipCard, Progress, Rise, scrollY, useScrollDepth } from "@/src/components/fx";
 import { MemberCard } from "@/src/components/member-card";
+import { ProductPhoto } from "@/src/components/shop/product-photo";
 import { Avatar, Body, Button, Display, Eyebrow, IconButton, PressableScale, StatusPill, Wordmark, eur, fmtDate, fmtLong } from "@/src/components/ui";
 import { TAB_SPACE, glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
@@ -80,18 +81,19 @@ export default function Home() {
 
   const quick = [
     { id: "scan", photo: STOCK.scan, label: "Escanear", go: () => router.push("/escaner") },
-    { id: "skin", photo: STOCK.skin, label: "Analizar piel", go: () => router.push("/analisis") },
+    { id: "skin", photo: STOCK.skin, label: "Tu piel", go: () => router.push("/analisis") },
     { id: "treatments", photo: STOCK.treatments, label: "Tratamientos", go: () => router.push("/tratamientos") },
     { id: "shelf", photo: STOCK.shelf, label: "Mi neceser", go: () => router.push("/neceser") },
   ];
   const features = [
+    { id: "skin", photo: STOCK.skin, icon: "aperture", title: "Tu piel, con criterio", text: "Una foto guiada y la revisión personal de Montse.", cta: "Preparar mi expediente", go: () => router.push("/analisis") },
     { id: "scan", photo: STOCK.scan, icon: "maximize", title: "Escanea cualquier producto", text: "Descubre qué ingredientes lleva y si son adecuados para tu piel.", cta: "Escanear", go: () => router.push("/escaner") },
     { id: "citas", photo: STOCK.traffic, icon: "navigation", title: "Citas sin pensar en el tráfico", text: "Gestiona tus citas: te avisamos de cuándo salir según tu trayecto.", cta: "Mis citas", go: () => router.push("/(tabs)/citas") },
     { id: "promos", photo: STOCK.promos, icon: "gift", title: "Promociones para ti", text: "Consulta tus cupones, regalos y ofertas del club.", cta: "Ver promociones", go: () => router.push({ pathname: "/(tabs)/mi-piel", params: { tab: "club" } }) },
   ];
   const Head = ({ title, action, onPress, testID }: { title: string; action?: string; onPress?: () => void; testID?: string }) => (
-    <View style={styles.rowBetween}>
-      <Eyebrow>{title}</Eyebrow>
+    <View style={styles.sectionHead}>
+      <Body testID={`home-heading-${title.replace(/\s/g, "-").toLowerCase()}`} size={16} weight="600">{title}</Body>
       {action ? <PressableScale testID={testID} onPress={onPress} style={styles.link}><Body size={12} weight="600" style={{ color: colors.brand }}>{action} ›</Body></PressableScale> : null}
     </View>
   );
@@ -126,23 +128,31 @@ export default function Home() {
         <Rise style={[styles.pad, { gap: 6 }]} testID="home-team">
           <Eyebrow>¿Con quién quieres tratarte?</Eyebrow>
           <View style={styles.team}>
-            {(team.data || []).slice(0, 3).map((s) => (
-              <PressableScale key={s.id} testID={`home-team-${s.id}`} onPress={() => { setChosenStaff(s.id); router.push({ pathname: "/reservar", params: { staff: s.id } }); }} style={[styles.teamBtn, (chosenStaff ? chosenStaff === s.id : h?.professional.id === s.id) && styles.teamOn]}>
-                <Body size={14} weight="700">{s.name}</Body>
-                <Body size={10} muted numberOfLines={1}>{chosenStaff === s.id ? "Elegida" : h?.professional.id === s.id ? "Tu profesional" : "Reservar"}</Body>
-              </PressableScale>
-            ))}
+            {(team.data || []).slice(0, 3).map((s) => {
+              const active = chosenStaff ? chosenStaff === s.id : h?.professional.id === s.id;
+              return (
+                <PressableScale key={s.id} testID={`home-team-${s.id}`} selected={active} onPress={() => { setChosenStaff(s.id); router.push({ pathname: "/reservar", params: { staff: s.id } }); }} style={[styles.teamBtn, active && styles.teamOn]}>
+                  <View style={styles.teamName}>
+                    <Body size={14} weight="700" style={active ? styles.teamTextOn : undefined}>{s.name}</Body>
+                    <Feather name={active ? "check" : "arrow-right"} size={12} color={active ? colors.brandSecondary : colors.brand} />
+                  </View>
+                  <Body size={10} numberOfLines={1} style={active ? styles.teamHintOn : styles.teamHint}>{chosenStaff === s.id ? "Elegida" : h?.professional.id === s.id ? "Tu profesional" : "Reservar"}</Body>
+                </PressableScale>
+              );
+            })}
           </View>
         </Rise>
 
         <Rise style={styles.pad}>
+          <Body testID="home-section-membership" style={styles.sectionLabel}>01 / TU ESPACIO</Body>
           <Animated.View style={heroDepth} testID="home-profile-card">
-            <Body size={13} muted style={{ marginBottom: spacing.sm }}>{greet}, {(h?.name || user?.name || "").split(" ")[0]}{user?.skin_type ? ` · ${user.skin_validated ? "piel" : "posible piel"} ${labelOf(SKIN_TYPES, user.skin_type).toLowerCase()}` : ""}</Body>
+            <Body size={13} muted style={{ marginBottom: spacing.sm }}>{greet}, {(h?.name || user?.name || "").split(" ")[0]}{user?.skin_type && user.skin_validated ? ` · piel ${labelOf(SKIN_TYPES, user.skin_type).toLowerCase()}` : ""}</Body>
             <MemberCard testID="member-card" name={h?.name || user?.name || ""} points={points ?? user?.points ?? 0} tier={h?.tier || "Marfil"} since={h?.stats.member_since} treatments={h?.history || []} promos={promos.data?.length ?? 0} onPromos={() => router.push({ pathname: "/(tabs)/mi-piel", params: { tab: "espacio" } })} />
           </Animated.View>
         </Rise>
 
         <Rise index={1}>
+          <View style={styles.pad}><Body testID="home-section-care" style={styles.sectionLabel}>02 / CUIDADO CON CRITERIO</Body></View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={SLIDE_W + spacing.md} decelerationRate="fast" contentContainerStyle={styles.hList} testID="home-features">
             {features.map((f) => (
               <FlipCard
@@ -160,9 +170,9 @@ export default function Home() {
                 }
                 back={
                   <View style={styles.slideBack}>
-                    <Feather name={f.icon} size={24} color={colors.brand} />
+                    <Feather name={f.icon} size={20} color={colors.brand} />
                     <Body size={14} weight="700">{f.title}</Body>
-                    <Body size={13} muted>{f.text}</Body>
+                    <Body size={12} muted numberOfLines={3}>{f.text}</Body>
                     <Button testID={`home-feature-go-${f.id}`} title={f.cta} icon="arrow-right" onPress={f.go} style={{ minHeight: 44 }} />
                   </View>
                 }
@@ -200,9 +210,9 @@ export default function Home() {
           </View>
         </Rise>
 
-        <View style={[styles.pad, styles.stats]}>
+        <View style={styles.stats}>
           {[[h?.stats.treatments ?? 0, "tratamientos"], [h?.stats.last_visit ? fmtDate(h.stats.last_visit) : "—", "última visita"], [h?.stats.coupons ?? 0, "cupones"]].map(([v, l], i) => (
-            <Rise key={String(l)} index={i + 3} style={styles.stat} testID={`home-stat-${l}`}>
+            <Rise key={String(l)} index={i + 3} style={[styles.stat, i > 0 && styles.statDivider]} testID={`home-stat-${l}`}>
               {typeof v === "number" ? <Counter size={24} value={v} /> : <Display size={22}>{v}</Display>}
               <Body size={11} muted>{l}</Body>
             </Rise>
@@ -215,9 +225,9 @@ export default function Home() {
             <PressableScale testID="home-next-appointment" onPress={() => router.push("/(tabs)/citas")} style={styles.ticket}>
               <Image source={{ uri: photoOf(next.service_id) }} style={styles.ticketPhoto} contentFit="cover" transition={300} />
               <View style={styles.ticketDate}>
-                <Body size={10} weight="700" style={{ color: colors.brand, letterSpacing: 1 }}>{fmtLong(next.date).slice(0, 3).toUpperCase()}</Body>
-                <Display size={26}>{Number(next.date.slice(8))}</Display>
-                <Body size={11} muted>{next.start}</Body>
+                <Body size={10} weight="700" style={{ color: colors.brandSecondary, letterSpacing: 1 }}>{fmtLong(next.date).slice(0, 3).toUpperCase()}</Body>
+                <Display size={26} style={{ color: colors.onSurfaceInverse }}>{Number(next.date.slice(8))}</Display>
+                <Body size={11} style={{ color: colors.inverseMuted }}>{next.start}</Body>
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <Body size={14} weight="600" numberOfLines={1}>{next.service_name}</Body>
@@ -267,7 +277,7 @@ export default function Home() {
 
         <View style={[styles.pad, styles.quick]}>
           {quick.map((q, i) => (
-            <Rise key={q.id} index={5 + i}>
+            <Rise key={q.id} index={5 + i} style={{ flex: 1 }}>
               <PressableScale testID={`home-quick-${q.id}`} onPress={q.go} style={styles.quickItem}>
                 <Image source={{ uri: q.photo }} style={styles.quickIcon} contentFit="cover" transition={300} />
                 <Body size={11} weight="500" style={{ textAlign: "center" }} numberOfLines={1}>{q.label}</Body>
@@ -333,9 +343,9 @@ export default function Home() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
             {(products.data || []).map((p) => (
               <PressableScale key={p.id} testID={`home-product-${p.id}`} onPress={() => router.push(`/producto/${p.id}`)} style={styles.prod}>
-                <Image source={{ uri: img(p.image) }} style={styles.prodImg} contentFit="cover" transition={300} />
-                <Body size={12} weight="600" numberOfLines={2}>{p.name}</Body>
-                <Body size={12} muted>{eur(p.price)}</Body>
+                <ProductPhoto product={p} campaign testID={`home-product-image-${p.id}`} style={styles.prodImg} />
+                <Body testID={`home-product-name-${p.id}`} size={13} weight="600" numberOfLines={2}>{p.name}</Body>
+                <Body testID={`home-product-price-${p.id}`} size={12} muted>{p.size} · {eur(p.price)}</Body>
               </PressableScale>
             ))}
           </ScrollView>
@@ -351,44 +361,51 @@ const useStyles = makeStyles((c) => ({
   root: { flex: 1 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingBottom: spacing.sm },
   pad: { paddingHorizontal: spacing.xl },
-  section: { gap: spacing.sm },
+  section: { gap: 14, paddingTop: 16, borderTopWidth: 1, borderTopColor: c.divider },
+  sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", minHeight: 36, gap: 8 },
+  sectionLabel: { fontSize: 10, fontWeight: "600", color: c.brand, letterSpacing: 1.8, marginBottom: 12, marginTop: 6 },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  link: { minHeight: 28, justifyContent: "center" },
+  link: { minHeight: 44, justifyContent: "center" },
   alert: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginHorizontal: spacing.xl, paddingLeft: spacing.md, borderRadius: radius.md, ...glassCard(c), borderColor: c.borderStrong },
   alertX: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   proImg: { width: 48, height: 48, borderRadius: 24, backgroundColor: c.onSurfaceTertiary },
   proBtns: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.xs },
   proBtn: { flex: 1.9, minHeight: 44, paddingHorizontal: spacing.sm },
   proBtnSmall: { flex: 1, minHeight: 44, paddingHorizontal: spacing.md },
-  stats: { flexDirection: "row", gap: spacing.sm },
-  stat: { flex: 1, ...glassCard(c), borderRadius: radius.md, paddingVertical: spacing.sm, alignItems: "center" },
+  stats: { flexDirection: "row", marginHorizontal: spacing.xl, ...glassCard(c), borderRadius: radius.md, paddingVertical: spacing.md },
+  stat: { flex: 1, alignItems: "center", justifyContent: "center" },
+  statDivider: { borderLeftWidth: 1, borderLeftColor: c.border },
   ticket: { flexDirection: "row", alignItems: "center", gap: spacing.md, ...glassCard(c), borderRadius: radius.md, padding: spacing.md },
-  ticketDate: { width: 44, alignItems: "center" },
-  plus: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.brandPrimary, alignItems: "center", justifyContent: "center" },
+  ticketDate: { width: 48, borderRadius: radius.sm, paddingVertical: 6, backgroundColor: c.surfaceInverse, alignItems: "center" },
+  plus: { width: 40, height: 40, borderRadius: radius.sm, backgroundColor: c.brandPrimary, alignItems: "center", justifyContent: "center" },
   routines: { flexDirection: "row", gap: spacing.sm },
   routine: { flex: 1, ...glassCard(c), borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
-  quick: { flexDirection: "row", justifyContent: "space-between" },
-  quickItem: { alignItems: "center", gap: 4, width: 72 },
-  quickIcon: { width: 56, height: 56, borderRadius: 14, backgroundColor: c.surfaceTertiary, borderWidth: 1, borderColor: c.glassBorder },
-  slide: { width: SLIDE_W, ...glassCard(c), borderRadius: radius.md, overflow: "hidden" },
-  slidePhoto: { width: SLIDE_W, height: 84, backgroundColor: c.surfaceTertiary },
+  quick: { flexDirection: "row", gap: 6 },
+  quickItem: { alignItems: "center", gap: 6, paddingVertical: 8, ...glassCard(c), borderRadius: radius.md },
+  quickIcon: { width: 48, height: 48, borderRadius: radius.sm, backgroundColor: c.surfaceTertiary },
+  slide: { width: SLIDE_W, minHeight: 190, ...glassCard(c), borderRadius: radius.md, overflow: "hidden" },
+  slidePhoto: { width: SLIDE_W, height: 122, backgroundColor: c.surfaceTertiary },
   slideIcon: { position: "absolute", left: spacing.md, bottom: -16, width: 36, height: 36, borderRadius: 10, backgroundColor: c.surface, borderWidth: 1, borderColor: c.borderStrong, alignItems: "center", justifyContent: "center" },
   slideText: { padding: spacing.md, gap: 2 },
   slideBack: { flex: 1, padding: spacing.md, gap: spacing.sm, justifyContent: "center" },
   team: { flexDirection: "row", gap: spacing.sm },
-  teamBtn: { flex: 1, minHeight: 44, borderRadius: 12, ...glassCard(c), alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
-  teamOn: { borderColor: c.borderStrong, backgroundColor: c.brandTertiary },
+  teamBtn: { flex: 1, minHeight: 52, borderRadius: radius.md, ...glassCard(c), justifyContent: "center", paddingHorizontal: 10, gap: 2 },
+  teamOn: { borderColor: c.surfaceInverse, backgroundColor: c.surfaceInverse, boxShadow: `0 3px 8px ${c.shadow}` },
+  teamName: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  teamTextOn: { color: c.onSurfaceInverse },
+  teamHintOn: { color: c.inverseMuted, letterSpacing: 0.3 },
+  teamHint: { color: c.muted, letterSpacing: 0.3 },
   cat: { width: 108, height: 112, borderRadius: radius.md, overflow: "hidden", justifyContent: "flex-end", padding: spacing.md, backgroundColor: c.surfaceTertiary },
   ticketPhoto: { width: 48, height: 52, borderRadius: 10, backgroundColor: c.surfaceTertiary },
   histPhoto: { width: 40, height: 40, borderRadius: 10, backgroundColor: c.surfaceTertiary },
-  panel: { ...glassCard(c), borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
+  panel: { ...glassCard(c), borderRadius: radius.md, padding: 12, gap: spacing.sm },
   act: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 44, borderTopWidth: 1, borderTopColor: c.divider, paddingVertical: 6 },
-  actIcon: { width: 30, height: 30, borderRadius: 15, backgroundColor: c.brandTertiary, alignItems: "center", justifyContent: "center" },
+  actIcon: { width: 30, height: 30, borderRadius: radius.sm, backgroundColor: c.brandTertiary, alignItems: "center", justifyContent: "center" },
   hList: { paddingHorizontal: spacing.xl, gap: spacing.md },
   promoPhoto: { height: 72, marginHorizontal: -spacing.md, marginTop: -spacing.md, marginBottom: spacing.xs, backgroundColor: c.surfaceTertiary },
   promo: { width: 168, overflow: "hidden", ...glassCard(c), borderColor: c.borderStrong, borderRadius: radius.md, padding: spacing.md, gap: 2 },
   code: { marginTop: 6, alignSelf: "flex-start", borderWidth: 1, borderStyle: "dashed", borderColor: c.onBrandTertiary, borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 2 },
-  prod: { width: 96, gap: 2 },
-  prodImg: { width: 96, height: 104, borderRadius: radius.md, backgroundColor: c.surfaceTertiary, marginBottom: 4 },
+  prod: { width: 190, gap: 5 },
+  prodImg: { width: 190, height: 232, borderRadius: 4, backgroundColor: c.surfaceTertiary, marginBottom: 5 },
 }));

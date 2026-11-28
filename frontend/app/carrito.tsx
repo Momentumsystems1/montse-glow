@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TechnicalBackground } from "@/src/components/technical-background";
 import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboard-controller";
 import { useQueryClient } from "@tanstack/react-query";
 import { BACKEND_URL, api } from "@/src/api";
@@ -96,6 +97,7 @@ export default function Carrito() {
 
   return (
     <View style={styles.root}>
+      <TechnicalBackground />
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <IconButton name="x" testID="cart-close-button" onPress={() => router.back()} />
         <Display size={24}>Tu bolsa</Display>
@@ -178,7 +180,7 @@ const useStyles = makeStyles((c) => ({
   line: { flexDirection: "row", gap: spacing.md },
   img: { width: 80, height: 100, borderRadius: radius.md, backgroundColor: c.surfaceTertiary },
   qty: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginTop: spacing.xs },
-  qBtn: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: c.border, alignItems: "center", justifyContent: "center" },
+  qBtn: { width: 44, height: 44, borderRadius: radius.sm, backgroundColor: c.surfaceSecondary, borderWidth: 1, borderColor: c.border, alignItems: "center", justifyContent: "center" },
   method: { flexDirection: "row", alignItems: "center", gap: spacing.md, borderWidth: 1, borderColor: c.border, borderRadius: radius.lg, padding: spacing.lg, backgroundColor: c.surfaceSecondary },
   methodSel: { borderColor: c.surfaceInverse },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: c.borderStrong },

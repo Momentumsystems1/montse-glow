@@ -42,8 +42,8 @@ export function OnaSheet({ open, onClose }: { open: boolean; onClose: () => void
 
 const useStyles = makeStyles((c) => ({
   bg: { flex: 1, backgroundColor: c.scrim },
-  sheet: { backgroundColor: c.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: spacing.xl, paddingTop: 56, gap: spacing.md, marginTop: -24 },
+  sheet: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingHorizontal: spacing.xl, paddingTop: 56, gap: spacing.md, marginTop: -12 },
   sheetOna: { position: "absolute", top: -56, left: 0, right: 0, alignItems: "center" },
   option: { flexDirection: "row", alignItems: "center", gap: spacing.md, ...glassCard(c), borderRadius: radius.lg, padding: spacing.md, minHeight: 60 },
-  icon: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },
+  icon: { width: 40, height: 40, borderRadius: radius.sm, backgroundColor: c.brandTertiary, borderWidth: 1, borderColor: c.border, alignItems: "center", justifyContent: "center" },
 }));

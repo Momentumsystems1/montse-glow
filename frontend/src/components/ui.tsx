@@ -32,14 +32,16 @@ export function Eyebrow({ children, style }: { children: React.ReactNode; style?
 
 const APressable = Animated.createAnimatedComponent(Pressable);
 
-export function PressableScale({ children, onPress, style, testID, disabled }: { children: React.ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; testID?: string; disabled?: boolean }) {
+export function PressableScale({ children, onPress, style, testID, disabled, selected, label }: { children: React.ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; testID?: string; disabled?: boolean; selected?: boolean; label?: string }) {
   const s = useSharedValue(1);
   const a = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
   return (
     <APressable
       testID={testID}
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled, selected }}
       disabled={disabled}
-      onPressIn={() => s.set(withSpring(0.96, { damping: 20, stiffness: 300 }))}
+      onPressIn={() => s.set(withSpring(0.98, { damping: 20, stiffness: 300 }))}
       onPressOut={() => s.set(withSpring(1, { damping: 12, stiffness: 300 }))}
       onPress={() => {
         Haptics.selectionAsync().catch(() => {});
@@ -55,12 +57,13 @@ export function PressableScale({ children, onPress, style, testID, disabled }: {
 export function Button({ title, onPress, variant = "primary", loading, disabled, icon, testID, style }: { title: string; onPress?: () => void; variant?: "primary" | "secondary" | "ghost" | "dark" | "gold"; loading?: boolean; disabled?: boolean; icon?: any; testID?: string; style?: StyleProp<ViewStyle> }) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const bg = { primary: colors.surfaceInverse, secondary: colors.surface, ghost: "transparent", dark: colors.surfaceInverse, gold: colors.brandPrimary }[variant];
-  const fg = { primary: colors.onSurfaceInverse, secondary: colors.onSurface, ghost: colors.onSurface, dark: colors.onSurfaceInverse, gold: colors.onBrandPrimary }[variant];
+  const bg = { primary: colors.surfaceInverse, secondary: colors.surfaceSecondary, ghost: colors.veil, dark: colors.surfaceInverse, gold: colors.brandPrimary }[variant];
+  const fg = { primary: colors.onSurfaceInverse, secondary: colors.onSurface, ghost: colors.brand, dark: colors.onSurfaceInverse, gold: colors.onBrandPrimary }[variant];
   const grad = variant === "gold" ? [colors.brandSecondary, colors.brandPrimary] : variant === "primary" || variant === "dark" ? [colors.inkTop, colors.surfaceInverse] : null;
   return (
-    <PressableScale testID={testID} onPress={onPress} disabled={disabled || loading} style={[styles.btn, { backgroundColor: bg, opacity: disabled ? 0.45 : 1 }, variant === "secondary" && styles.btnBorder, grad && !disabled && styles.btnShadow, style]}>
+    <PressableScale testID={testID} label={title} onPress={onPress} disabled={disabled || loading} style={[styles.btn, { backgroundColor: bg, opacity: disabled ? 0.45 : 1 }, variant === "secondary" && styles.btnBorder, variant === "ghost" && styles.btnGhost, grad && !disabled && styles.btnShadow, style]}>
       {grad ? <LinearGradient colors={grad as [string, string]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
+      {grad ? <View pointerEvents="none" style={styles.btnHighlight} /> : null}
       {loading ? (
         <ActivityIndicator color={fg} />
       ) : (
@@ -77,7 +80,7 @@ export function Chip({ label, selected, onPress, testID, icon }: { label: string
   const styles = useStyles();
   const { colors } = useTheme();
   return (
-    <PressableScale testID={testID} onPress={onPress} style={[styles.chip, selected && styles.chipSel]}>
+    <PressableScale testID={testID} selected={!!selected} label={label} onPress={onPress} style={[styles.chip, selected && styles.chipSel]}>
       {icon ? <Feather name={icon} size={13} color={selected ? colors.onSurfaceInverse : colors.onSurfaceTertiary} /> : null}
       <Text style={[styles.chipText, selected && { color: colors.onSurfaceInverse }]}>{label}</Text>
     </PressableScale>
@@ -87,11 +90,12 @@ export function Chip({ label, selected, onPress, testID, icon }: { label: string
 export function Field(props: TextInputProps & { label: string }) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const { label, style, ...rest } = props;
+  const [focused, setFocused] = React.useState(false);
+  const { label, style, onFocus, onBlur, ...rest } = props;
   return (
     <View style={{ gap: spacing.xs }}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput placeholderTextColor={colors.muted} style={[styles.input, style]} {...rest} />
+      <TextInput accessibilityLabel={label} placeholderTextColor={colors.muted} selectionColor={colors.brand} style={[styles.input, focused && styles.inputFocused, style]} {...rest} onFocus={(event) => { setFocused(true); onFocus?.(event); }} onBlur={(event) => { setFocused(false); onBlur?.(event); }} />
     </View>
   );
 }
@@ -109,6 +113,13 @@ export function IconButton({ name, onPress, testID, badge }: { name: any; onPres
       ) : null}
     </PressableScale>
   );
+}
+
+export const Input = Field;
+
+export function Notice({ children, testID }: { children: React.ReactNode; testID: string }) {
+  const styles = useStyles();
+  return <View testID={testID} style={styles.notice}><Body size={13} muted>{children}</Body></View>;
 }
 
 function Dot({ i }: { i: number }) {
@@ -157,7 +168,7 @@ export function StatusPill({ status }: { status: string }) {
   };
   const [label, bg, fg] = map[status] || [status, colors.surfaceTertiary, colors.onSurfaceTertiary];
   return (
-    <View style={{ backgroundColor: bg, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3, alignSelf: "flex-start" }}>
+    <View style={{ backgroundColor: bg, borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 4, alignSelf: "flex-start" }}>
       <Text style={{ color: fg, fontFamily: fonts.text, fontSize: 11, fontWeight: "600" }}>{label}</Text>
     </View>
   );
@@ -229,17 +240,21 @@ export function isoLocal(d: Date) {
 export { DAYS, MONTHS };
 
 const useStyles = makeStyles((c) => ({
-  btn: { minHeight: 44, borderRadius: 12, overflow: "hidden", paddingHorizontal: spacing.md, alignItems: "center", justifyContent: "center" },
-  btnBorder: { ...glassCard(c), borderColor: c.borderStrong },
-  btnShadow: { boxShadow: `0 8px 18px ${c.shadow}` },
+  btn: { minHeight: 46, borderRadius: radius.md, borderWidth: 1, borderColor: c.surfaceInverse, overflow: "hidden", paddingHorizontal: spacing.lg, paddingVertical: 9, alignItems: "center", justifyContent: "center" },
+  btnBorder: { ...glassCard(c), borderColor: c.border, backgroundColor: c.surfaceSecondary },
+  btnGhost: { borderColor: c.veil },
+  btnShadow: { borderColor: c.sheen, boxShadow: `0 3px 6px ${c.shadow}` },
+  btnHighlight: { position: "absolute", top: 0, left: 9, right: 9, height: 1, backgroundColor: c.sheen },
   btnRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, maxWidth: "100%" },
-  btnText: { flexShrink: 1, fontFamily: fonts.text, fontSize: 14, lineHeight: 18, fontWeight: "600", letterSpacing: 0.2, textAlign: "center" },
-  chip: { height: 32, flexShrink: 0, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, borderRadius: 10, backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder },
-  chipSel: { backgroundColor: c.surfaceInverse, borderColor: c.surfaceInverse },
-  chipText: { fontFamily: fonts.text, fontSize: 13, color: c.onSurfaceTertiary, fontWeight: "500" },
-  label: { fontFamily: fonts.text, fontSize: 12, color: c.muted, letterSpacing: 0.4 },
+  btnText: { flexShrink: 1, fontFamily: fonts.text, fontSize: 14, lineHeight: 18, fontWeight: "600", letterSpacing: 0.4, textAlign: "center" },
+  chip: { minHeight: 44, flexShrink: 0, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, borderRadius: radius.sm, backgroundColor: c.glass, borderWidth: 1, borderColor: c.border },
+  chipSel: { backgroundColor: c.surfaceInverse, borderColor: c.surfaceInverse, boxShadow: `0 2px 4px ${c.shadow}` },
+  chipText: { fontFamily: fonts.text, fontSize: 12, color: c.onSurfaceTertiary, fontWeight: "600", letterSpacing: 0.2 },
+  label: { fontFamily: fonts.text, fontSize: 11, color: c.onSurfaceTertiary, letterSpacing: 0.9, fontWeight: "600", textTransform: "uppercase" },
   input: { minHeight: 46, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSecondary, paddingHorizontal: spacing.lg, fontFamily: fonts.text, fontSize: 15, color: c.onSurface },
-  iconBtn: { width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", ...glassCard(c) },
+  inputFocused: { borderColor: c.inputFocus, backgroundColor: c.glassBorder, boxShadow: `0 0 0 2px ${c.brandTertiary}` },
+  notice: { padding: 14, backgroundColor: c.brandTertiary, borderLeftWidth: 2, borderLeftColor: c.brandPrimary, borderRadius: radius.sm },
+  iconBtn: { width: 44, height: 44, borderRadius: radius.md, alignItems: "center", justifyContent: "center", ...glassCard(c) },
   badge: { position: "absolute", top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: c.brandPrimary, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
   badgeText: { color: c.onBrandPrimary, fontSize: 10, fontWeight: "700", fontFamily: fonts.text },
 }));

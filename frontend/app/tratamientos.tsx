@@ -5,6 +5,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TechnicalBackground } from "@/src/components/technical-background";
 import { Service } from "@/src/api";
 import { useApi } from "@/src/use-api";
 import { CATEGORY_PHOTOS } from "@/src/brand";
@@ -24,6 +25,7 @@ export default function Tratamientos() {
 
   return (
     <View style={styles.root} testID="treatments-screen">
+      <TechnicalBackground />
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <IconButton name="arrow-left" testID="treatments-back" onPress={() => router.back()} />
         <Body weight="600" size={15}>Tratamientos</Body>
