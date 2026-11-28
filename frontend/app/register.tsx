@@ -38,7 +38,9 @@ export default function Register() {
     if (f.birthday && !birthday) return toast("Cumpleaños con formato DD/MM/AAAA", "error");
     setBusy(true);
     try {
-      await register({ name: f.name.trim(), email: f.email.trim(), password: f.password, phone: f.phone || undefined, birthday: birthday || undefined, ...(quiz || {}) });
+      // Tono visual permanece en almacenamiento local; el backend aún no tiene ese campo.
+      const { tone: _localTone, ...serverQuiz } = quiz || {};
+      await register({ name: f.name.trim(), email: f.email.trim(), password: f.password, phone: f.phone || undefined, birthday: birthday || undefined, ...serverQuiz });
       quizDraft.value = null;
       toast("¡Bienvenida! Te regalamos 50 puntos");
       if (next === "laser") router.replace("/reservar?category=Depilaci%C3%B3n");
