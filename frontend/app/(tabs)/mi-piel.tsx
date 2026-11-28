@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { RefreshControl, ScrollView, View } from "react-native";
+import { Linking, RefreshControl, ScrollView, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,6 +7,7 @@ import { MiPiel } from "@/src/api";
 import { useAuth } from "@/src/auth";
 import { useApi } from "@/src/use-api";
 import { CONCERNS, SKIN_TYPES, labelOf, miPielPath } from "@/src/brand";
+import { SKIN_ASSESSMENT_REQUEST_URL } from "@/src/assessment";
 import { Body, Button, Chip, Display, ErrorState, Eyebrow, IconButton, Loading, PressableScale } from "@/src/components/ui";
 import { RutinaPanel } from "@/src/components/mipiel/rutina";
 import { DiarioPanel } from "@/src/components/mipiel/diario";
@@ -59,6 +60,15 @@ export default function MiPielScreen() {
           refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} tintColor={colors.brand} />}
           showsVerticalScrollIndicator={false}
         >
+          {!user?.skin_validated && d.profile.skin_type ? (
+            <View style={styles.assessment} testID="mi-piel-assessment-priority">
+              <Eyebrow>Tu próximo paso</Eyebrow>
+              <Display size={23}>Valoración profesional con Montse</Display>
+              <Body size={13}>Tu resultado es orientativo. Montse debe valorar presencialmente tu piel antes de confirmar el perfil y personalizar los cuidados.</Body>
+              <Button testID="mi-piel-assessment-book" title="Solicitar cita con Montse" icon="calendar" onPress={() => Linking.openURL(SKIN_ASSESSMENT_REQUEST_URL).catch(() => {})} />
+              <Body size={11} muted>Solicitud por WhatsApp; el centro confirmará la cita.</Body>
+            </View>
+          ) : null}
           {tab === "rutina" ? (
             <Rise style={styles.profile} testID="mi-piel-profile-card">
               <View style={styles.profileTop}>
@@ -105,6 +115,7 @@ const useStyles = makeStyles((c) => ({
   header: { flexDirection: "row", alignItems: "flex-end", paddingHorizontal: spacing.xl },
   chipRow: { height: 60, flexGrow: 0, flexShrink: 0 },
   chipContent: { gap: spacing.sm, paddingHorizontal: spacing.xl, alignItems: "center", height: 60 },
+  assessment: { gap: spacing.md, borderRadius: radius.lg, padding: spacing.lg, backgroundColor: c.brandTertiary, borderWidth: 1.5, borderColor: c.borderStrong },
   profile: { gap: spacing.md, borderRadius: radius.lg, ...glassCard(c), padding: spacing.lg },
   profileTop: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   profileBtns: { flexDirection: "row", gap: spacing.sm },
