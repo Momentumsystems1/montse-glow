@@ -15,6 +15,7 @@ import { CATEGORY_PHOTOS, SKIN_TYPES, STOCK, img, labelOf, photo, todayIso } fro
 import { setChosenStaff, useChosenStaff } from "@/src/chosen-staff";
 import { Celebration, Counter, FlipCard, Progress, Rise, scrollY, useScrollDepth } from "@/src/components/fx";
 import { MemberCard } from "@/src/components/member-card";
+import { ExperienceGate } from "@/src/components/experience-gate";
 import { ProductPhoto } from "@/src/components/shop/product-photo";
 import { Avatar, Body, Button, Display, Eyebrow, IconButton, PressableScale, StatusPill, Wordmark, eur, fmtDate, fmtLong } from "@/src/components/ui";
 import { TAB_SPACE, glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
@@ -87,7 +88,7 @@ export default function Home() {
   ];
   const features = [
     { id: "skin", photo: STOCK.skin, icon: "aperture", title: "Tu piel, con criterio", text: "Una foto guiada y la revisión personal de Montse.", cta: "Preparar mi expediente", go: () => router.push("/analisis") },
-    { id: "scan", photo: STOCK.scan, icon: "maximize", title: "Escanea cualquier producto", text: "Descubre qué ingredientes lleva y si son adecuados para tu piel.", cta: "Escanear", go: () => router.push("/escaner") },
+    { id: "scan", photo: STOCK.scan, icon: "maximize", title: "Escanea cualquier producto", text: "Consulta ingredientes y posibles precauciones. Montse valida las recomendaciones.", cta: "Escanear", go: () => router.push("/escaner") },
     { id: "citas", photo: STOCK.traffic, icon: "navigation", title: "Citas sin pensar en el tráfico", text: "Gestiona tus citas: te avisamos de cuándo salir según tu trayecto.", cta: "Mis citas", go: () => router.push("/(tabs)/citas") },
     { id: "promos", photo: STOCK.promos, icon: "gift", title: "Promociones para ti", text: "Consulta tus cupones, regalos y ofertas del club.", cta: "Ver promociones", go: () => router.push({ pathname: "/(tabs)/mi-piel", params: { tab: "club" } }) },
   ];
@@ -125,6 +126,10 @@ export default function Home() {
           </Rise>
         ) : null}
 
+        <Rise style={styles.pad}>
+          <ExperienceGate center={() => router.push("/tratamientos")} shop={() => router.push("/(tabs)/tienda")} />
+        </Rise>
+        
         <Rise style={[styles.pad, { gap: 6 }]} testID="home-team">
           <Eyebrow>¿Con quién quieres tratarte?</Eyebrow>
           <View style={styles.team}>
