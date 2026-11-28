@@ -201,14 +201,14 @@ export default function Reservar() {
 
       {step === 1 && (
         <View style={{ flex: 1 }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow} contentContainerStyle={styles.chipContent}>
+          {!diagnosticIntent ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow} contentContainerStyle={styles.chipContent}>
             {CATS.map((c) => <Chip key={c} testID={`booking-category-${c}`} label={c} selected={cat === c} onPress={() => setCat(c)} />)}
-          </ScrollView>
+          </ScrollView> : null}
           {services.isLoading ? <Loading /> : (
             <ScrollView contentContainerStyle={{ padding: spacing.xl, paddingTop: 0, gap: spacing.md, paddingBottom: spacing.xl }}>
               <Body size={13} muted>{diagnosticIntent ? "Preparando una valoración presencial de tu piel. No es una reserva de tratamiento." : "Puedes combinar hasta 3 tratamientos en una misma visita: buscamos un hueco seguido para todos."}</Body>
               {diagnosticIntent && !(services.data || []).some((s) => s.name === ASSESSMENT) ? <Body muted>La valoración todavía no está habilitada en la agenda del centro. Actualiza el servidor para activar este servicio.</Body> : null}
-              {(services.data || []).filter((s) => s.category === cat).map((s, i) => (
+              {(services.data || []).filter((s) => diagnosticIntent ? s.name === ASSESSMENT : (s.category === cat && s.name !== ASSESSMENT)).map((s, i) => (
                 <Animated.View key={s.id} entering={FadeInDown.delay(i * 60)}>
                   <PressableScale testID={`booking-service-${s.id}`} onPress={() => toggleService(s)} style={[styles.service, picked.some((x) => x.id === s.id) && styles.serviceOn]}>
                     <Image source={{ uri: s.image }} style={styles.serviceImg} contentFit="cover" transition={300} />
