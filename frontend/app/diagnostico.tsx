@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import { Image } from "expo-image";
+import { SkinTexture } from "@/src/components/skin-texture";
 import { useRouter } from "expo-router";
 import Feather from "@react-native-vector-icons/feather";
 import Animated, { FadeInDown, FadeInRight } from "react-native-reanimated";
@@ -15,18 +15,12 @@ import { storage } from "@/src/utils/storage";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 const STEPS = [
-  { key: "skin_type", eyebrow: "Paso 1 de 5", title: "¿Qué tipo de piel", accent: "se parece más a la tuya?", hint: "Selecciona un ejemplo. También fíjate en cómo se comporta tu piel." },
+  { key: "skin_type", eyebrow: "Paso 1 de 5", title: "Empecemos por", accent: "conocer tu piel", hint: "Elige la textura que mejor la representa. Después comprobaremos cómo se comporta." },
   { key: "concerns", eyebrow: "Paso 2 de 5", title: "¿Qué te gustaría", accent: "mejorar?", hint: "Puedes marcar varias características o pasar sin seleccionar ninguna." },
   { key: "tone", eyebrow: "Paso 3 de 5", title: "¿Qué tono", accent: "se parece al tuyo?", hint: "Elige un tono aproximado; es independiente de tu tipo de piel." },
   { key: "goals", eyebrow: "Paso 4 de 5", title: "¿Qué te gustaría", accent: "conseguir para tu piel?", hint: "Elige uno o varios objetivos que te importen." },
   { key: "sensitivity", eyebrow: "Paso 5 de 5", title: "¿Tu piel reacciona", accent: "con facilidad?", hint: "La sensibilidad puede aparecer con cualquier tipo de piel." },
 ] as const;
-const SKIN_PHOTOS: Record<string, string> = {
-  normal: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=420&h=420&fit=crop&crop=faces",
-  seca: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=420&h=420&fit=crop&crop=faces",
-  grasa: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=420&h=420&fit=crop&crop=faces",
-  mixta: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=420&h=420&fit=crop&crop=faces",
-};
 const PRIMARY_SKIN_TYPES = SKIN_TYPES.filter((item) => item.id !== "sensible");
 
 export default function Diagnostico() {
@@ -44,6 +38,7 @@ export default function Diagnostico() {
   const [sens, setSens] = useState<string | undefined>(user?.sensitivity || undefined);
   const [busy, setBusy] = useState(false);
   const [tone, setTone] = useState<string | undefined>();
+  const [behavior, setBehavior] = useState<string | null>(null);
   const done = step === STEPS.length;
   const toggle = (list: string[], set: (v: string[]) => void, id: string) => set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
   const canNext = [!!skin, true, !!tone, true, !!sens][step] ?? true;
@@ -106,15 +101,34 @@ export default function Diagnostico() {
               <Display size={30} italic style={{ color: colors.brand, marginTop: -4 }}>{STEPS[step].accent}</Display>
               <Body muted>{STEPS[step].hint}</Body>
             </View>
-            {step === 0 && <View style={styles.photoGrid}>
-              {PRIMARY_SKIN_TYPES.map((o) => (
-                <PressableScale key={o.id} testID={`quiz-skin-photo-${o.id}`} onPress={() => setSkin(o.id)} style={[styles.photoCard, skin === o.id && styles.photoSelected]}>
-                  <Image source={{ uri: SKIN_PHOTOS[o.id] }} style={styles.photo} contentFit="cover" />
-                  <View style={styles.photoText}><Body size={15} weight="600">{o.label}</Body><Feather name={skin === o.id ? "check-circle" : "circle"} size={19} color={skin === o.id ? colors.brand : colors.borderStrong} /></View>
-                  <Body muted size={11} style={{paddingHorizontal:10,paddingBottom:10}}>{o.desc}</Body>
-                </PressableScale>
-              ))}
-              <Body muted size={12}>Las imágenes son retratos ilustrativos: no permiten identificar el tipo de piel con certeza.</Body>
+            {step === 0 && <View style={{gap:spacing.lg}}>
+              <View style={styles.photoGrid}>
+                {PRIMARY_SKIN_TYPES.map((o) => (
+                  <PressableScale key={o.id} testID={`quiz-skin-photo-${o.id}`} onPress={() => setSkin(o.id)} style={[styles.photoCard, skin === o.id && styles.photoSelected]}>
+                    <SkinTexture kind={o.id as "normal" | "seca" | "grasa" | "mixta"} />
+                    <View style={styles.photoText}><Body size={16} weight="600">{o.label}</Body><Feather name={skin === o.id ? "check-circle" : "circle"} size={20} color={skin === o.id ? colors.brand : colors.borderStrong} /></View>
+                    <Body muted size={12} style={styles.photoDesc}>{o.desc}</Body>
+                  </PressableScale>
+                ))}
+              </View>
+              <View style={styles.guide}>
+                <Feather name="info" size={17} color={colors.brand} />
+                <Body size={12} style={{flex:1}}>Estas son ilustraciones de textura, no fotografías diagnósticas. La piel real puede presentar varias características a la vez.</Body>
+              </View>
+              <View style={{gap:spacing.md}}>
+                <Body weight="600" size={15}>¿Cómo notas tu piel 30 minutos después de lavarla, sin aplicar productos?</Body>
+                {[
+                  {id:"seca",label:"Tirante o áspera"},
+                  {id:"grasa",label:"Brillante en casi todo el rostro"},
+                  {id:"mixta",label:"Brillos en frente y nariz, mejillas normales o secas"},
+                  {id:"normal",label:"Cómoda, sin tirantez ni exceso de brillos"},
+                ].map(item=>(
+                  <PressableScale key={item.id} testID={`quiz-behavior-${item.id}`} onPress={()=>{setBehavior(item.id);setSkin(item.id);}} style={[styles.behaviorCard,behavior===item.id && styles.behaviorActive]}>
+                    <Feather name={behavior===item.id?"check-circle":"circle"} size={19} color={behavior===item.id?colors.brand:colors.muted}/>
+                    <Body size={13} style={{flex:1}}>{item.label}</Body>
+                  </PressableScale>
+                ))}
+              </View>
             </View>}
             {step === 1 && <View style={styles.grid}>{CONCERNS.map((o) => <Option key={o.id} {...o} half selected={concerns.includes(o.id)} onPress={() => toggle(concerns, setConcerns, o.id)} />)}</View>}
             {step === 2 && <View style={styles.toneGrid}>
@@ -222,7 +236,10 @@ const useStyles = makeStyles((c) => ({
   photoGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: spacing.md },
   photoCard: { width: "48%", borderWidth: 1.5, borderColor: "#EADCD1", borderRadius: radius.lg, overflow: "hidden", backgroundColor: c.surfaceSecondary },
   photoSelected: { borderColor: c.brand, borderWidth: 2, backgroundColor: c.brandTertiary },
-  photo: { width: "100%", aspectRatio: 1, backgroundColor: "#F5E9E1" },
+  photoDesc: { paddingHorizontal: 10, paddingBottom: 13, minHeight: 49 },
+  guide: {flexDirection:"row",alignItems:"flex-start",gap:spacing.sm,padding:spacing.md,backgroundColor:c.brandTertiary,borderRadius:radius.lg},
+  behaviorCard: {flexDirection:"row",alignItems:"center",gap:spacing.md,minHeight:52,borderWidth:1,borderColor:c.border,borderRadius:radius.lg,backgroundColor:c.surfaceSecondary,padding:spacing.md},
+  behaviorActive:{borderColor:c.brand,backgroundColor:c.brandTertiary},
   photoText: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 10, paddingVertical: 8 },
   goalGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: spacing.md },
   goalCard: { width: "48%", minHeight: 174, borderRadius: radius.lg, borderWidth: 1.5, borderColor: c.border, backgroundColor: c.surfaceSecondary, padding: spacing.md, gap: spacing.sm },
