@@ -352,11 +352,12 @@ SEED_TIPS = [
 
 
 async def seed():
-    admin_email = os.environ["ADMIN_EMAIL"].lower()
-    if not await db.users.find_one({"email": admin_email}):
+    admin_email = (os.environ.get("ADMIN_EMAIL") or "").strip().lower()
+    admin_password = os.environ.get("ADMIN_PASSWORD")
+    if admin_email and admin_password and not await db.users.find_one({"email": admin_email}):
         await db.users.insert_one({
             "id": new_id(), "email": admin_email, "name": "Montse Jiménez", "phone": None, "birthday": None, "skin_type": None,
-            "role": "admin", "points": 0, "password_hash": hash_pw(os.environ["ADMIN_PASSWORD"]), "created_at": now_utc().isoformat(),
+            "role": "admin", "points": 0, "password_hash": hash_pw(admin_password), "created_at": now_utc().isoformat(),
         })
     if await db.staff.count_documents({}) == 0:
         await db.staff.insert_many([dict(s) for s in SEED_STAFF])
