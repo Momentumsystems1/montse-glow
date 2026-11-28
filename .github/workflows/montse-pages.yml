@@ -23,7 +23,7 @@ jobs:
       - name: Checkout latest Emergent version (nuevolook)
         uses: actions/checkout@v4
         with:
-          ref: feature/montse-photo-editorial
+          ref: 7377f2d7821c1eff347a557604865ab2efe745df
       - name: Node.js
         uses: actions/setup-node@v4
         with:
