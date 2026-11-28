@@ -20,7 +20,7 @@ type Sel = Slot & { date: string };
 
 export default function Reservar() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ service?: string; reschedule?: string; date?: string }>();
+  const params = useLocalSearchParams<{ service?: string; reschedule?: string; date?: string; category?: string }>();
   const insets = useSafeAreaInsets();
   const styles = useStyles();
   const { colors } = useTheme();
@@ -30,7 +30,7 @@ export default function Reservar() {
   const staffQ = useApi<Staff[]>("/staff");
   const mine = useApi<Appointment[]>(params.reschedule ? "/appointments/mine" : null);
   const old = mine.data?.find((a) => a.id === params.reschedule);
-  const [cat, setCat] = useState("Faciales");
+  const [cat, setCat] = useState(() => params.category === "Depilación" ? "Depilación" : "Faciales");
   const [picked, setPicked] = useState<Service[]>([]);
   const service = picked[0] ?? null;
   const ids = picked.map((p) => p.id).join(",");
