@@ -86,14 +86,14 @@ function PushManager() {
 }
 
 export default function RootLayout() {
-  const [loaded] = useFonts({
+  const [loaded, fontError] = useFonts({
     Outfit: require("../assets/fonts/Outfit.ttf"),
     OutfitSemi: require("../assets/fonts/OutfitSemi.ttf"),
     CormorantItalic: require("../assets/fonts/CormorantItalic.ttf"),
     DMSans: require("../assets/fonts/DMSans.ttf"),
   });
   // On web, never block the whole app on font loading: Safari/WebKit can keep useFonts pending.
-  const canRender = Platform.OS === "web" || loaded;
+  const canRender = Platform.OS === "web" || loaded || !!fontError;
   return (
     <GestureHandlerRootView style={styles.root} onTouchStart={(e) => trackPointer(e.nativeEvent.pageX, e.nativeEvent.pageY)} onTouchMove={(e) => trackPointer(e.nativeEvent.pageX, e.nativeEvent.pageY)}>
       <ErrorBoundary>
