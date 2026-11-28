@@ -21,12 +21,12 @@ function feedback(treatment: Answer | null, product: string, ingredients: string
 }
 
 export default function OnaBienvenida() {
-  const { next } = useLocalSearchParams<{next?: string}>();
+  const { next, stage: initialStage } = useLocalSearchParams<{next?: string; stage?: string}>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const styles = useStyles();
   const { colors } = useTheme();
-  const [stage, setStage] = useState<Stage>("hello");
+  const [stage, setStage] = useState<Stage>(initialStage === "treatment" ? "treatment" : "hello");
   const [treatment, setTreatment] = useState<Answer | null>(null);
   const [treatmentDetails, setTreatmentDetails] = useState("");
   const [product, setProduct] = useState("");
@@ -74,7 +74,7 @@ export default function OnaBienvenida() {
         {stage==="hello" ? <>
           <Body size={17} style={styles.center}>Soy la aprendiz digital de Montse. Estoy aquí para conocerte y preparar mejor tu visita.</Body>
           <Body muted style={styles.center}>¿Te gustaría que realizase una preevaluación orientativa de tu piel?</Body>
-          <Button testID="ona-first-evaluate" title="Sí, quiero mi preevaluación" onPress={()=>router.push("/analisis")} />
+          <Button testID="ona-first-evaluate" title="Sí, quiero mi preevaluación" onPress={()=>router.push(next === "diagnostico" ? "/analisis?next=ona-diagnostico" : next === "laser" ? "/analisis?next=ona-laser" : "/analisis?next=ona")} />
           <Button testID="ona-first-later" title="Ahora no, continuemos" variant="secondary" onPress={()=>setStage("treatment")} />
           <Body muted size={12} style={styles.center}>La preevaluación es opcional; una foto requiere autorización específica y no es un diagnóstico médico.</Body>
         </> : null}
