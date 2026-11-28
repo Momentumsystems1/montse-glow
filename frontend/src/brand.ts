@@ -40,12 +40,12 @@ export const CONCERNS = [
 ] as const;
 
 export const GOALS = [
-  { id: "luminosidad", label: "Más luminosidad", icon: "star" },
-  { id: "hidratacion", label: "Hidratación profunda", icon: "droplet" },
-  { id: "antiedad", label: "Prevenir el envejecimiento", icon: "clock" },
-  { id: "unificar", label: "Unificar el tono", icon: "circle" },
-  { id: "calmar", label: "Calmar y proteger", icon: "shield" },
-  { id: "relax", label: "Un momento para mí", icon: "heart" },
+  { id: "luminosidad", label: "Luminosidad", desc: "Quiero una piel con aspecto fresco y radiante", icon: "sun" },
+  { id: "hidratacion", label: "Hidratación", desc: "Más confort, suavidad y elasticidad", icon: "droplet" },
+  { id: "antiedad", label: "Arrugas y firmeza", desc: "Suavizar líneas y cuidar la firmeza", icon: "clock" },
+  { id: "unificar", label: "Unificar el tono", desc: "Mejorar el aspecto de las manchas y el tono", icon: "aperture" },
+  { id: "calmar", label: "Calmar mi piel", desc: "Reducir la sensación de irritación o tirantez", icon: "shield" },
+  { id: "relax", label: "Bienestar y relax", desc: "Disfrutar de un ritual para mí", icon: "heart" },
 ] as const;
 
 export const SENSITIVITY = [
