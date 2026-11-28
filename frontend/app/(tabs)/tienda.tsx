@@ -8,7 +8,8 @@ import { useApi } from "@/src/use-api";
 import { useCart } from "@/src/cart";
 import { Body, Button, Chip, Display, ErrorState, Eyebrow, IconButton, Loading, PressableScale, eur } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
-import { img, media } from "@/src/brand";
+import { img } from "@/src/brand";
+import { OFFICIAL_COSMETIC_PHOTOS } from "@/src/official-cosmetic-photos";
 import { Rise } from "@/src/components/fx";
 import { TAB_SPACE, glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
@@ -58,10 +59,11 @@ export default function Tienda() {
           refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} tintColor={colors.brand} />}
           ListHeaderComponent={
             <View style={styles.banner}>
-              <Image source={{ uri: media("onb-productos") }} style={styles.bannerImg} contentFit="cover" />
+              <Image source={{ uri: OFFICIAL_COSMETIC_PHOTOS.manchas }} style={styles.bannerImg} contentFit="cover" />
+              <Image source={{ uri: OFFICIAL_COSMETIC_PHOTOS.hidratacion }} style={styles.bannerImgSmall} contentFit="cover" />
               <View style={{ flex: 1, gap: 4, padding: spacing.lg }}>
                 <Display size={20} italic>Tu piel. También en casa.</Display>
-                <Body size={13} muted>Formulada con 35 años de experiencia en cabina. Recoge en el centro o paga con tarjeta.</Body>
+                <Body size={13} muted>Fotografías reales de cosmética del centro. Descubre el cuidado también en casa.</Body>
               </View>
             </View>
           }
@@ -108,7 +110,8 @@ const useStyles = makeStyles((c) => ({
   chipRow: { height: 56, flexGrow: 0, flexShrink: 0, marginHorizontal: -spacing.xl },
   chipContent: { gap: spacing.sm, paddingHorizontal: spacing.xl, alignItems: "center" },
   banner: { flexDirection: "row", ...glassCard(c), borderRadius: radius.lg, overflow: "hidden", marginBottom: spacing.sm },
-  bannerImg: { width: 110 },
+  bannerImg: { width: 94 },
+  bannerImgSmall: { width: 72 },
   card: { ...glassCard(c), borderRadius: radius.lg, overflow: "hidden" },
   img: { width: "100%", backgroundColor: c.surfaceTertiary },
   add: { width: 34, height: 34, borderRadius: 17, backgroundColor: c.brandPrimary, alignItems: "center", justifyContent: "center" },
