@@ -20,10 +20,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout latest Emergent version (nuevolook)
+      - name: Checkout Montse editorial experience (original Emergent preserved)
         uses: actions/checkout@v4
         with:
-          ref: 7377f2d7821c1eff347a557604865ab2efe745df
+          ref: a5ee4781e66759577f77907a33bbac49c97dd0c6
       - name: Node.js
         uses: actions/setup-node@v4
         with:
