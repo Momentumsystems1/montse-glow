@@ -5,7 +5,7 @@ import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Appointment, api } from "@/src/api";
 import { useApi } from "@/src/use-api";
-import { todayIso } from "@/src/brand";
+import { photo, todayIso } from "@/src/brand";
 import { Body, Button, Chip, Display, ErrorState, Eyebrow, Loading, PressableScale, StatusPill, eur, fmtDate, fmtLong } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
 import { PlanSection, TravelCard, WaitlistSection, addToCalendar } from "@/src/components/citas-extras";
