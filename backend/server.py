@@ -321,7 +321,13 @@ SEED_STAFF = [
     {"id": "tamara", "name": "Tamara", "role": "Corporal y láser", "categories": ["Corporales", "Depilación", "Rituales"], "image": IMG + "photo-25.webp"},
 ]
 
+# Oferta inicial para habilitar solicitudes de valoración en el onboarding.
+# El precio no está confirmado comercialmente; la interfaz lo indica antes de reservar.
+DIAGNOSTIC_SERVICE_NAME = "Valoración inicial de la piel"
+DIAGNOSTIC_SERVICE = {"name": DIAGNOSTIC_SERVICE_NAME, "category": "Faciales", "duration": 30, "price": 0, "description": "Valoración estética presencial. Duración orientativa de 30 minutos. Precio pendiente de confirmar por el centro antes de la cita.", "image": IMG + "photo-04-small.webp"}
+
 SEED_SERVICES = [
+    DIAGNOSTIC_SERVICE,
     {"name": "Higiene facial profunda", "category": "Faciales", "duration": 60, "price": 45, "description": "Limpieza, extracción y mascarilla adaptada a tu tipo de piel.", "image": IMG + "photo-04-small.webp"},
     {"name": "Tratamiento antimanchas", "category": "Faciales", "duration": 75, "price": 65, "description": "Protocolo despigmentante con cosmética Montse Jiménez.", "image": IMG + "photo-20.webp"},
     {"name": "Facial hidratación intensa", "category": "Faciales", "duration": 45, "price": 40, "description": "Ácido hialurónico y masaje para pieles deshidratadas.", "image": IMG + "photo-21.webp"},
@@ -363,6 +369,9 @@ async def seed():
         await db.staff.insert_many([dict(s) for s in SEED_STAFF])
     if await db.services.count_documents({}) == 0:
         await db.services.insert_many([{**s, "id": new_id(), "active": True} for s in SEED_SERVICES])
+    # También en instalaciones existentes: alta idempotente por nombre.
+    if not await db.services.find_one({"name": DIAGNOSTIC_SERVICE_NAME}):
+        await db.services.insert_one({**DIAGNOSTIC_SERVICE, "id": new_id(), "active": True})
     if await db.products.count_documents({}) == 0:
         await db.products.insert_many([{**p, "id": new_id(), "stock": 20, "active": True} for p in SEED_PRODUCTS])
     for p in SEED_PRODUCTS:  # sustituye las fotos antiguas por las de producto
