@@ -63,11 +63,9 @@ function ErrorFallback({ error, resetError }: { error: Error; resetError: () => 
         >
           <Text style={styles.buttonText}>Volver a cargar</Text>
         </Pressable>
-        {(
-          <Pressable onPress={() => setShowDetails((v) => !v)} accessibilityRole="button" hitSlop={8}>
-            <Text style={styles.detailsToggle}>{showDetails ? "Ocultar detalles" : "Mostrar detalles técnicos"}</Text>
-          </Pressable>
-        ) : null}
+        <Pressable onPress={() => setShowDetails((v) => !v)} accessibilityRole="button" hitSlop={8}>
+          <Text style={styles.detailsToggle}>{showDetails ? "Ocultar detalles" : "Mostrar detalles técnicos"}</Text>
+        </Pressable>
       </View>
       {showDetails ? (
         <ScrollView style={styles.details} contentContainerStyle={styles.detailsContent}>
