@@ -7,8 +7,8 @@ import Animated, {
   withRepeat, withSequence, withSpring, withTiming
 } from "react-native-reanimated";
 
-// Ona is the golden geodesic sphere from the Montse mark, without its letter M.
-// Keep tracking hooks compatible with the existing root layout.
+// Ona: an original liquid-light assistant inspired by the movement of voice interfaces.
+// Golden diamond identity, no letter, face or orbiting sprite.
 export const pointer = { x: makeMutable(-1), y: makeMutable(-1) };
 export const trackPointer = (x: number, y: number) => {
   pointer.x.value = x;
@@ -21,133 +21,102 @@ if (Platform.OS === "web" && typeof document !== "undefined") {
 }
 
 export type OnaState = "idle" | "listening" | "thinking" | "speaking";
+type Props = { size?: number; onPress?: () => void; testID?: string; state?: OnaState };
 
-type Props = {
-  size?: number;
-  onPress?: () => void;
-  testID?: string;
-  state?: OnaState;
-};
-
-// Visible great-circle wireframe over a spherical silhouette.
-// Vertices are fixed in the sphere. Animation changes light, not the geometry.
-const rings = [-0.72, -0.36, 0, 0.36, 0.72].map((latitude, row) => {
-  const y = Math.sin(latitude * Math.PI / 2);
-  const radius = Math.cos(latitude * Math.PI / 2);
-  const count = row === 0 || row === 2 || row === 4 ? 12 : 10;
-  return Array.from({ length: count }, (_, i) => {
-    const a = i / count * Math.PI * 2 + (row % 2 ? Math.PI / count : 0);
-    return { x: 0.5 + 0.46 * radius * Math.cos(a), y: 0.5 + 0.46 * y, z: Math.sin(a), row, i };
-  });
-});
-
-const lines: { x1: number; y1: number; x2: number; y2: number; alpha: number }[] = [];
-for (let row = 0; row < rings.length; row++) {
-  for (let i = 0; i < rings[row].length; i++) {
-    const a = rings[row][i];
-    const b = rings[row][(i + 1) % rings[row].length];
-    lines.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, alpha: a.z < -0.25 ? 0.22 : 0.8 });
-    if (row < rings.length - 1) {
-      const next = rings[row + 1];
-      for (const index of [Math.floor(i * next.length / rings[row].length), Math.ceil(i * next.length / rings[row].length) % next.length]) {
-        const c = next[index];
-        lines.push({ x1: a.x, y1: a.y, x2: c.x, y2: c.y, alpha: Math.min(a.z, c.z) < -0.25 ? 0.18 : 0.65 });
-      }
-    }
-  }
-}
-
-function Segment({ x1, y1, x2, y2, alpha, diameter }: (typeof lines)[number] & { diameter: number }) {
-  const dx = (x2 - x1) * diameter;
-  const dy = (y2 - y1) * diameter;
-  const len = Math.hypot(dx, dy);
-  const angle = Math.atan2(dy, dx) * 180 / Math.PI;
-  return <View style={{
-    position: "absolute",
-    left: x1 * diameter, top: y1 * diameter,
-    width: len, height: Math.max(0.65, diameter * 0.009),
-    backgroundColor: "#FFC15B", opacity: alpha,
-    shadowColor: "#FFAA32", shadowRadius: diameter * 0.035,
-    transform: [{ translateY: -Math.max(0.65, diameter * 0.009) / 2 }, { rotate: `${angle}deg` }, { translateX: len / 2 - len / 2 }],
-    transformOrigin: "left center"
-  }} />;
-}
+// Fine diamond facets remain part of the glowing globe rather than separate objects.
+const FACETS = [
+  [0.50,0.12,0.22,0.34],[0.50,0.12,0.78,0.34],
+  [0.22,0.34,0.78,0.34],[0.22,0.34,0.12,0.52],
+  [0.78,0.34,0.88,0.52],[0.12,0.52,0.50,0.83],
+  [0.88,0.52,0.50,0.83],[0.22,0.34,0.50,0.83],
+  [0.78,0.34,0.50,0.83],[0.22,0.34,0.50,0.48],
+  [0.78,0.34,0.50,0.48],[0.12,0.52,0.50,0.48],
+  [0.88,0.52,0.50,0.48],[0.50,0.83,0.50,0.48]
+] as const;
 
 export function OnaMascot({ size = 44, onPress, testID = "ona-mascot", state = "idle" }: Props) {
   const phase = useSharedValue(0);
-  const tapScale = useSharedValue(1);
-  const spin = useSharedValue(0);
+  const inverse = useSharedValue(0);
+  const touch = useSharedValue(1);
   const active = state !== "idle";
   useEffect(() => {
-    phase.value = withRepeat(withTiming(Math.PI * 2, { duration: state === "listening" ? 1700 : state === "speaking" ? 1200 : 4400, easing: Easing.linear }), -1, false);
-    spin.value = withRepeat(withTiming(360, { duration: 23000, easing: Easing.linear }), -1, false);
-    return () => { cancelAnimation(phase); cancelAnimation(spin); };
-  }, [phase, spin, state]);
+    const duration = state === "speaking" ? 1400 : state === "listening" ? 1950 : state === "thinking" ? 2700 : 6500;
+    phase.value = withRepeat(withTiming(Math.PI * 2, { duration, easing: Easing.linear }), -1, false);
+    inverse.value = withRepeat(withTiming(Math.PI * 2, { duration: Math.round(duration * 1.43), easing: Easing.linear }), -1, false);
+    return () => { cancelAnimation(phase); cancelAnimation(inverse); };
+  }, [phase, inverse, state]);
 
-  const pulse = useAnimatedStyle(() => ({
-    transform: [{ scale: tapScale.value * (1 + (active ? 0.07 : 0.025) * Math.sin(phase.value)) }],
-    opacity: 0.89 + 0.11 * Math.sin(phase.value)
+  const shell = useAnimatedStyle(() => ({
+    transform: [{ scale: touch.value * (1 + (active ? 0.045 : 0.018) * Math.sin(phase.value)) }]
+  }));
+  const swirlA = useAnimatedStyle(() => ({
+    opacity: 0.74 + 0.15 * Math.sin(phase.value),
+    transform: [{ rotate: `${phase.value * 180 / Math.PI}deg` }, { scaleX: 1.15 }, { scaleY: 0.73 }]
+  }));
+  const swirlB = useAnimatedStyle(() => ({
+    opacity: 0.63 + 0.23 * Math.cos(inverse.value),
+    transform: [{ rotate: `${-inverse.value * 180 / Math.PI}deg` }, { scaleX: 0.72 }, { scaleY: 1.18 }]
+  }));
+  const light = useAnimatedStyle(() => ({
+    opacity: 0.50 + 0.32 * (0.5 + 0.5 * Math.sin(phase.value)),
+    transform: [{ translateX: Math.sin(phase.value) * size * 0.1 }, { translateY: Math.cos(inverse.value) * size * 0.1 }]
   }));
   const halo = useAnimatedStyle(() => ({
-    opacity: (active ? 0.5 : 0.2) + 0.15 * (1 + Math.sin(phase.value)) / 2,
-    transform: [{ scale: 1.08 + 0.08 * Math.sin(phase.value) }]
-  }));
-  const orbit = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${spin.value}deg` }, { rotateX: "68deg" }]
-  }));
-  const orbitReverse = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${-spin.value * 0.7}deg` }, { rotateY: "70deg" }]
+    opacity: 0.22 + (active ? 0.2 : 0.09) * (1 + Math.sin(phase.value)) / 2,
+    transform: [{ scale: 1.04 + 0.065 * (1 + Math.sin(phase.value)) / 2 }]
   }));
 
-  const diameter = size * 0.76;
-  const margin = (size - diameter) / 2;
-  const touch = () => {
+  const diameter = size * 0.80;
+  const radius = diameter / 2;
+  const glowSize = size * 0.93;
+  const performTouch = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    tapScale.value = withSequence(withTiming(1.13, { duration: 140 }), withSpring(1, { damping: 9 }));
+    touch.value = withSequence(withTiming(1.13, { duration: 130 }), withSpring(1, { damping: 11, stiffness: 190 }));
     onPress?.();
   };
-
-  const sphere = (
-    <View style={{ width: size, height: size, justifyContent: "center", alignItems: "center" }}>
-      <Animated.View pointerEvents="none" style={[{
-        position: "absolute", left: margin, top: margin, width: diameter, height: diameter,
-        backgroundColor: "#F7A437", borderRadius: diameter / 2, shadowColor: "#FFB447",
-        shadowOpacity: 0.9, shadowRadius: size * 0.17
+  const art = (
+    <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
+      <Animated.View pointerEvents="none" style={[styles.glow, {
+        width: glowSize, height: glowSize, borderRadius: glowSize / 2,
+        left: (size - glowSize) / 2, top: (size - glowSize) / 2
       }, halo]} />
-      <Animated.View pointerEvents="none" style={[{ position: "absolute", left: margin, top: margin, width: diameter, height: diameter }, pulse]}>
-        <LinearGradient
-          colors={["#FFE9B1", "#AB571B", "#31170F", "#FFB746"]}
-          start={{ x: 0.16, y: 0.04 }} end={{ x: 0.9, y: 1 }}
-          style={{ ...StyleSheet.absoluteFillObject, borderRadius: diameter / 2, borderWidth: 1, borderColor: "#FFCA74" }}
-        />
-        {lines.map((l, i) => <Segment key={i} {...l} diameter={diameter} />)}
-        {rings.flat().filter(p => p.z >= -0.2).map((p, i) => (
-          <View key={i} style={{
-            position: "absolute", left: p.x * diameter - 1.2, top: p.y * diameter - 1.2,
-            width: Math.max(2, diameter * 0.026), height: Math.max(2, diameter * 0.026),
-            borderRadius: diameter * 0.02, backgroundColor: "#FFF0C3",
-            shadowColor: "#FFFFFF", shadowRadius: size * 0.05
-          }} />
-        ))}
+      <Animated.View pointerEvents="none" style={[{
+        width: diameter, height: diameter, borderRadius: radius, overflow: "hidden",
+        borderWidth: Math.max(0.9, size * 0.012), borderColor: "#FFE6A5",
+        shadowColor: "#EBA657", shadowOpacity: 0.65, shadowRadius: size * 0.09
+      }, shell]}>
+        <LinearGradient style={StyleSheet.absoluteFill} colors={["#FFF0C4","#F7C17A","#B15E38","#562735","#E6A15B"]} start={{x:0.03,y:0.04}} end={{x:0.94,y:0.98}} />
+        <Animated.View style={[styles.swirl, { width: diameter * 1.37, height: diameter * 0.8, left: -diameter * 0.18, top: diameter * 0.11, borderRadius: diameter * 0.46 }, swirlA]}>
+          <LinearGradient colors={["rgba(255,244,206,0.02)","#FFF7D8","#F9C46F","rgba(176,65,41,0.06)"]} start={{x:0,y:0.18}} end={{x:1,y:0.88}} style={StyleSheet.absoluteFill} />
+        </Animated.View>
+        <Animated.View style={[styles.swirl, { width: diameter * 0.87, height: diameter * 1.38, left: diameter * 0.05, top: -diameter * 0.18, borderRadius: diameter * 0.5 }, swirlB]}>
+          <LinearGradient colors={["rgba(90,31,40,0)","#FFF0BB","#DA8452","rgba(255,217,150,0.05)"]} start={{x:0.1,y:0}} end={{x:0.9,y:1}} style={StyleSheet.absoluteFill} />
+        </Animated.View>
+        <Animated.View style={[{
+          position: "absolute", width: diameter * 0.48, height: diameter * 0.48,
+          borderRadius: diameter * 0.24, left: diameter * 0.26, top: diameter * 0.19,
+          backgroundColor: "#FFF2C9", shadowColor: "#FFF7DC", shadowRadius: diameter * 0.22
+        }, light]} />
+        {size >= 56 ? FACETS.map(([x1,y1,x2,y2],i) => {
+          const dx=(x2-x1)*diameter; const dy=(y2-y1)*diameter;
+          const len=Math.hypot(dx,dy);
+          return <View key={i} style={{
+            position:"absolute",left:x1*diameter,top:y1*diameter,width:len,
+            height:Math.max(0.55,size*0.006), backgroundColor:"#FFF8DC",
+            opacity:0.35, transformOrigin:"left center",
+            transform:[{rotate:`${Math.atan2(dy,dx)*180/Math.PI}deg`}]
+          }}/>;
+        }) : null}
+        <View style={[styles.innerEdge, { borderRadius: radius - 2 }]} />
       </Animated.View>
-      <Animated.View pointerEvents="none" style={[{
-        position: "absolute", left: margin * 0.4, top: margin * 0.8,
-        width: size - margin * 0.8, height: diameter * 0.83,
-        borderRadius: size, borderWidth: Math.max(1, size * 0.017),
-        borderColor: "#FFBF63", opacity: 0.72
-      }, orbit]} />
-      <Animated.View pointerEvents="none" style={[{
-        position: "absolute", left: margin * 0.4, top: margin * 0.9,
-        width: size - margin * 0.8, height: diameter * 0.9,
-        borderRadius: size, borderWidth: Math.max(0.8, size * 0.012),
-        borderColor: "#FFD99F", opacity: 0.45
-      }, orbitReverse]} />
     </View>
   );
-
   return onPress ? (
-    <Pressable testID={testID} onPress={touch} accessibilityRole="button" accessibilityLabel="Ona, asistente virtual">
-      {sphere}
-    </Pressable>
-  ) : <View testID={testID} accessibilityLabel="Ona, asistente virtual">{sphere}</View>;
+    <Pressable testID={testID} onPress={performTouch} accessibilityRole="button" accessibilityLabel="Abrir Ona, tu asistente" hitSlop={8}>{art}</Pressable>
+  ) : <View testID={testID} accessibilityLabel="Ona, asistente virtual">{art}</View>;
 }
+const styles = StyleSheet.create({
+  glow: { position:"absolute", backgroundColor:"#E9A44D", shadowColor:"#F6C177", shadowOpacity:0.7, shadowRadius:18 },
+  swirl: { position:"absolute", overflow:"hidden" },
+  innerEdge: { ...StyleSheet.absoluteFillObject, borderWidth:1, borderColor:"rgba(255,246,214,0.68)" }
+});
