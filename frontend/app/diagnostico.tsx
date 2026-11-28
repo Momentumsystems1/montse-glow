@@ -55,7 +55,7 @@ export default function Diagnostico() {
     await storage.setItem("montse_skin_tone_v1", tone || null);
     if (!user) {
       quizDraft.value = answers;
-      router.push("/register");
+      router.push("/register?next=diagnostico");
       return;
     }
     setBusy(true);
@@ -63,8 +63,8 @@ export default function Diagnostico() {
       await api("/auth/me", { method: "PUT", body: {skin_type: skin, concerns, goals, sensitivity: sens} });
       await refresh();
       qc.invalidateQueries();
-      toast("Diagnóstico guardado. Tu rutina se ha actualizado.");
-      router.replace("/(tabs)/mi-piel");
+      toast("Perfil orientativo guardado. El siguiente paso es solicitar tu valoración en el centro.");
+      router.replace("/reservar?intent=diagnostico");
     } catch (e: any) {
       toast(e.message, "error");
     } finally {
@@ -163,7 +163,7 @@ export default function Diagnostico() {
             </View>
             <View style={styles.notice} testID="quiz-disclaimer">
               <Feather name="alert-circle" size={18} color={colors.onBrandTertiary} />
-              <Body size={13} style={{ flex: 1, color: colors.onBrandTertiary }}>Es una pre-evaluación orientativa a partir de tus respuestas. No es un diagnóstico hasta que Montse la revise.</Body>
+              <Body size={13} style={{ flex: 1, color: colors.onBrandTertiary }}>Es una pre-evaluación orientativa a partir de tus respuestas. No sustituye la valoración presencial de Montse.</Body>
             </View>
             <View style={styles.resultCard}>
               <Body size={12} weight="600" style={styles.caps}>QUEREMOS MEJORAR</Body>
@@ -192,7 +192,7 @@ export default function Diagnostico() {
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
         {done ? (
-          <Button testID="quiz-finish-button" title={user ? "Guardar mi perfil" : "Crear mi espacio"} onPress={finish} loading={busy} />
+          <Button testID="quiz-finish-button" title={user ? "Solicitar cita de valoración" : "Crear cuenta y solicitar cita"} onPress={finish} loading={busy} />
         ) : (
           <Button testID="quiz-next-button" title={step === STEPS.length - 1 ? "Ver mi perfil" : "Siguiente"} disabled={!canNext} onPress={() => setStep(step + 1)} />
         )}
