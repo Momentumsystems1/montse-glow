@@ -1,50 +1,53 @@
 {
-  "app_name": "Montse Jiménez",
-  "personality": "3 Editorial Mobile LIGHT",
-  "personality_one_liner": "A luxurious, editorial-driven skincare and clinic booking experience that feels like a personalized high-end beauty magazine.",
+  "app_name": "Estética Montse Jimenez",
+  "personality": "3 Editorial structure with 6 Glass / Luxe surfaces (Cristal Luminoso)",
+  "personality_one_liner": "An elegant, luminous, and deeply personalized beauty experience defined by translucent glass cards, soft moving gradients, and warm golden accents.",
   "color": {
-    "surface": "#FFFFFF",
+    "surface": "#FDFCF8",
     "onSurface": "#1A1A1A",
-    "surfaceSecondary": "#F8F6F2",
-    "onSurfaceSecondary": "#2C2C2C",
-    "surfaceTertiary": "#EFEBE3",
-    "onSurfaceTertiary": "#3D3D3D",
-    "surfaceInverse": "#1A1A1A",
-    "onSurfaceInverse": "#FFFFFF",
-    "brand": "#A98A32",
-    "brandPrimary": "#C9A84C",
-    "onBrandPrimary": "#1A1A1A",
-    "brandSecondary": "#E6C96C",
-    "onBrandSecondary": "#1A1A1A",
-    "brandTertiary": "#F7F0D4",
-    "onBrandTertiary": "#6B560C",
-    "success": "#4A7C59",
+    "surfaceSecondary": "rgba(255, 255, 255, 0.65)",
+    "onSurfaceSecondary": "#1A1A1A",
+    "surfaceTertiary": "#F3F0E6",
+    "onSurfaceTertiary": "#333333",
+    "surfaceInverse": "#262626",
+    "onSurfaceInverse": "#FDFCF8",
+    "brand": "#C5A059",
+    "onBrand": "#FFFFFF",
+    "brandPrimary": "#D4AF37",
+    "onBrandPrimary": "#FFFFFF",
+    "brandSecondary": "#F6E8C3",
+    "onBrandSecondary": "#5C4A17",
+    "brandTertiary": "rgba(212, 175, 55, 0.12)",
+    "onBrandTertiary": "#9C7D22",
+    "success": "#34C759",
     "onSuccess": "#FFFFFF",
-    "warning": "#E09F3E",
-    "onWarning": "#1A1A1A",
-    "error": "#9E3E3E",
+    "warning": "#FF9500",
+    "onWarning": "#FFFFFF",
+    "error": "#FF3B30",
     "onError": "#FFFFFF",
-    "info": "#4A6C7C",
+    "info": "#C5A059",
     "onInfo": "#FFFFFF",
-    "border": "#E8E4DB",
-    "borderStrong": "#C9A84C",
-    "divider": "#F0EDE5",
-    "muted": "#7A7873",
-    "onBrand": "#1A1A1A"
+    "border": "rgba(0, 0, 0, 0.05)",
+    "borderStrong": "rgba(212, 175, 55, 0.3)",
+    "divider": "rgba(0, 0, 0, 0.06)",
+    "muted": "#8C8C8C",
+    "onMuted": "#FFFFFF",
+    "scrim": "rgba(26, 26, 26, 0.3)"
   },
   "typography": {
-    "displayFontFamily": "Cormorant Garamond",
-    "textFontFamily": "DM Sans",
+    "displayFontFamily": "Cormorant",
+    "textFontFamily": "DMSans",
     "scale": {
       "sm": 12,
       "base": 14,
       "lg": 16,
       "xl": 20,
-      "2xl": 24
+      "2xl": 24,
+      "3xl": 32
     }
   },
   "spacing": {
-    "rule": "Generous vertical breathing room. Magazine-like spacing. Avoid dense card-heavy layouts except in the calendar grid.",
+    "rule": "Generous inner padding but compact structural widths to ensure everything fits on standard 390pt screens without excessive scrolling.",
     "xs": 4,
     "sm": 8,
     "md": 12,
@@ -54,24 +57,24 @@
     "3xl": 48
   },
   "radius_tokens": {
-    "sm": 0,
-    "md": 4,
-    "lg": 12,
+    "sm": 8,
+    "md": 16,
+    "lg": 24,
     "pill": 999
   },
-  "shadow_tier": "0",
+  "shadow_tier": "1",
   "navigation": "bottom_tabs",
-  "icon_set": "Feather",
+  "icon_set": "Ionicons",
   "glassmorphism": {
-    "enabled": "true",
+    "enabled": true,
     "do's": [
-      "Use subtle glass effect on sticky bottom CTA containers",
-      "Use on the bottom tab bar when content scrolls behind it",
-      "Apply frosted glass overlay on featured editorial image cards"
+      "Use heavy blur (intensity ~60-80) on floating tab bar, primary CTAs, and featured hero cards.",
+      "Ensure underlying backgrounds have soft moving gradients or imagery to give the glass something to distort.",
+      "Pair glass surfaces with thin, semi-transparent borders (borderStrong) to define edges."
     ],
     "dont's": [
-      "Do not use on regular list items or dense data screens",
-      "Avoid glassmorphism on form inputs or pure white backgrounds"
+      "Do not stack more than two glass layers.",
+      "Do not use glass on form inputs or dense data tables in the admin panel."
     ]
   },
   "platform_libraries": {
@@ -86,92 +89,92 @@
     "animation": "react-native-reanimated",
     "gesture": "react-native-gesture-handler"
   },
+  "animations": {
+    "screen_entrance": "Fade in with Y-axis slide (400ms duration, easing: cubic-bezier(0.33, 1, 0.68, 1))",
+    "list_stagger": "50ms delay per list item",
+    "press_feedback": "Scale down to 0.97 with overshoot spring (stiffness: 300, damping: 20)",
+    "scroll_parallax": "Interpolate background gradient Y-position based on scroll offset",
+    "points_celebration": "Burst of golden particles (using Reanimated) from the center of the screen when loyalty points are earned"
+  },
+  "haptics": {
+    "tab_press": "impactLight",
+    "button_press": "impactMedium",
+    "points_earned": "notificationSuccess"
+  },
   "screens": [
     {
-      "name": "Welcome",
-      "purpose": "A cinematic brand introduction using a full-screen hero image and the logo.",
+      "name": "Home Dashboard",
+      "purpose": "Provides a personalized snapshot of the user's loyalty status, points, and immediate actionable routines.",
       "states": {
-        "loading": "Centered gold spinner",
-        "empty": "N/A",
-        "error": "N/A"
+        "loading": "Skeleton loader with shimmering glass cards over the gradient background.",
+        "empty": "N/A - Home is never empty, defaults to tier info.",
+        "error": "Blur overlay with a retry prompt."
       },
-      "layout": "Full-bleed background image (`welcome_hero`). Apply a gradient scrim from top (transparent) to bottom (`surface` #FFFFFF) starting at 50% down. The logo (Gold geometric diamond, dark grey M, charcoal caps 'MONTSE JIMÉNEZ', gold tagline) is positioned at the top in the safe area. A sticky primary CTA 'Comenzar' sits in the bottom safe area."
+      "layout": "Root background has a slow-moving soft gold/pearl gradient. Top section: Glassmorphic hero card showing User Name, Tier (Marfil/Plata/Oro/Platino in Cormorant), Points, and Assigned Professional avatar. Middle: Horizontal scroll (with snap) of upcoming routines. Bottom: Floating stylized iOS tab bar with 'Ona' centered."
     },
     {
-      "name": "Onboarding & Skin Quiz",
-      "purpose": "Introduce value proposition and collect skin data to personalize the experience.",
+      "name": "Citas (Appointments)",
+      "purpose": "Smart appointment booking highlighting optimal slots to optimize center time.",
       "states": {
-        "loading": "Centered spinner",
-        "empty": "N/A",
-        "error": "Standard error alert"
+        "loading": "Spinning golden ring in center.",
+        "empty": "Illustration of an empty calendar with a 'Book Now' primary CTA.",
+        "error": "Text notification to try again or call the center."
       },
-      "layout": "Slide container for 3 intro steps, flowing seamlessly into a step-by-step quiz. Quiz layout: Large elegant typography for questions. 1-column layout for selectable option cards. Cards use `surfaceSecondary` with `0` or `sm` radius. Active state adds a `borderStrong` (gold) outline. Sticky 'Siguiente' CTA anchored at the bottom."
+      "layout": "Sticky glass header. Monthly calendar in a solid surface container. Below, a list of 'Best Recommended Slots' as soft rounded chips (brandTertiary) to encourage specific times."
     },
     {
-      "name": "Home",
-      "purpose": "Personalized dashboard highlighting upcoming appointments, daily tips, and shopping.",
+      "name": "Mi Piel",
+      "purpose": "A personalized skin diary, approved advice, and loyalty club hub.",
       "states": {
-        "loading": "Skeleton loaders for cards",
-        "empty": "Display 'Start your skin journey' placeholder",
-        "error": "Refresh button with error text"
+        "loading": "Skeleton list items.",
+        "empty": "Soft aesthetic illustration of a woman touching her skin, prompting to start the diary.",
+        "error": "Retry connection prompt."
       },
-      "layout": "Editorial scroll. Top greeting with user's skin score/status. A prominent 'Next Appointment' card if booked. Horizontal scroll section for 'Montse's Tips' (image cards with gradient scrims). A Floating Action Button (FAB) or a sticky banner for 'AI Skin Advisor'."
+      "layout": "Editorial layout. Large Cormorant headers. Two-column masonry grid for diary entries and advice cards with images and gradient-to-dark scrims for text overlay."
     },
     {
-      "name": "Smart Booking",
-      "purpose": "Intuitive, calendar-driven appointment booking flow with AI-optimized slot recommendations.",
+      "name": "Tienda",
+      "purpose": "E-commerce for reserving brand products with ingredient scanning.",
       "states": {
-        "loading": "Calendar skeleton",
-        "empty": "No available slots message",
-        "error": "Failed to load schedule"
+        "loading": "Grid skeleton.",
+        "empty": "No products match search.",
+        "error": "Error loading catalog."
       },
-      "layout": "Step 1: Service list (clean, `divider` separated). Step 2: Calendar month grid. Below calendar, segmented chips for 'Morning' / 'Afternoon'. Time slots display as a grid. Recommended best slots are highlighted with `brandTertiary` background and `brandStrong` border + a small 'Recomendado' badge."
+      "layout": "Floating FAB for 'Ingredient Scanner'. 2-column grid of products on solid surfaceSecondary cards. Minimalist imagery. Sticky primary CTA 'View Cart' at the bottom above the tab bar."
     },
     {
-      "name": "Mi Piel (Personal Space)",
-      "purpose": "A private hub for skin tracking, approved advice, and morning/night routines.",
+      "name": "Admin Panel",
+      "purpose": "Comprehensive dashboard for center management (agenda, orders, promos, settings).",
       "states": {
-        "loading": "Skeleton text lines",
-        "empty": "Illustration for 'Log your first skin diary entry'",
-        "error": "Retry loading data"
+        "loading": "Standard spinner.",
+        "empty": "No upcoming appointments/orders today.",
+        "error": "Error loading admin data."
       },
-      "layout": "Top sticky segmented control: 'Rutina', 'Diario', 'Consejos', 'Club'. Rutina tab: AM/PM section headers, vertical list of checklist items (large circular checkboxes). Diario tab: 2-column masonry grid of user face photos with dates. Consejos tab: Inbox-style list of articles."
-    },
-    {
-      "name": "Shop",
-      "purpose": "High-end ecommerce experience for Montse's skincare line.",
-      "states": {
-        "loading": "Skeleton product grid",
-        "empty": "No products available",
-        "error": "Failed to load catalog"
-      },
-      "layout": "2-column grid of product cards. Products (`product_1`, `product_2`) are on white/clean backgrounds, filling the width. Minimal text: Product name in `Cormorant Garamond`, price in `DM Sans`. Small 'Add to cart' icon button aligned right."
+      "layout": "More utilitarian, dense list layout using surface and surfaceSecondary (less glass). Clear status pills for orders and appointments. Sticky header for quick filters."
     }
   ],
   "images": {
-    "welcome_hero": {
-      "url": "https://images.unsplash.com/photo-1728727242233-0924178c1fb1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzl8MHwxfHNlYXJjaHwyfHxzbWlsaW5nJTIwd29tYW4lMjBnbG93aW5nJTIwc2tpbiUyMGZhY2UlMjBzZXJ1bSUyMHNwbGFzaCUyMHdoaXRlJTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3OTU4MTc5NDZ8MA&ixlib=rb-4.1.0&q=85",
-      "alt": "Woman smiling with glowing skin and serum splashes"
+    "home_background_gradient": {
+      "url": "https://images.unsplash.com/photo-1588345921523-c2dcdb7f1dcd?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwxfHNlYXJjaHwxfHxicmlnaHQlMjB3aGl0ZSUyMGx1eHVyeSUyMHNraW5jYXJlJTIwdGV4dHVyZSUyMGJhY2tncm91bmR8ZW58MHx8fHwxNzk1ODI5OTU5fDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Bright white soft texture gradient"
     },
-    "clinic_interior": {
-      "url": "https://images.unsplash.com/photo-1781513144825-aa1e284c5950?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1ODR8MHwxfHNlYXJjaHwzfHxiZWF1dHklMjBjbGluaWMlMjBzcGElMjBpbnRlcmlvciUyMGVsZWdhbnR8ZW58MHx8fHwxNzk1ODE3OTI1fDA&ixlib=rb-4.1.0&q=85",
-      "alt": "Elegant white modern beauty clinic interior"
+    "shop_product_placeholder": {
+      "url": "https://images.unsplash.com/photo-1613803745799-ba6c10aace85?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjh8MHwxfHNlYXJjaHwxfHxsdXh1cnklMjBza2luY2FyZSUyMGNyZWFtJTIwamFyJTIwbWluaW1hbGlzdCUyMHBob3RvfGVufDB8fHx8MTc5NTgyOTk1NHww&ixlib=rb-4.1.0&q=85",
+      "alt": "Luxury skincare cream jar"
     },
-    "product_1": {
-      "url": "https://images.unsplash.com/photo-1622910076411-b126ff7e469b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzB8MHwxfHNlYXJjaHwzfHxwcmVtaXVtJTIwc2tpbmNhcmUlMjBjb3NtZXRpY3MlMjBjcmVhbSUyMHNlcnVtJTIwd2hpdGUlMjBiYWNrZ3JvdW5kfGVufDB8fHx8MTc5NTgxNzkyNXww&ixlib=rb-4.1.0&q=85",
-      "alt": "Premium cosmetic cream jar on white marble"
-    },
-    "product_2": {
-      "url": "https://images.unsplash.com/photo-1638609927040-8a7e97cd9d6a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzB8MHwxfHNlYXJjaHwyfHxwcmVtaXVtJTIwc2tpbmNhcmUlMjBjb3NtZXRpY3MlMjBjcmVhbSUyMHNlcnVtJTIwd2hpdGUlMjBiYWNrZ3JvdW5kfGVufDB8fHx8MTc5NTgxNzkyNXww&ixlib=rb-4.1.0&q=85",
-      "alt": "Premium cosmetic tube on white background"
+    "admin_dashboard_banner": {
+      "url": "https://images.unsplash.com/photo-1786937680099-779e1da6f7f7?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzR8MHwxfHNlYXJjaHwxfHxjbGVhbiUyMGJyaWdodCUyMG1vZGVybiUyMGJlYXV0eSUyMGNsaW5pYyUyMGludGVyaW9yfGVufDB8fHx8MTc5NTgyOTk1OXww&ixlib=rb-4.1.0&q=85",
+      "alt": "Clean bright modern beauty clinic interior"
     }
   },
   "instructions_to_main_agent": [
-    "Logo Construction: Since we don't have the SVG, build a high-fidelity typographic logo matching the prompt using Feather icons for the geometric diamond/circle, 'M' in Charcoal, 'MONTSE JIMÉNEZ' in DM Sans bold/caps, and tagline 'ESTÈTICA I MICROPIGMENTACIÓ' in Gold. This must look incredibly premium.",
-    "Typography: Change fonts to Cormorant Garamond (display/headings) and DM Sans (body). Ensure these are loaded via expo-font. This elevates the app to a high-end editorial standard, moving away from generic looks.",
-    "Welcome Screen Scrim: The Welcome Screen photo has a white background. Apply a linear gradient scrim from `transparent` at 40% to `surface` (#FFFFFF) at 90% at the bottom, so the image blends perfectly into the solid white bottom area where the CTA lives.",
-    "Calendar UI: As researched from top booking apps (like ISDIN and Fresha), the calendar slot selection must group by Morning/Afternoon. Highlight 'Recommended' slots with the `brandTertiary` gold background and `brandPrimary` border to steer user choice smoothly.",
-    "Haptics: Ensure `expo-haptics` is implemented on all primary actions: Quiz selection, calendar slot picking, tab navigation, and routine checkboxes.",
-    "Routine UI: In the 'Mi Piel' tab, the routine steps must use large, easily tappable rows (min 56pt) with a sleek circular checkbox. Tapping a step should strike it through visually and trigger a success haptic."
+    "Theme File (/app/frontend/src/theme.ts): Export the color tokens exactly as provided here, respecting the 'Cristal luminoso' request (light mode Glass/Luxe with gold accents).",
+    "Typography: Apply 'Cormorant' to Display headers, tiers, and large numbers. Use 'DMSans' for body, labels, and small UI. Cap all font weights at 500.",
+    "Tab Bar: Implement a floating, heavy-blur (expo-blur) iOS-style tab bar. It must float above the content (e.g., bottom: 24, paddingX: 16, borderRadius: 999).",
+    "Ona Mascot: Place the 'Ona' button exactly in the center of the tab bar. It should stand out (e.g., using a golden gradient or ring) compared to the standard thin-line Ionicons.",
+    "Animations: Wire up react-native-reanimated for list item staggers, button scaling (0.97 press), and a moving background gradient on the Home screen.",
+    "Haptics: Ensure expo-haptics are wired to tab switches, point accumulations (success), and primary button presses.",
+    "Layout Constraints: The prompt emphasized 'tamaño normal que quepa todo'. Use `sm` or `md` padding on list items instead of massive oversized cards to ensure high density without losing the premium feel.",
+    "Admin Panel: Keep it clean and readable. Drop the glassmorphism here in favor of solid surfaces for better performance and scanning."
   ]
 }

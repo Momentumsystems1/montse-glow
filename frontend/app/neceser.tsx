@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "@tanstack/react-query";
 import { Product, ShelfItem, api } from "@/src/api";
@@ -10,7 +10,7 @@ import { useApi } from "@/src/use-api";
 import { img } from "@/src/brand";
 import { Body, Button, Chip, Display, Eyebrow, IconButton, Loading, OnaNote, PressableScale } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 import { SHELF, scoreTone } from "./escaner-resultado";
 
 type Conflicts = { conflicts: { a: string; b: string; severity: string; reason: string; advice: string }[]; summary: string; count: number };
@@ -139,12 +139,12 @@ const useStyles = makeStyles((c) => ({
   conflict: { backgroundColor: c.surface, borderRadius: radius.lg, padding: spacing.md, gap: 4 },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   empty: { gap: spacing.md, padding: spacing.lg },
-  item: { flexDirection: "row", alignItems: "center", backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, paddingLeft: spacing.md, borderWidth: 1.5, borderColor: c.surfaceSecondary },
+  item: { flexDirection: "row", alignItems: "center", ...glassCard(c), borderRadius: radius.lg, paddingLeft: spacing.md, borderWidth: 1.5, borderColor: c.surfaceSecondary },
   itemOn: { borderColor: c.borderStrong },
   itemMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.md },
   score: { width: 44, height: 44, borderRadius: 22, borderWidth: 3, alignItems: "center", justifyContent: "center", backgroundColor: c.surface },
   thumb: { width: 44, height: 52, borderRadius: radius.sm },
   iconBtn: { width: 44, height: 56, alignItems: "center", justifyContent: "center" },
   own: { width: 120, gap: 4 },
-  ownImg: { width: 120, height: 150, borderRadius: radius.lg, backgroundColor: c.surfaceSecondary },
+  ownImg: { width: 120, height: 150, borderRadius: radius.lg, ...glassCard(c) },
 }));

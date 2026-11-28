@@ -1,13 +1,13 @@
 import { View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { useQueryClient } from "@tanstack/react-query";
 import { MiPiel, api, fileUrl } from "@/src/api";
 import { miPielPath } from "@/src/brand";
 import { Body, Button, Display, PressableScale, fmtDate } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export const FEELINGS = ["Tirante", "Apagada", "Normal", "Confortable", "Radiante"];
 
@@ -74,10 +74,10 @@ export function DiarioPanel({ data }: { data: MiPiel }) {
 
 const useStyles = makeStyles((c) => ({
   intro: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  empty: { alignItems: "center", gap: spacing.md, padding: spacing.xl, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg },
+  empty: { alignItems: "center", gap: spacing.md, padding: spacing.xl, ...glassCard(c), borderRadius: radius.lg },
   emptyIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
-  card: { backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, overflow: "hidden" },
+  card: { ...glassCard(c), borderRadius: radius.lg, overflow: "hidden" },
   noPhoto: { alignItems: "center", justifyContent: "center", backgroundColor: c.brandTertiary },
   rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   del: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },

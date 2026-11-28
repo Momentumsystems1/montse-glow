@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Linking, View } from "react-native";
 import * as Location from "expo-location";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useQueryClient } from "@tanstack/react-query";
@@ -13,7 +13,7 @@ import { registerForPush } from "@/src/push";
 import { MODE_ICON } from "@/src/components/citas-extras";
 import { Body, Button, Chip, Display, Eyebrow, Field, IconButton, Loading } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 const MODES = [["car", "Coche"], ["moto", "Moto"], ["transit", "Transporte público"], ["bike", "Bici"], ["foot", "A pie"]] as const;
 const LABELS = ["Casa", "Trabajo", "Otro"];
@@ -95,7 +95,7 @@ export default function Trayecto() {
           <View style={styles.hero} testID="travel-plan">
             <Eyebrow style={{ color: colors.brandSecondary }}>Para llegar a las {p.appointment_start}</Eyebrow>
             <Display size={46} style={{ color: colors.onSurfaceInverse }} testID="travel-plan-leave">Sal a las {p.leave_at}</Display>
-            <Body style={{ color: colors.border }}>{p.mode_label} desde {p.origin_label.toLowerCase()} · {p.distance_km} km</Body>
+            <Body style={{ color: colors.inverseMuted }}>{p.mode_label} desde {p.origin_label.toLowerCase()} · {p.distance_km} km</Body>
             <View style={styles.line} />
             {[
               [`Trayecto${p.approximate ? " (aproximado)" : ""}`, `${p.duration_min} min`],
@@ -104,7 +104,7 @@ export default function Trayecto() {
               ...(p.incident_margin_min ? [["Margen por incidencias", `+${p.incident_margin_min} min`]] : []),
             ].map(([k, v]) => (
               <View key={k} style={styles.rowBetween}>
-                <Body size={13} style={{ color: colors.border, flex: 1 }}>{k}</Body>
+                <Body size={13} style={{ color: colors.inverseMuted, flex: 1 }}>{k}</Body>
                 <Body size={13} weight="600" style={{ color: colors.onSurfaceInverse }}>{v}</Body>
               </View>
             ))}
@@ -185,11 +185,11 @@ const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.surface },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingBottom: spacing.sm },
   hero: { backgroundColor: c.surfaceInverse, borderRadius: 28, padding: spacing.xl, gap: spacing.sm },
-  line: { height: 1, backgroundColor: c.onSurfaceTertiary, marginVertical: spacing.xs },
+  line: { height: 1, backgroundColor: c.sheen, marginVertical: spacing.xs },
   rowBetween: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  incident: { flexDirection: "row", gap: spacing.md, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.lg },
+  incident: { flexDirection: "row", gap: spacing.md, ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  origin: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.lg },
+  origin: { flexDirection: "row", alignItems: "center", gap: spacing.md, ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg },
   small: { minHeight: 44, paddingHorizontal: spacing.lg, alignSelf: "flex-start" },
   perm: { backgroundColor: c.brandTertiary, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
 }));

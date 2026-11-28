@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { Body, Display, PressableScale, LONG_MONTHS } from "@/src/components/ui";
 import { makeStyles, spacing, useTheme } from "@/src/theme";
 
@@ -45,7 +45,7 @@ export function MonthCalendar({ year, month, onMonth, avail, selected, onSelect,
           return (
             <View key={iso} style={styles.cell}>
               <PressableScale testID={`calendar-day-${iso}`} disabled={!a} onPress={() => onSelect(iso)} style={[styles.day, sel && styles.daySel, !sel && a?.optimal && styles.dayOpt]}>
-                <Body size={15} weight={a ? "600" : "400"} style={{ color: sel ? colors.onSurfaceInverse : a ? colors.onSurface : colors.border }}>{d}</Body>
+                <Body size={15} weight={a ? "600" : "400"} style={{ color: sel ? colors.onSurfaceInverse : a ? colors.onSurface : colors.disabled }}>{d}</Body>
                 {a ? <View style={[styles.dot, { backgroundColor: sel ? colors.brandSecondary : a.optimal ? colors.brandPrimary : colors.muted }]} /> : null}
               </PressableScale>
             </View>

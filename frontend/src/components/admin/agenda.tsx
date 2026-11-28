@@ -1,12 +1,13 @@
 import { useMemo, useState } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Appointment, api } from "@/src/api";
 import { useApi } from "@/src/use-api";
 import { Body, Button, Display, Eyebrow, Loading, PressableScale, StatusPill, eur, fmtDate, isoLocal, DAYS } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { Progress, Rise } from "@/src/components/fx";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export function AgendaPanel({ onChange }: { onChange: () => void }) {
   const insets = useSafeAreaInsets();
@@ -51,8 +52,8 @@ export function AgendaPanel({ onChange }: { onChange: () => void }) {
         {pending.isLoading ? <Loading /> : (pending.data || []).length === 0 ? (
           <Body muted testID="no-pending-appointments">Sin solicitudes pendientes. La agenda está al día.</Body>
         ) : (
-          (pending.data || []).map((a) => (
-            <View key={a.id} style={styles.card} testID={`pending-appointment-${a.id}`}>
+          (pending.data || []).map((a, i) => (
+            <Rise key={a.id} index={i} style={styles.card} testID={`pending-appointment-${a.id}`}>
               <View style={styles.rowBetween}>
                 <Body weight="600">{a.client_name}</Body>
                 {a.optimal ? (
@@ -66,7 +67,7 @@ export function AgendaPanel({ onChange }: { onChange: () => void }) {
                 <Button testID={`approve-appointment-${a.id}`} title="Aprobar" icon="check" onPress={() => act(a.id, "approve")} style={{ flex: 1, minHeight: 44 }} />
                 <Button testID={`reject-appointment-${a.id}`} title="Rechazar" variant="secondary" onPress={() => act(a.id, "reject")} style={{ flex: 1, minHeight: 44 }} />
               </View>
-            </View>
+            </Rise>
           ))
         )}
       </View>
@@ -94,7 +95,7 @@ export function AgendaPanel({ onChange }: { onChange: () => void }) {
               <Body size={12} muted>Ocupación · {fmtDate(day)}</Body>
               <Display size={34}>{A.occupancy}%</Display>
             </View>
-            <View style={styles.bar}><View style={[styles.barFill, { width: `${Math.min(A.occupancy, 100)}%` }]} /></View>
+            <View style={{ flex: 1 }}><Progress key={day} value={A.occupancy / 100} height={8} /></View>
           </View>
           {A.staff.map((st: any) => {
             const list = A.appointments.filter((a: any) => a.staff_id === st.id);
@@ -137,15 +138,13 @@ export function AgendaPanel({ onChange }: { onChange: () => void }) {
 const useStyles = makeStyles((c) => ({
   section: { paddingHorizontal: spacing.xl, paddingTop: spacing.xl, gap: spacing.md },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  card: { backgroundColor: c.surfaceSecondary, borderWidth: 1, borderColor: c.border, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.xs },
+  card: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg, gap: spacing.xs },
   tag: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: c.brandTertiary, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2 },
   actions: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.sm },
   hList: { paddingHorizontal: spacing.xl, gap: spacing.sm, paddingTop: spacing.md },
   day: { width: 52, height: 62, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSecondary, alignItems: "center", justifyContent: "center" },
-  daySel: { backgroundColor: c.surfaceInverse, borderColor: c.surfaceInverse },
-  occ: { flexDirection: "row", alignItems: "center", gap: spacing.lg, backgroundColor: c.surfaceTertiary, borderRadius: radius.lg, padding: spacing.lg },
-  bar: { flex: 1, height: 8, borderRadius: 4, backgroundColor: c.surfaceSecondary, overflow: "hidden" },
-  barFill: { height: 8, backgroundColor: c.brandPrimary },
+  daySel: { backgroundColor: c.surfaceInverse, borderColor: c.borderStrong },
+  occ: { flexDirection: "row", alignItems: "center", gap: spacing.lg, ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg },
   slot: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.surfaceSecondary, borderWidth: 1, borderColor: c.border, borderRadius: radius.md, padding: spacing.md },
   mini: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: c.border, alignItems: "center", justifyContent: "center" },
   gap: { flexDirection: "row", alignItems: "center", gap: spacing.sm, backgroundColor: c.brandTertiary, borderRadius: radius.md, padding: spacing.md },

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useQueryClient } from "@tanstack/react-query";
@@ -12,7 +12,7 @@ import { Picked, usePhotoPicker } from "@/src/photo-picker";
 import { FEELINGS } from "@/src/components/mipiel/diario";
 import { Body, Button, Chip, Display, Eyebrow, Field, IconButton, PressableScale } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export default function DiarioNuevo() {
   const router = useRouter();
@@ -98,9 +98,9 @@ const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.surface },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingBottom: spacing.sm },
   pickRow: { flexDirection: "row", gap: spacing.md },
-  pick: { flex: 1, height: 120, borderRadius: radius.lg, backgroundColor: c.surfaceSecondary, alignItems: "center", justifyContent: "center", gap: spacing.sm, borderWidth: 1, borderColor: c.border, borderStyle: "dashed" },
+  pick: { flex: 1, height: 120, borderRadius: radius.lg, ...glassCard(c), alignItems: "center", justifyContent: "center", gap: spacing.sm, borderWidth: 1, borderColor: c.border, borderStyle: "dashed" },
   preview: { alignSelf: "center" },
-  previewImg: { width: 210, height: 280, borderRadius: radius.lg, backgroundColor: c.surfaceSecondary },
+  previewImg: { width: 210, height: 280, borderRadius: radius.lg, ...glassCard(c) },
   remove: { position: "absolute", top: spacing.sm, right: spacing.sm, width: 36, height: 36, borderRadius: 18, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },
   feelings: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
 }));

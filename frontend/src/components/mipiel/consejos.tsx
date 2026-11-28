@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { useQueryClient } from "@tanstack/react-query";
 import { MiPiel, Tip, api } from "@/src/api";
 import { useApi } from "@/src/use-api";
 import { img, miPielPath } from "@/src/brand";
 import { Body, Button, Display, Eyebrow, PressableScale, eur } from "@/src/components/ui";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export function ConsejosPanel({ data }: { data: MiPiel }) {
   const styles = useStyles();
@@ -92,8 +92,8 @@ export function ConsejosPanel({ data }: { data: MiPiel }) {
 
 const useStyles = makeStyles((c) => ({
   cta: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.brandTertiary, borderRadius: 24, padding: spacing.xl },
-  empty: { alignItems: "center", gap: spacing.md, padding: spacing.xl, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg },
-  card: { backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
+  empty: { alignItems: "center", gap: spacing.md, padding: spacing.xl, ...glassCard(c), borderRadius: radius.lg },
+  card: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
   rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   verified: { flexDirection: "row", alignItems: "center", gap: 6 },
   new: { backgroundColor: c.brandPrimary, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2 },

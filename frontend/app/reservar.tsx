@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -13,14 +13,14 @@ import { todayIso } from "@/src/brand";
 import { Availability, MonthCalendar } from "@/src/components/calendar";
 import { Avatar, Body, Button, Chip, Display, Eyebrow, Field, IconButton, Loading, PressableScale, eur, fmtDate, fmtLong } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 const CATS = ["Faciales", "Corporales", "Rituales", "Depilación"];
 type Sel = Slot & { date: string };
 
 export default function Reservar() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ service?: string; reschedule?: string; date?: string }>();
+  const params = useLocalSearchParams<{ service?: string; reschedule?: string; date?: string; staff?: string }>();
   const insets = useSafeAreaInsets();
   const styles = useStyles();
   const { colors } = useTheme();
@@ -39,7 +39,7 @@ export default function Reservar() {
   const names = picked.map((p) => p.name).join(" + ");
   const [waiting, setWaiting] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [staffId, setStaffId] = useState<string | null>(null);
+  const [staffId, setStaffId] = useState<string | null>(params.staff || null);
   const now = useMemo(() => new Date(), []);
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() + 1 });
   const [day, setDay] = useState<string | null>(null);
@@ -216,7 +216,7 @@ export default function Reservar() {
                         <Body size={14} weight="600" style={{ marginLeft: "auto" }}>{eur(s.price)}</Body>
                       </View>
                     </View>
-                    <Feather name={picked.some((x) => x.id === s.id) ? "check-circle" : "plus-circle"} size={22} color={picked.some((x) => x.id === s.id) ? colors.brand : colors.border} />
+                    <Feather name={picked.some((x) => x.id === s.id) ? "check-circle" : "plus-circle"} size={22} color={picked.some((x) => x.id === s.id) ? colors.brand : colors.muted} />
                   </PressableScale>
                 </Animated.View>
               ))}
@@ -274,7 +274,7 @@ export default function Reservar() {
                       <PressableScale key={`${s.date}-${s.start}-${s.staff_id}`} testID={`suggested-slot-${s.date}-${s.start}`} onPress={() => pickSuggested(s)} style={[styles.suggest, active && styles.suggestSel]}>
                         <Body size={12} weight="600" style={{ color: active ? colors.brandSecondary : colors.onBrandTertiary }}>{fmtDate(s.date!).toUpperCase()}</Body>
                         <Display size={30} style={{ color: active ? colors.onSurfaceInverse : colors.onSurface }}>{s.start}</Display>
-                        <Body size={12} style={{ color: active ? colors.border : colors.muted }}>con {s.staff_name}</Body>
+                        <Body size={12} style={{ color: active ? colors.inverseMuted : colors.muted }}>con {s.staff_name}</Body>
                       </PressableScale>
                     );
                   })}
@@ -332,7 +332,7 @@ export default function Reservar() {
               <Eyebrow style={{ color: colors.brandSecondary }}>{params.reschedule ? "Nueva fecha" : "Tu cita"}</Eyebrow>
               <Display size={30} style={{ color: colors.onSurfaceInverse }}>{names}</Display>
               {(sel.parts || []).length > 1 ? sel.parts!.map((pt) => (
-                <Body key={pt.service_id} size={13} style={{ color: colors.border }}>{pt.start} · {pt.service_name} con {pt.staff_name}</Body>
+                <Body key={pt.service_id} size={13} style={{ color: colors.inverseMuted }}>{pt.start} · {pt.service_name} con {pt.staff_name}</Body>
               )) : null}
               <View style={styles.confirmLine} />
               {[
@@ -348,7 +348,7 @@ export default function Reservar() {
               ))}
               <View style={styles.confirmLine} />
               <View style={styles.rowBetween}>
-                <Body style={{ color: colors.border }}>Precio en el centro</Body>
+                <Body style={{ color: colors.inverseMuted }}>Precio en el centro</Body>
                 <Display size={24} style={{ color: colors.onSurfaceInverse }}>{eur(totalEur)}</Display>
               </View>
             </View>
@@ -378,7 +378,7 @@ const useStyles = makeStyles((c) => ({
   stepOn: { backgroundColor: c.brandPrimary },
   chipRow: { height: 64, flexGrow: 0, flexShrink: 0 },
   chipContent: { gap: spacing.sm, paddingHorizontal: spacing.xl, alignItems: "center", height: 64 },
-  service: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1.5, borderColor: c.surfaceSecondary },
+  service: { flexDirection: "row", alignItems: "center", gap: spacing.md, ...glassCard(c), borderRadius: radius.lg, padding: spacing.md, borderWidth: 1.5, borderColor: c.surfaceSecondary },
   serviceImg: { width: 84, height: 104, borderRadius: radius.md, backgroundColor: c.surfaceTertiary },
   serviceOn: { borderWidth: 1.5, borderColor: c.borderStrong, backgroundColor: c.brandTertiary },
   wait: { flexDirection: "row", alignItems: "center", gap: spacing.md, borderWidth: 1, borderColor: c.borderStrong, borderRadius: radius.lg, padding: spacing.lg },
@@ -386,7 +386,7 @@ const useStyles = makeStyles((c) => ({
   padH: { paddingHorizontal: spacing.xl },
   chosen: { flexDirection: "row", alignItems: "center" },
   hList: { paddingHorizontal: spacing.xl, gap: spacing.sm, paddingVertical: spacing.xs },
-  staff: { alignItems: "center", gap: spacing.sm, width: 104, paddingVertical: spacing.md, borderRadius: radius.lg, backgroundColor: c.surfaceSecondary, borderWidth: 1.5, borderColor: c.surfaceSecondary },
+  staff: { alignItems: "center", gap: spacing.sm, width: 104, paddingVertical: spacing.md, borderRadius: radius.lg, ...glassCard(c), borderWidth: 1.5, borderColor: c.surfaceSecondary },
   staffOn: { borderColor: c.onSurface, backgroundColor: c.surface },
   anyIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.surface, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: c.border },
   groupHead: { flexDirection: "row", alignItems: "center", gap: 6 },
@@ -399,10 +399,10 @@ const useStyles = makeStyles((c) => ({
   legendBox: { width: 14, height: 14, borderRadius: 4, backgroundColor: c.brandTertiary, borderWidth: 1, borderColor: c.borderStrong },
   sticky: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingHorizontal: spacing.xl, paddingTop: spacing.md, backgroundColor: c.surface, borderTopWidth: 1, borderTopColor: c.divider },
   confirm: { backgroundColor: c.surfaceInverse, borderRadius: 24, padding: spacing.xl, gap: spacing.md },
-  confirmLine: { height: 1, backgroundColor: c.onSurfaceTertiary },
+  confirmLine: { height: 1, backgroundColor: c.sheen },
   confirmRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   bonus: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.brandTertiary, borderRadius: radius.lg, padding: spacing.lg },
-  summary: { alignItems: "center", gap: 2, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.xl, alignSelf: "stretch" },
+  summary: { alignItems: "center", gap: 2, ...glassCard(c), borderRadius: radius.lg, padding: spacing.xl, alignSelf: "stretch" },
   doneIcon: { width: 76, height: 76, borderRadius: 38, backgroundColor: c.brandPrimary, alignItems: "center", justifyContent: "center" },
 }));

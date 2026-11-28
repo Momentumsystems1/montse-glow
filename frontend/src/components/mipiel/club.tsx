@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { View } from "react-native";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { api } from "@/src/api";
 import { useAuth } from "@/src/auth";
 import { useApi } from "@/src/use-api";
-import { Body, Button, Display, Eyebrow, Loading } from "@/src/components/ui";
+import { Body, Button, Eyebrow, Loading } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { Celebration, Counter, HeroCard, Progress } from "@/src/components/fx";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export function ClubPanel() {
   const styles = useStyles();
@@ -15,6 +16,7 @@ export function ClubPanel() {
   const toast = useToast();
   const loyalty = useApi<any>("/loyalty");
   const [redeeming, setRedeeming] = useState(false);
+  const [fire, setFire] = useState(0);
   const L = loyalty.data;
   if (loyalty.isLoading) return <Loading />;
   const pts = L?.points ?? 0;
@@ -25,6 +27,7 @@ export function ClubPanel() {
     try {
       const c = await api("/loyalty/redeem", { method: "POST" });
       toast(`Cupón ${c.code} creado`);
+      setFire((f) => f + 1);
       loyalty.refetch();
       refresh();
     } catch (e: any) {
@@ -36,19 +39,20 @@ export function ClubPanel() {
 
   return (
     <View style={{ gap: spacing.xl }} testID="club-panel">
-      <View style={styles.wallet} testID="loyalty-wallet">
+      <HeroCard style={styles.wallet} testID="loyalty-wallet">
         <View style={styles.rowBetween}>
           <Body size={12} weight="600" style={{ color: colors.brandSecondary, letterSpacing: 1.6 }}>CLUB · NIVEL {String(L?.tier ?? "Esencia").toUpperCase()}</Body>
           <Feather name="award" size={18} color={colors.brandSecondary} />
         </View>
         <View style={{ flexDirection: "row", alignItems: "flex-end", gap: spacing.sm }}>
-          <Display size={60} style={{ color: colors.onSurfaceInverse }} testID="loyalty-points">{pts}</Display>
-          <Body style={{ color: colors.border, marginBottom: 14 }}>puntos</Body>
+          <Counter size={56} value={pts} style={{ color: colors.brandSecondary }} testID="loyalty-points" />
+          <Body style={{ color: colors.inverseMuted, marginBottom: 14 }}>puntos</Body>
         </View>
-        <View style={styles.bar}><View style={[styles.barFill, { width: `${Math.min(100, (pts / goal) * 100)}%` }]} /></View>
-        <Body size={12} style={{ color: colors.border }}>{L?.next_tier ? `Te faltan ${L.points_to_next} puntos para el nivel ${L.next_tier}` : "Has alcanzado el nivel más alto"}</Body>
+        <Progress value={pts / goal} track={colors.sheen} />
+        <Body size={12} style={{ color: colors.inverseMuted }}>{L?.next_tier ? `Te faltan ${L.points_to_next} puntos para el nivel ${L.next_tier}` : "Has alcanzado el nivel más alto"}</Body>
         <Button testID="redeem-points-button" title={`Canjear ${L?.redeem_points ?? 200} pts por ${L?.redeem_value ?? 10} €`} variant="gold" onPress={redeem} loading={redeeming} disabled={pts < (L?.redeem_points ?? 200)} style={{ marginTop: spacing.sm }} />
-      </View>
+      </HeroCard>
+      <Celebration fire={fire} />
 
       <View style={styles.how}>
         {[["calendar", "1 € = 1 punto", "en tratamientos"], ["shopping-bag", "1 € = 1 punto", "en productos"], ["zap", "+20 puntos", "huecos recomendados"]].map(([icon, a, b]) => (
@@ -90,12 +94,10 @@ export function ClubPanel() {
 
 const useStyles = makeStyles((c) => ({
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  wallet: { backgroundColor: c.surfaceInverse, borderRadius: 28, padding: spacing.xl, gap: spacing.xs },
-  bar: { height: 4, borderRadius: 2, backgroundColor: c.onSurfaceTertiary, overflow: "hidden", marginBottom: spacing.xs },
-  barFill: { height: 4, backgroundColor: c.brandPrimary },
+  wallet: { padding: spacing.xl, gap: spacing.xs },
   how: { flexDirection: "row", gap: spacing.sm },
-  howItem: { flex: 1, alignItems: "center", gap: 4, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.md },
-  coupon: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: c.borderStrong, borderStyle: "dashed", padding: spacing.lg },
+  howItem: { flex: 1, alignItems: "center", gap: 4, ...glassCard(c), borderRadius: radius.lg, padding: spacing.md },
+  coupon: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.glass, borderRadius: radius.lg, borderWidth: 1, borderColor: c.borderStrong, borderStyle: "dashed", padding: spacing.lg },
   couponIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.brandTertiary, alignItems: "center", justifyContent: "center" },
   histRow: { flexDirection: "row", paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: c.divider },
 }));

@@ -5,6 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { Linking, LogBox, Modal, Platform, StyleSheet, View } from "react-native";
 import * as Notifications from "expo-notifications";
+import { AndroidImportance } from "expo-notifications";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
@@ -28,7 +29,7 @@ if (Platform.OS !== "web") {
   });
 }
 if (Platform.OS === "android") {
-  Notifications.setNotificationChannelAsync("default", { name: "Avisos", importance: Notifications.AndroidImportance.MAX, sound: "default" });
+  Notifications.setNotificationChannelAsync("default", { name: "Avisos", importance: AndroidImportance.MAX, sound: "default" });
 }
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
@@ -86,9 +87,9 @@ function PushManager() {
 
 export default function RootLayout() {
   const [loaded] = useFonts({
-    Cormorant: require("../assets/fonts/Cormorant.ttf"),
+    Outfit: require("../assets/fonts/Outfit.ttf"),
+    OutfitSemi: require("../assets/fonts/OutfitSemi.ttf"),
     CormorantItalic: require("../assets/fonts/CormorantItalic.ttf"),
-    CormorantSemi: require("../assets/fonts/CormorantSemi.ttf"),
     DMSans: require("../assets/fonts/DMSans.ttf"),
   });
   return (

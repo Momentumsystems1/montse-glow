@@ -1,16 +1,17 @@
 import React from "react";
 import { Image } from "expo-image";
 import { OnaMascot } from "@/src/components/ona";
-import { ActivityIndicator, Pressable, StyleProp, Text, TextInput, TextInputProps, TextStyle, View, ViewStyle } from "react-native";
-import Feather from "@react-native-vector-icons/feather";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import { ActivityIndicator, Pressable, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, View, ViewStyle } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import Feather from "@/src/components/icon";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
-import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { fonts, glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export function Display({ children, size = 28, style, italic, testID, numberOfLines }: { children: React.ReactNode; size?: number; style?: StyleProp<TextStyle>; italic?: boolean; testID?: string; numberOfLines?: number }) {
   const { colors } = useTheme();
   return (
-    <Text testID={testID} numberOfLines={numberOfLines} style={[{ fontFamily: italic ? fonts.displayItalic : fonts.display, fontSize: size * 0.86, lineHeight: size * 1.04, color: colors.onSurface, letterSpacing: -0.2 }, style]}>
+    <Text testID={testID} numberOfLines={numberOfLines} style={[{ fontFamily: italic ? fonts.displayItalic : fonts.displaySemi, fontSize: size * (italic ? 0.86 : 0.72), lineHeight: size * 1.02, color: colors.onSurface, letterSpacing: italic ? -0.2 : -0.6 }, style]}>
       {children}
     </Text>
   );
@@ -39,8 +40,8 @@ export function PressableScale({ children, onPress, style, testID, disabled }: {
     <APressable
       testID={testID}
       disabled={disabled}
-      onPressIn={() => (s.value = withSpring(0.97, { damping: 20 }))}
-      onPressOut={() => (s.value = withSpring(1, { damping: 20 }))}
+      onPressIn={() => s.set(withSpring(0.96, { damping: 20, stiffness: 300 }))}
+      onPressOut={() => s.set(withSpring(1, { damping: 12, stiffness: 300 }))}
       onPress={() => {
         Haptics.selectionAsync().catch(() => {});
         onPress?.();
@@ -57,14 +58,16 @@ export function Button({ title, onPress, variant = "primary", loading, disabled,
   const { colors } = useTheme();
   const bg = { primary: colors.surfaceInverse, secondary: colors.surface, ghost: "transparent", dark: colors.surfaceInverse, gold: colors.brandPrimary }[variant];
   const fg = { primary: colors.onSurfaceInverse, secondary: colors.onSurface, ghost: colors.onSurface, dark: colors.onSurfaceInverse, gold: colors.onBrandPrimary }[variant];
+  const grad = variant === "gold" ? [colors.brandSecondary, colors.brandPrimary] : variant === "primary" || variant === "dark" ? [colors.inkTop, colors.surfaceInverse] : null;
   return (
-    <PressableScale testID={testID} onPress={onPress} disabled={disabled || loading} style={[styles.btn, { backgroundColor: bg, opacity: disabled ? 0.45 : 1 }, variant === "secondary" && styles.btnBorder, style]}>
+    <PressableScale testID={testID} onPress={onPress} disabled={disabled || loading} style={[styles.btn, { backgroundColor: bg, opacity: disabled ? 0.45 : 1 }, variant === "secondary" && styles.btnBorder, grad && !disabled && styles.btnShadow, style]}>
+      {grad ? <LinearGradient colors={grad as [string, string]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
       {loading ? (
         <ActivityIndicator color={fg} />
       ) : (
         <View style={styles.btnRow}>
-          {icon ? <Feather name={icon} size={18} color={fg} /> : null}
-          <Text style={[styles.btnText, { color: fg }]}>{title}</Text>
+          {icon ? <Feather name={icon} size={17} color={fg} /> : null}
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[styles.btnText, { color: fg }]}>{title}</Text>
         </View>
       )}
     </PressableScale>
@@ -75,10 +78,10 @@ export function Chip({ label, selected, onPress, testID, icon }: { label: string
   const styles = useStyles();
   const { colors } = useTheme();
   return (
-    <Pressable testID={testID} onPress={onPress} style={[styles.chip, selected && styles.chipSel]}>
+    <PressableScale testID={testID} onPress={onPress} style={[styles.chip, selected && styles.chipSel]}>
       {icon ? <Feather name={icon} size={13} color={selected ? colors.onSurfaceInverse : colors.onSurfaceTertiary} /> : null}
       <Text style={[styles.chipText, selected && { color: colors.onSurfaceInverse }]}>{label}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -109,11 +112,20 @@ export function IconButton({ name, onPress, testID, badge }: { name: any; onPres
   );
 }
 
-export function Loading({ label = "Preparando tu espacio..." }: { label?: string }) {
+function Dot({ i }: { i: number }) {
   const { colors } = useTheme();
+  const t = useSharedValue(0);
+  React.useEffect(() => {
+    t.set(withDelay(i * 140, withRepeat(withSequence(withTiming(1, { duration: 420, easing: Easing.out(Easing.quad) }), withTiming(0, { duration: 420, easing: Easing.in(Easing.quad) })), -1)));
+  }, [t, i]);
+  const st = useAnimatedStyle(() => ({ opacity: 0.35 + t.value * 0.65, transform: [{ translateY: -t.value * 8 }, { scale: 0.8 + t.value * 0.4 }] }));
+  return <Animated.View style={[{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.brandPrimary }, st]} />;
+}
+
+export function Loading({ label = "Preparando tu espacio..." }: { label?: string }) {
   return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: spacing.md, padding: spacing.xl }}>
-      <ActivityIndicator color={colors.brand} />
+    <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: spacing.md, padding: spacing.xl }} testID="loading">
+      <View style={{ flexDirection: "row", gap: 8, height: 24, alignItems: "flex-end" }}>{[0, 1, 2].map((i) => <Dot key={i} i={i} />)}</View>
       <Body muted>{label}</Body>
     </View>
   );
@@ -131,13 +143,13 @@ export function ErrorState({ onRetry, label = "No pudimos cargar la información
 export function StatusPill({ status }: { status: string }) {
   const { colors } = useTheme();
   const map: Record<string, [string, string, string]> = {
-    pending: ["Pendiente", colors.brandTertiary, colors.onBrandTertiary],
+    pending: ["Pendiente", colors.brandSecondary, colors.onBrandSecondary],
     confirmed: ["Confirmada", colors.success, colors.onSuccess],
     completed: ["Realizada", colors.surfaceTertiary, colors.onSurfaceTertiary],
     cancelled: ["Cancelada", colors.surfaceTertiary, colors.muted],
     rejected: ["No disponible", colors.error, colors.onError],
     no_show: ["No asistió", colors.surfaceTertiary, colors.muted],
-    reserved: ["Reservado", colors.brandTertiary, colors.onBrandTertiary],
+    reserved: ["Reservado", colors.brandSecondary, colors.onBrandSecondary],
     paid: ["Pagado", colors.success, colors.onSuccess],
     ready: ["Listo para recoger", colors.info, colors.onInfo],
     picked_up: ["Recogido", colors.surfaceTertiary, colors.onSurfaceTertiary],
@@ -164,7 +176,7 @@ export function Ona({ size = 44 }: { size?: number }) {
 export function OnaNote({ text, testID }: { text?: string; testID?: string }) {
   const { colors } = useTheme();
   return (
-    <View testID={testID || "ona-note"} style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.brandTertiary, borderRadius: 20, padding: 12, borderWidth: 1, borderColor: colors.borderStrong }}>
+    <View testID={testID || "ona-note"} style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.brandTertiary, borderRadius: radius.lg, padding: 12, borderWidth: 1, borderColor: colors.borderStrong }}>
       <Ona size={40} />
       <Text style={{ flex: 1, fontFamily: fonts.text, fontSize: 13, lineHeight: 18, color: colors.onBrandTertiary }}>{text || "Soy Ona, tu asistente. Mi respuesta es orientativa y no es definitiva hasta que Montse la apruebe."}</Text>
     </View>
@@ -211,16 +223,17 @@ export function isoLocal(d: Date) {
 export { DAYS, MONTHS };
 
 const useStyles = makeStyles((c) => ({
-  btn: { minHeight: 48, borderRadius: radius.pill, paddingHorizontal: spacing.xl, alignItems: "center", justifyContent: "center" },
-  btnBorder: { borderWidth: 1, borderColor: c.onSurface },
-  btnRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  btnText: { fontFamily: fonts.text, fontSize: 15, fontWeight: "600", letterSpacing: 0.2 },
-  chip: { height: 36, flexShrink: 0, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: c.surfaceSecondary, borderWidth: 1, borderColor: c.border },
+  btn: { minHeight: 46, borderRadius: 12, overflow: "hidden", paddingHorizontal: spacing.md, alignItems: "center", justifyContent: "center" },
+  btnBorder: { ...glassCard(c), borderColor: c.borderStrong },
+  btnShadow: { boxShadow: `0 8px 18px ${c.shadow}` },
+  btnRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, maxWidth: "100%" },
+  btnText: { flexShrink: 1, fontFamily: fonts.text, fontSize: 14, lineHeight: 18, fontWeight: "600", letterSpacing: 0.2, textAlign: "center" },
+  chip: { height: 36, flexShrink: 0, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, borderRadius: 10, backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder },
   chipSel: { backgroundColor: c.surfaceInverse, borderColor: c.surfaceInverse },
   chipText: { fontFamily: fonts.text, fontSize: 13, color: c.onSurfaceTertiary, fontWeight: "500" },
   label: { fontFamily: fonts.text, fontSize: 12, color: c.muted, letterSpacing: 0.4 },
   input: { minHeight: 50, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSecondary, paddingHorizontal: spacing.lg, fontFamily: fonts.text, fontSize: 15, color: c.onSurface },
-  iconBtn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: c.surfaceSecondary, borderWidth: 1, borderColor: c.border },
+  iconBtn: { width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", ...glassCard(c) },
   badge: { position: "absolute", top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: c.brandPrimary, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
   badgeText: { color: c.onBrandPrimary, fontSize: 10, fontWeight: "700", fontFamily: fonts.text },
 }));

@@ -4,7 +4,7 @@ import { api } from "@/src/api";
 import { useApi } from "@/src/use-api";
 import { Body, Button, Loading, StatusPill, eur } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export function OrdersPanel({ onChange }: { onChange: () => void }) {
   const insets = useSafeAreaInsets();
@@ -51,7 +51,7 @@ export function OrdersPanel({ onChange }: { onChange: () => void }) {
 }
 
 const useStyles = makeStyles((c) => ({
-  card: { backgroundColor: c.surfaceSecondary, borderWidth: 1, borderColor: c.border, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.xs },
+  card: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg, gap: spacing.xs },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   actions: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.sm },
 }));

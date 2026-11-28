@@ -1,12 +1,12 @@
 import { ScrollView, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApi } from "@/src/use-api";
 import { useAuth } from "@/src/auth";
 import { SKIN_TYPES, labelOf } from "@/src/brand";
 import { Body, Button, Display, ErrorState, Eyebrow, IconButton, Loading } from "@/src/components/ui";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 type Ingredient = {
   name: string; common: string; also_known: string[]; category: string; what_is: string; what_for: string; how_it_works: string; benefits: string[]; good_for: string[];
@@ -108,7 +108,7 @@ const useStyles = makeStyles((c) => ({
   tags: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   tag: { borderWidth: 1, borderColor: c.border, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 6 },
   stats: { flexDirection: "row", gap: spacing.sm },
-  stat: { flex: 1, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.md, gap: 4 },
+  stat: { flex: 1, ...glassCard(c), borderRadius: radius.lg, padding: spacing.md, gap: 4 },
   caps: { letterSpacing: 1 },
-  contra: { backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm, borderLeftWidth: 3, borderLeftColor: c.error },
+  contra: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm, borderLeftWidth: 3, borderLeftColor: c.error },
 }));

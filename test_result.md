@@ -172,3 +172,5 @@ agent_communication:
     message: "v2 rediseño completo implementado. Credenciales en /app/memory/test_credentials.md. Probar backend y frontend end-to-end."
   - agent: "main"
     message: "v3 añadido (backend/extras.py): escáner de productos + fichas de ingredientes, pre-diagnóstico de piel con validación admin, visitas multi-tratamiento, lista de espera, plan, .ics, trayecto con incidencias SCT, notificaciones. Backend v2 ya pasó 23/23 pytest. Frontend v2 y v3 sin probar por testing agent todavía."
+  - agent: "main"
+    message: "v5: backend/admin_extras.py (clientas, profesional, servicios, ficha, productos, horario, revisión de escaneos) + rediseño visual completo (fx.tsx, barra flotante, Aurora). Probar panel admin nuevo y flujos de clienta tras el rediseño."

@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { CameraView } from "expo-camera";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiUpload } from "@/src/api";
@@ -12,7 +12,7 @@ import { useCameraAccess } from "@/src/camera-access";
 import { Picked, usePhotoPicker } from "@/src/photo-picker";
 import { Body, Button, Chip, Display, Eyebrow, IconButton, PressableScale } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 // Ajustes fijos de captura para que todas las fotos sean comparables
 const CAPTURE = { quality: 0.9, exif: false, skipProcessing: false, shutterSound: false } as const;
@@ -177,12 +177,12 @@ const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.surface },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingBottom: spacing.sm },
   warn: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.brandTertiary, borderRadius: radius.lg, padding: spacing.lg, borderWidth: 1, borderColor: c.borderStrong },
-  tip: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.md },
+  tip: { flexDirection: "row", alignItems: "center", gap: spacing.md, ...glassCard(c), borderRadius: radius.lg, padding: spacing.md },
   tipIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },
   settings: { gap: spacing.sm },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   tag: { borderWidth: 1, borderColor: c.border, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 5 },
-  photoRow: { flexDirection: "row", alignItems: "center", gap: spacing.lg, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.md },
+  photoRow: { flexDirection: "row", alignItems: "center", gap: spacing.lg, ...glassCard(c), borderRadius: radius.lg, padding: spacing.md },
   photo: { width: 72, height: 96, borderRadius: radius.md, backgroundColor: c.surfaceTertiary },
   footer: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: c.divider, backgroundColor: c.surface },
   camRoot: { flex: 1, backgroundColor: c.surfaceInverse, alignItems: "center", justifyContent: "center" },

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Linking, Modal, View } from "react-native";
 import { Camera } from "expo-camera";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Body, Button, Display } from "@/src/components/ui";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";

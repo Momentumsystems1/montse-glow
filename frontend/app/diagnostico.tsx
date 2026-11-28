@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import Animated, { FadeInDown, FadeInRight } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "@tanstack/react-query";
@@ -10,7 +10,7 @@ import { useAuth } from "@/src/auth";
 import { CONCERNS, GOALS, SENSITIVITY, SKIN_TYPES, labelOf, quizDraft } from "@/src/brand";
 import { Body, Button, Display, Eyebrow, IconButton, PressableScale } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 const STEPS = [
   { key: "skin_type", eyebrow: "Paso 1 de 4", title: "¿Cómo sientes tu piel", accent: "la mayor parte del día?", hint: "Elige la que más se parezca a ti." },
@@ -69,7 +69,7 @@ export default function Diagnostico() {
         <Body size={15} weight="600">{label}</Body>
         {desc ? <Body size={13} muted>{desc}</Body> : null}
       </View>
-      {!half ? <Feather name={selected ? "check-circle" : "circle"} size={20} color={selected ? colors.brand : colors.border} /> : null}
+      {!half ? <Feather name={selected ? "check-circle" : "circle"} size={20} color={selected ? colors.brand : colors.muted} /> : null}
     </PressableScale>
   );
 
@@ -149,15 +149,15 @@ const useStyles = makeStyles((c) => ({
   progressFill: { height: 3, backgroundColor: c.brandPrimary },
   col: { gap: spacing.md },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
-  option: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 68, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: c.surfaceSecondary, borderWidth: 1.5, borderColor: c.surfaceSecondary },
+  option: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 68, padding: spacing.lg, borderRadius: radius.lg, ...glassCard(c), borderWidth: 1.5, borderColor: c.surfaceSecondary },
   half: { width: "47.5%", flexDirection: "column", alignItems: "flex-start", minHeight: 104 },
   optionOn: { borderColor: c.borderStrong, backgroundColor: c.brandTertiary },
   optIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },
   notice: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.brandTertiary, borderRadius: radius.lg, padding: spacing.lg, borderWidth: 1, borderColor: c.borderStrong },
-  resultCard: { backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.xl, gap: spacing.sm },
+  resultCard: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.xl, gap: spacing.sm },
   caps: { letterSpacing: 1.4, color: c.muted },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   tag: { backgroundColor: c.surface, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 6, borderWidth: 1, borderColor: c.border },
-  benefit: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.lg },
+  benefit: { flexDirection: "row", alignItems: "center", gap: spacing.md, ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg },
   footer: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: c.divider, backgroundColor: c.surface },
 }));

@@ -43,3 +43,8 @@ App móvil (Expo + FastAPI + MongoDB) para el centro Montse Jiménez Estética: 
 - Inspirado en SkinSort: puntuación 0-100 por producto, pros/contras, "cuándo no es recomendable" por ingrediente, Mi neceser (/neceser), conflictos en la rutina, comparador (/comparar), alternativa de la línea propia.
 - Inspirado en Santé Clinics: catálogo de tratamientos (/tratamientos) con ficha (/tratamiento/[id]).
 - Pendiente: pasada completa del testing agent sobre el frontend (v2-v4); backend 41/41 pytest.
+
+## v5 (nov 2026) — Panel completo + rediseño «Cristal luminoso»
+- Panel admin (`/admin`): pestañas nuevas **Clientas** (lista con buscador, ficha con historial de citas/pedidos/puntos, piel, asignación manual de profesional, revisión de productos analizados por Ona) y **Centro** (tratamientos: crear/editar/ocultar + aprobar ficha de Ona; productos: crear/editar/stock/destacado; horario de apertura que usa el motor de huecos). Backend en `backend/admin_extras.py`.
+- Rediseño visual: tokens nuevos en `src/theme.ts` (`glassCard`, `TAB_SPACE`), efectos en `src/components/fx.tsx` (Aurora en movimiento, HeroCard con brillo, Rise escalonado, Counter, Progress, Celebration de partículas, Glass), barra inferior flotante de cristal con indicador animado y Ona con halo.
+- Pendiente: probar pago Stripe completo/webhook; push solo en build nativa; TomTom sin clave (usa datos abiertos); foto propia para productos/tratamientos nuevos (usan imagen por defecto).

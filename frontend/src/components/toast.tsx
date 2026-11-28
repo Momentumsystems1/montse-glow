@@ -22,7 +22,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       {toast && (
         <Animated.View
-          entering={FadeInUp}
+          entering={FadeInUp.springify().damping(14)}
           exiting={FadeOutUp}
           pointerEvents="none"
           style={[styles.toast, toast.kind === "error" && styles.error, { top: insets.top + spacing.sm }]}
@@ -46,6 +46,9 @@ const useStyles = makeStyles((c) => ({
     borderRadius: radius.lg,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
+    borderWidth: 1,
+    borderColor: c.borderStrong,
+    boxShadow: `0 10px 24px ${c.shadow}`,
   },
   error: { backgroundColor: c.error },
   text: { color: c.onSurfaceInverse, fontFamily: fonts.text, fontSize: 14 },

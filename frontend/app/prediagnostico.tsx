@@ -1,14 +1,14 @@
 import { useEffect } from "react";
 import { ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SkinAnalysis } from "@/src/api";
 import { useAuth } from "@/src/auth";
 import { useApi } from "@/src/use-api";
 import { CONCERNS, SKIN_TYPES, labelOf } from "@/src/brand";
 import { Body, Button, Display, ErrorState, Eyebrow, IconButton, Loading } from "@/src/components/ui";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export default function Prediagnostico() {
   const router = useRouter();
@@ -125,9 +125,9 @@ const useStyles = makeStyles((c) => ({
   banner: { flexDirection: "row", alignItems: "center", gap: spacing.md, borderWidth: 1.5, borderRadius: radius.lg, padding: spacing.lg },
   pending: { backgroundColor: c.brandTertiary, borderColor: c.borderStrong },
   stats: { flexDirection: "row", gap: spacing.sm },
-  stat: { flex: 1, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.md, gap: 4 },
+  stat: { flex: 1, ...glassCard(c), borderRadius: radius.lg, padding: spacing.md, gap: 4 },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   tag: { borderWidth: 1, borderColor: c.border, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 6 },
-  note: { backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.xs },
+  note: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg, gap: spacing.xs },
   li: { flexDirection: "row", gap: spacing.sm },
 }));

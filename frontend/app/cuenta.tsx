@@ -1,12 +1,12 @@
 import { ScrollView, View } from "react-native";
 import { Redirect, useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/src/auth";
 import { useApi } from "@/src/use-api";
 import { SKIN_TYPES, labelOf } from "@/src/brand";
 import { Avatar, Body, Button, Display, Eyebrow, IconButton, PressableScale, StatusPill, eur } from "@/src/components/ui";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export default function Cuenta() {
   const { user, logout } = useAuth();
@@ -74,5 +74,5 @@ const useStyles = makeStyles((c) => ({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingBottom: spacing.sm },
   id: { flexDirection: "row", alignItems: "center", gap: spacing.lg },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 56, borderBottomWidth: 1, borderBottomColor: c.divider },
-  order: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.lg, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg },
+  order: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.lg, ...glassCard(c), borderRadius: radius.lg },
 }));

@@ -1,14 +1,16 @@
 import { View } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import * as Haptics from "expo-haptics";
 import { useQueryClient } from "@tanstack/react-query";
 import { MiPiel, RoutineStep, api } from "@/src/api";
 import { img, miPielPath } from "@/src/brand";
 import { Body, Display, PressableScale } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { useState } from "react";
+import { Celebration, Counter, HeroCard } from "@/src/components/fx";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 const WD = ["D", "L", "M", "X", "J", "V", "S"];
 
@@ -20,6 +22,7 @@ export function RutinaPanel({ data }: { data: MiPiel }) {
   const toast = useToast();
   const r = data.routine;
   const total = r.am.length + r.pm.length;
+  const [fire, setFire] = useState(0);
 
   const toggle = async (id: string) => {
     const key = [miPielPath()];
@@ -29,7 +32,10 @@ export function RutinaPanel({ data }: { data: MiPiel }) {
     if (!r.done.includes(id)) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     try {
       await api("/routine/toggle", { body: { step_id: id, date: r.date } });
-      if (done.length === total) toast("Rutina completada. Tu piel te lo agradece.");
+      if (done.length === total) {
+        toast("Rutina completada. Tu piel te lo agradece.");
+        setFire((f) => f + 1);
+      }
       qc.invalidateQueries({ queryKey: key });
     } catch (e: any) {
       if (prev) qc.setQueryData(key, prev);
@@ -50,7 +56,7 @@ export function RutinaPanel({ data }: { data: MiPiel }) {
         return (
           <PressableScale key={s.id} testID={`routine-step-${s.id}`} onPress={() => toggle(s.id)} style={[styles.step, on && styles.stepOn]}>
             <View style={[styles.check, on && styles.checkOn]}>
-              {on ? <Feather name="check" size={16} color={colors.onSurfaceInverse} /> : <Body size={12} weight="600" muted>{i + 1}</Body>}
+              {on ? <Feather name="check" size={16} color={colors.onBrandPrimary} /> : <Body size={12} weight="600" muted>{i + 1}</Body>}
             </View>
             <View style={{ flex: 1 }}>
               <Body size={15} weight="600" style={on ? { textDecorationLine: "line-through", color: colors.muted } : undefined}>{s.title}</Body>
@@ -70,10 +76,10 @@ export function RutinaPanel({ data }: { data: MiPiel }) {
 
   return (
     <View style={{ gap: spacing.xl }} testID="routine-panel">
-      <View style={styles.streak}>
+      <HeroCard style={styles.streak}>
         <View style={{ gap: 2 }}>
-          <Display size={38} style={{ color: colors.onSurfaceInverse }} testID="routine-streak">{r.streak}</Display>
-          <Body size={12} style={{ color: colors.border }}>{r.streak === 1 ? "día seguido" : "días seguidos"}</Body>
+          <Counter size={38} value={r.streak} style={{ color: colors.brandSecondary }} testID="routine-streak" />
+          <Body size={12} style={{ color: colors.inverseMuted }}>{r.streak === 1 ? "día seguido" : "días seguidos"}</Body>
         </View>
         <View style={styles.week}>
           {r.week.map((d) => {
@@ -84,12 +90,13 @@ export function RutinaPanel({ data }: { data: MiPiel }) {
                 <View style={[styles.weekDot, d.done > 0 && { borderColor: colors.brandPrimary }, full && { backgroundColor: colors.brandPrimary }]}>
                   {full ? <Feather name="check" size={12} color={colors.onBrandPrimary} /> : null}
                 </View>
-                <Body size={10} style={{ color: colors.border }}>{WD[new Date(y, m - 1, dd).getDay()]}</Body>
+                <Body size={10} style={{ color: colors.inverseMuted }}>{WD[new Date(y, m - 1, dd).getDay()]}</Body>
               </View>
             );
           })}
         </View>
-      </View>
+      </HeroCard>
+      <Celebration fire={fire} />
       <Section title="Mañana" icon="sunrise" steps={r.am} />
       <Section title="Noche" icon="moon" steps={r.pm} />
       {!data.profile.skin_type ? (
@@ -103,14 +110,14 @@ export function RutinaPanel({ data }: { data: MiPiel }) {
 }
 
 const useStyles = makeStyles((c) => ({
-  streak: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: c.surfaceInverse, borderRadius: 24, padding: spacing.xl },
+  streak: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: spacing.xl },
   week: { flexDirection: "row", gap: spacing.sm },
-  weekDot: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: c.onSurfaceTertiary, alignItems: "center", justifyContent: "center" },
+  weekDot: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: c.inverseMuted, alignItems: "center", justifyContent: "center" },
   secHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginBottom: spacing.xs },
-  step: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 72, padding: spacing.md, borderRadius: radius.lg, backgroundColor: c.surfaceSecondary },
-  stepOn: { backgroundColor: c.brandTertiary },
+  step: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 72, padding: spacing.md, borderRadius: radius.lg, ...glassCard(c) },
+  stepOn: { backgroundColor: c.brandTertiary, borderColor: c.borderStrong },
   check: { width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, borderColor: c.border, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },
-  checkOn: { backgroundColor: c.surfaceInverse, borderColor: c.surfaceInverse },
+  checkOn: { backgroundColor: c.brandPrimary, borderColor: c.brandPrimary },
   thumb: { width: 48, height: 56, borderRadius: radius.sm, backgroundColor: c.surface },
   cta: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, borderWidth: 1, borderColor: c.borderStrong },
 }));

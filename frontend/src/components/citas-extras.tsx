@@ -1,11 +1,11 @@
 import { Linking, Platform, View } from "react-native";
 import * as Calendar from "expo-calendar/legacy";
 import { useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { API, Appointment, TravelPlan, api, tokenSync } from "@/src/api";
 import { useApi } from "@/src/use-api";
 import { Body, Button, Display, Eyebrow, PressableScale, fmtDate, fmtLong } from "@/src/components/ui";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 const ADDRESS = "Carrer de Joaquim Valls, 85, local 2, 08016 Barcelona";
 
@@ -40,7 +40,7 @@ export function TravelCard({ a }: { a: Appointment }) {
         <Feather name="navigation" size={18} color={colors.brandSecondary} />
         <View style={{ flex: 1 }}>
           <Body size={14} weight="600" style={{ color: colors.onSurfaceInverse }}>¿Desde dónde vienes?</Body>
-          <Body size={12} style={{ color: colors.border }}>Dinos origen y transporte y te avisamos de a qué hora salir.</Body>
+          <Body size={12} style={{ color: colors.inverseMuted }}>Dinos origen y transporte y te avisamos de a qué hora salir.</Body>
         </View>
         <Feather name="chevron-right" size={18} color={colors.onSurfaceInverse} />
       </PressableScale>
@@ -51,7 +51,7 @@ export function TravelCard({ a }: { a: Appointment }) {
       <Feather name={MODE_ICON[p.mode]} size={18} color={colors.brandSecondary} />
       <View style={{ flex: 1 }}>
         <Body size={15} weight="700" style={{ color: colors.onSurfaceInverse }} testID="travel-leave-at">Sal a las {p.leave_at}</Body>
-        <Body size={12} style={{ color: colors.border }}>{p.mode_label} desde {p.origin_label.toLowerCase()} · {p.approximate ? "aprox. " : ""}{p.duration_min} min</Body>
+        <Body size={12} style={{ color: colors.inverseMuted }}>{p.mode_label} desde {p.origin_label.toLowerCase()} · {p.approximate ? "aprox. " : ""}{p.duration_min} min</Body>
         {p.incidents.length ? <Body size={12} weight="600" style={{ color: colors.brandSecondary }} testID="travel-incidents">{p.incidents.length === 1 ? "1 incidencia" : `${p.incidents.length} incidencias`} en tu ruta: sal {p.incident_margin_min ? `${p.incident_margin_min} min ` : ""}antes</Body> : null}
       </View>
       <Feather name="chevron-right" size={18} color={colors.onSurfaceInverse} />
@@ -113,8 +113,8 @@ export function WaitlistSection() {
 }
 
 const useStyles = makeStyles((c) => ({
-  travel: { flexDirection: "row", alignItems: "center", gap: spacing.md, borderWidth: 1, borderColor: c.onSurfaceTertiary, borderRadius: radius.lg, padding: spacing.md, minHeight: 60 },
-  card: { backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.xs },
+  travel: { flexDirection: "row", alignItems: "center", gap: spacing.md, borderWidth: 1, borderColor: c.sheen, borderRadius: radius.lg, padding: spacing.md, minHeight: 60 },
+  card: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg, gap: spacing.xs },
   offer: { backgroundColor: c.brandTertiary, borderWidth: 1, borderColor: c.borderStrong },
   small: { minHeight: 44, paddingHorizontal: spacing.lg, alignSelf: "flex-start", marginTop: spacing.sm },
   rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },

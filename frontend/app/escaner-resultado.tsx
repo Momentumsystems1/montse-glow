@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "@tanstack/react-query";
 import { Scan, api } from "@/src/api";
@@ -10,7 +10,7 @@ import { useApi } from "@/src/use-api";
 import { SKIN_TYPES, img, labelOf } from "@/src/brand";
 import { Body, Button, Chip, Display, ErrorState, Eyebrow, IconButton, Loading, OnaNote, PressableScale, eur } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 import { VERDICT } from "./escaner";
 
 const ING = { ok: { label: "Adecuado", tone: "success" }, precaucion: { label: "Precaución", tone: "warning" }, evitar: { label: "Evitar", tone: "error" } } as const;
@@ -74,7 +74,15 @@ export default function EscanerResultado() {
               <Body size={12} muted>{s.profile?.skin_type ? `Valorado para piel ${labelOf(SKIN_TYPES, s.profile.skin_type).toLowerCase()}` : "Valoración general: aún no conocemos tu tipo de piel"}</Body>
             </View>
           </View>
-          <OnaNote text="Soy Ona. Esta valoración es orientativa y no es definitiva hasta que Montse la apruebe. Si tienes dudas, pregúntale en tu próxima cita." />
+          {s.review ? (
+            <View style={styles.reviewed} testID="scan-reviewed">
+              <Feather name="check-circle" size={18} color={colors.success} />
+              <View style={{ flex: 1 }}>
+                <Body weight="700" size={13}>Revisado por {s.review.by}</Body>
+                {s.review.note ? <Body size={13}>{s.review.note}</Body> : null}
+              </View>
+            </View>
+          ) : <OnaNote text="Soy Ona. Esta valoración es orientativa y no es definitiva hasta que Montse la apruebe. Si tienes dudas, pregúntale en tu próxima cita." />}
           <Body style={{ lineHeight: 22 }}>{s.summary}</Body>
 
           {(s.pros?.length || s.cons?.length) ? (
@@ -142,13 +150,14 @@ const useStyles = makeStyles((c) => ({
   scoreRow: { flexDirection: "row", alignItems: "center", gap: spacing.lg },
   score: { width: 88, height: 88, borderRadius: 44, borderWidth: 4, alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "center", gap: 6 },
-  proscons: { backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
+  reviewed: { flexDirection: "row", gap: spacing.sm, ...glassCard(c), borderRadius: radius.lg, padding: spacing.md },
+  proscons: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
   li: { flexDirection: "row", gap: spacing.sm },
   liIcon: { marginTop: 2 },
   alt: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.brandTertiary, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: c.borderStrong },
   altImg: { width: 64, height: 80, borderRadius: radius.md, backgroundColor: c.surface },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: spacing.sm },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  ing: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.lg },
+  ing: { flexDirection: "row", alignItems: "center", gap: spacing.md, ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg },
   dot: { width: 10, height: 10, borderRadius: 5 },
 }));

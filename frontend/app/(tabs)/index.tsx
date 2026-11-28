@@ -1,18 +1,25 @@
-import { Linking, RefreshControl, ScrollView, View } from "react-native";
+import { useEffect, useState } from "react";
+import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Feather from "@/src/components/icon";
+import Animated, { Extrapolation, interpolate, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/src/auth";
-import { Appointment, Product, Promotion, api } from "@/src/api";
+import { LinearGradient } from "expo-linear-gradient";
+import { Appointment, Product, Promotion, Service, api } from "@/src/api";
 import { useApi } from "@/src/use-api";
 import { useCart } from "@/src/cart";
-import { SKIN_TYPES, img, labelOf, todayIso } from "@/src/brand";
-import { Avatar, Body, Display, Eyebrow, IconButton, PressableScale, StatusPill, Wordmark, eur, fmtDate, fmtLong } from "@/src/components/ui";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { storage } from "@/src/utils/storage";
+import { CATEGORY_PHOTOS, SKIN_TYPES, img, labelOf, photo, todayIso } from "@/src/brand";
+import { Celebration, Counter, Progress, Rise, scrollY, useScrollDepth } from "@/src/components/fx";
+import { MemberCard } from "@/src/components/member-card";
+import { Avatar, Body, Button, Display, Eyebrow, IconButton, PressableScale, StatusPill, Wordmark, eur, fmtDate, fmtLong } from "@/src/components/ui";
+import { TAB_SPACE, glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
-type Home = {
+const SLIDE_W = 268;
+
+type HomeData = {
   name: string; points: number; tier: string; tier_index: number; tiers: string[]; next_tier: string | null; points_to_next: number; tier_progress: number;
   professional: { id: string; name: string; role: string; image?: string }; whatsapp: string;
   stats: { treatments: number; last_visit: string | null; member_since: string; coupons: number };
@@ -28,11 +35,16 @@ export default function Home() {
   const styles = useStyles();
   const { colors } = useTheme();
   const cart = useCart();
-  const home = useApi<Home>(`/home?date=${todayIso()}`);
+  const home = useApi<HomeData>(`/home?date=${todayIso()}`);
   const appts = useApi<Appointment[]>("/appointments/mine");
   const promos = useApi<Promotion[]>("/promotions");
   const products = useApi<Product[]>("/products");
   const notifs = useApi<any[]>("/notifications");
+  const services = useApi<Service[]>("/services");
+  const photoOf = (serviceId: string) => (services.data || []).find((s) => s.id === serviceId)?.image;
+  const cats = Array.from(new Set((services.data || []).map((s) => s.category)));
+  const onScroll = useScrollDepth();
+  const [fire, setFire] = useState(0);
   const alert = (notifs.data || []).find((n) => !n.read);
   const dismiss = async () => {
     await api("/notifications/read", { method: "POST" }).catch(() => {});
@@ -44,6 +56,24 @@ export default function Home() {
   const refetchAll = () => [home, appts, promos, products, notifs].forEach((q) => q.refetch());
   const hour = new Date().getHours();
   const greet = hour < 14 ? "Buenos días" : hour < 21 ? "Buenas tardes" : "Buenas noches";
+  const points = h?.points;
+
+  // Celebra cuando la clienta ha ganado puntos desde la última vez que abrió la app
+  useEffect(() => {
+    if (points == null || !user) return;
+    const key = `points-seen-${user.id}`;
+    (async () => {
+      const seen = await storage.getItem(key, null);
+      if (points > Number(seen ?? 0)) setFire((f) => f + 1);
+      await storage.setItem(key, String(points));
+    })().catch(() => {});
+  }, [points, user]);
+
+  // Profundidad al deslizar: la tarjeta principal se aleja suavemente
+  const heroDepth = useAnimatedStyle(() => ({
+    opacity: interpolate(scrollY.value, [0, 260], [1, 0.35], Extrapolation.CLAMP),
+    transform: [{ translateY: interpolate(scrollY.value, [0, 260], [0, 50], Extrapolation.CLAMP) }, { scale: interpolate(scrollY.value, [-120, 0, 260], [1.06, 1, 0.92], Extrapolation.CLAMP) }],
+  }));
 
   const quick = [
     { id: "scan", icon: "maximize", label: "Escanear", go: () => router.push("/escaner") },
@@ -51,16 +81,21 @@ export default function Home() {
     { id: "treatments", icon: "book-open", label: "Tratamientos", go: () => router.push("/tratamientos") },
     { id: "shelf", icon: "archive", label: "Mi neceser", go: () => router.push("/neceser") },
   ];
+  const features = [
+    { id: "scan", photo: photo("photo-18"), icon: "maximize", title: "Escanea cualquier producto", text: "Descubre qué ingredientes lleva y si son adecuados para tu piel.", cta: "Escanear", go: () => router.push("/escaner") },
+    { id: "citas", photo: photo("photo-02-small"), icon: "navigation", title: "Citas sin pensar en el tráfico", text: "Gestiona tus citas: te avisamos de cuándo salir según tu trayecto.", cta: "Mis citas", go: () => router.push("/(tabs)/citas") },
+    { id: "promos", photo: photo("photo-28-small"), icon: "gift", title: "Promociones para ti", text: "Consulta tus cupones, regalos y ofertas del club.", cta: "Ver promociones", go: () => router.push({ pathname: "/(tabs)/mi-piel", params: { tab: "club" } }) },
+  ];
   const Head = ({ title, action, onPress, testID }: { title: string; action?: string; onPress?: () => void; testID?: string }) => (
     <View style={styles.rowBetween}>
       <Eyebrow>{title}</Eyebrow>
-      {action ? <PressableScale testID={testID} onPress={onPress} style={styles.link}><Body size={12} weight="600" style={{ textDecorationLine: "underline" }}>{action}</Body></PressableScale> : null}
+      {action ? <PressableScale testID={testID} onPress={onPress} style={styles.link}><Body size={12} weight="600" style={{ color: colors.brand }}>{action} ›</Body></PressableScale> : null}
     </View>
   );
   const Routine = ({ icon, label, r }: { icon: any; label: string; r: { total: number; done: number } }) => (
     <View style={styles.routine}>
       <View style={styles.row}><Feather name={icon} size={15} color={colors.brand} /><Body size={13} weight="600">{label}</Body><Body size={12} muted style={{ marginLeft: "auto" }}>{r.done}/{r.total}</Body></View>
-      <View style={styles.bar}><View style={[styles.barFill, { width: `${r.total ? (r.done / r.total) * 100 : 0}%` }]} /></View>
+      <Progress value={r.total ? r.done / r.total : 0} height={5} delay={500} />
     </View>
   );
 
@@ -71,66 +106,88 @@ export default function Home() {
         <Wordmark size={11} />
         <IconButton testID="home-cart-button" name="shopping-bag" badge={cart.count} onPress={() => router.push("/carrito")} />
       </View>
-      <ScrollView contentContainerStyle={{ paddingBottom: spacing.xxl, gap: spacing.lg }} refreshControl={<RefreshControl refreshing={home.isRefetching} onRefresh={refetchAll} tintColor={colors.brand} />} showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: spacing.xs, paddingBottom: insets.bottom + TAB_SPACE, gap: spacing.lg }} refreshControl={<RefreshControl refreshing={home.isRefetching} onRefresh={refetchAll} tintColor={colors.brand} />} showsVerticalScrollIndicator={false}>
         {alert ? (
-          <PressableScale testID="home-alert" onPress={() => { dismiss(); if (alert.action_url) router.push(alert.action_url); }} style={styles.alert}>
-            <Feather name="bell" size={16} color={colors.brand} />
-            <View style={{ flex: 1 }}>
-              <Body size={13} weight="700">{alert.title}</Body>
-              <Body size={12} muted numberOfLines={2}>{alert.message}</Body>
-            </View>
-            <PressableScale testID="home-alert-dismiss" onPress={dismiss} style={styles.alertX}><Feather name="x" size={16} color={colors.muted} /></PressableScale>
-          </PressableScale>
+          <Rise>
+            <PressableScale testID="home-alert" onPress={() => { dismiss(); if (alert.action_url) router.push(alert.action_url); }} style={styles.alert}>
+              <Feather name="bell" size={16} color={colors.brand} />
+              <View style={{ flex: 1 }}>
+                <Body size={13} weight="700">{alert.title}</Body>
+                <Body size={12} muted numberOfLines={2}>{alert.message}</Body>
+              </View>
+              <PressableScale testID="home-alert-dismiss" onPress={dismiss} style={styles.alertX}><Feather name="x" size={16} color={colors.muted} /></PressableScale>
+            </PressableScale>
+          </Rise>
         ) : null}
 
-        <Animated.View entering={FadeInDown.duration(400)} style={styles.card} testID="home-profile-card">
-          <View style={styles.row}>
-            <View style={{ flex: 1 }}>
-              <Body size={12} style={{ color: colors.border }}>{greet},</Body>
-              <Display size={30} style={{ color: colors.onSurfaceInverse }} testID="home-greeting" numberOfLines={1}>{h?.name || user?.name}</Display>
-              {user?.skin_type ? <Body size={12} style={{ color: colors.border }} testID="home-skin-profile">{user.skin_validated ? "Piel" : "Posible piel"} {labelOf(SKIN_TYPES, user.skin_type).toLowerCase()}</Body> : null}
-            </View>
-            <View style={styles.tier} testID="home-tier">
-              <Feather name="award" size={13} color={colors.onBrandPrimary} />
-              <Body size={11} weight="700" style={{ color: colors.onBrandPrimary, letterSpacing: 0.8 }}>{(h?.tier || "Marfil").toUpperCase()}</Body>
-            </View>
-          </View>
-          <View style={styles.row}>
-            <Display size={40} style={{ color: colors.onSurfaceInverse }} testID="home-points">{h?.points ?? user?.points ?? 0}</Display>
-            <Body size={12} style={{ color: colors.border, marginTop: 10 }}>puntos acumulados</Body>
-          </View>
-          <View style={styles.tierBar}><View style={[styles.tierFill, { width: `${Math.round((h?.tier_progress ?? 0) * 100)}%` }]} /></View>
-          <View style={styles.rowBetween}>
-            {(h?.tiers || ["Marfil", "Plata", "Oro", "Platino"]).map((t, i) => (
-              <Body key={t} size={10} weight={i === (h?.tier_index ?? 0) ? "700" : "400"} style={{ color: i <= (h?.tier_index ?? 0) ? colors.brandSecondary : colors.muted }}>{t}</Body>
+        <Rise style={styles.pad}>
+          <Animated.View style={heroDepth} testID="home-profile-card">
+            <Body size={13} muted style={{ marginBottom: spacing.sm }}>{greet}, {(h?.name || user?.name || "").split(" ")[0]}{user?.skin_type ? ` · ${user.skin_validated ? "piel" : "posible piel"} ${labelOf(SKIN_TYPES, user.skin_type).toLowerCase()}` : ""}</Body>
+            <MemberCard testID="member-card" name={h?.name || user?.name || ""} points={points ?? user?.points ?? 0} tier={h?.tier || "Marfil"} since={h?.stats.member_since} />
+          </Animated.View>
+        </Rise>
+
+        <Rise index={1}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={SLIDE_W + spacing.md} decelerationRate="fast" contentContainerStyle={styles.hList} testID="home-features">
+            {features.map((f) => (
+              <PressableScale key={f.id} testID={`home-feature-${f.id}`} onPress={f.go} style={styles.slide}>
+                <View>
+                  <Image source={{ uri: f.photo }} style={styles.slidePhoto} contentFit="cover" transition={300} />
+                  <View style={styles.slideIcon}><Feather name={f.icon} size={18} color={colors.brand} /></View>
+                </View>
+                <View style={styles.slideText}>
+                  <Body size={14} weight="700" numberOfLines={1}>{f.title}</Body>
+                  <Body size={12} muted numberOfLines={2}>{f.text}</Body>
+                  <View style={[styles.row, { gap: 4, marginTop: 2 }]}><Body size={12} weight="600" style={{ color: colors.brand }}>{f.cta}</Body><Feather name="arrow-right" size={13} color={colors.brand} /></View>
+                </View>
+              </PressableScale>
             ))}
-          </View>
-          <Body size={11} style={{ color: colors.border }}>{h?.next_tier ? `Te faltan ${h.points_to_next} puntos para el nivel ${h.next_tier}` : "Has alcanzado el nivel más alto"}</Body>
-          <View style={styles.line} />
-          <View style={styles.row} testID="home-professional">
-            {h?.professional.image ? <Image source={{ uri: h.professional.image }} style={styles.proImg} contentFit="cover" /> : <Avatar name={h?.professional.name || "M"} size={40} />}
-            <View style={{ flex: 1 }}>
-              <Body size={10} style={{ color: colors.border, letterSpacing: 1 }}>TU PROFESIONAL</Body>
-              <Body size={14} weight="700" style={{ color: colors.onSurfaceInverse }}>{h?.professional.name || "Montse"}</Body>
-              <Body size={11} style={{ color: colors.border }} numberOfLines={1}>{h?.professional.role}</Body>
+          </ScrollView>
+        </Rise>
+
+        <Rise index={1} style={styles.pad}>
+          <View style={styles.panel} testID="home-tier-progress">
+            <View style={styles.rowBetween}>
+              {(h?.tiers || ["Marfil", "Plata", "Oro", "Platino"]).map((t, i) => (
+                <Body key={t} size={11} weight={i === (h?.tier_index ?? 0) ? "700" : "400"} style={{ color: i <= (h?.tier_index ?? 0) ? colors.brand : colors.muted }}>{t}</Body>
+              ))}
             </View>
-            <PressableScale testID="home-whatsapp" onPress={() => Linking.openURL(`https://wa.me/${h?.whatsapp}?text=${encodeURIComponent(`Hola ${h?.professional.name}, soy ${h?.name}.`)}`)} style={styles.wa}>
-              <Feather name="message-circle" size={14} color={colors.onSurfaceInverse} />
-              <Body size={12} weight="600" style={{ color: colors.onSurfaceInverse }}>WhatsApp</Body>
-            </PressableScale>
+            <Progress value={((h?.tier_index ?? 0) + (h?.tier_progress ?? 0)) / 3} height={6} delay={450} />
+            <Body size={12} muted>{h?.next_tier ? `Te faltan ${h.points_to_next} puntos para el nivel ${h.next_tier}` : "Has alcanzado el nivel más alto"}</Body>
           </View>
-        </Animated.View>
+        </Rise>
+
+        <Rise index={2} style={styles.pad}>
+          <View style={styles.panel} testID="home-professional">
+            <View style={styles.row}>
+              {h?.professional.image && h.professional.id !== "montse" ? <Image source={{ uri: h.professional.image }} style={styles.proImg} contentFit="cover" /> : null}
+              <View style={{ flex: 1 }}>
+                <Eyebrow>Tu profesional</Eyebrow>
+                <Display size={26} testID="home-professional-name">{h?.professional.name || "Montse"}</Display>
+                <Body size={12} muted numberOfLines={1}>{h?.professional.role}</Body>
+              </View>
+            </View>
+            <View style={styles.proBtns}>
+              <Button testID="home-pro-book" title="Concertar tratamiento" onPress={() => router.push({ pathname: "/reservar", params: { staff: h?.professional.id || "montse" } })} style={styles.proBtn} />
+              <Button testID="home-pro-consult" title="Consulta" variant="secondary" onPress={() => router.push("/asesora")} style={styles.proBtnSmall} />
+            </View>
+          </View>
+        </Rise>
 
         <View style={[styles.pad, styles.stats]}>
-          {[[h?.stats.treatments ?? 0, "tratamientos"], [h?.stats.last_visit ? fmtDate(h.stats.last_visit) : "—", "última visita"], [h?.stats.coupons ?? 0, "cupones"]].map(([v, l]) => (
-            <View key={String(l)} style={styles.stat} testID={`home-stat-${l}`}><Display size={22}>{v}</Display><Body size={11} muted>{l}</Body></View>
+          {[[h?.stats.treatments ?? 0, "tratamientos"], [h?.stats.last_visit ? fmtDate(h.stats.last_visit) : "—", "última visita"], [h?.stats.coupons ?? 0, "cupones"]].map(([v, l], i) => (
+            <Rise key={String(l)} index={i + 3} style={styles.stat} testID={`home-stat-${l}`}>
+              {typeof v === "number" ? <Counter size={24} value={v} /> : <Display size={22}>{v}</Display>}
+              <Body size={11} muted>{l}</Body>
+            </Rise>
           ))}
         </View>
 
-        <View style={[styles.pad, styles.section]}>
+        <Rise index={3} style={[styles.pad, styles.section]}>
           <Head title="Tu próxima cita" />
           {next ? (
             <PressableScale testID="home-next-appointment" onPress={() => router.push("/(tabs)/citas")} style={styles.ticket}>
+              <Image source={{ uri: photoOf(next.service_id) }} style={styles.ticketPhoto} contentFit="cover" transition={300} />
               <View style={styles.ticketDate}>
                 <Body size={10} weight="700" style={{ color: colors.brand, letterSpacing: 1 }}>{fmtLong(next.date).slice(0, 3).toUpperCase()}</Body>
                 <Display size={26}>{Number(next.date.slice(8))}</Display>
@@ -145,64 +202,90 @@ export default function Home() {
             </PressableScale>
           ) : (
             <PressableScale testID="home-book-cta" onPress={() => router.push("/reservar")} style={styles.ticket}>
+              <Image source={{ uri: photo("photo-03-small") }} style={styles.ticketPhoto} contentFit="cover" transition={300} />
               <View style={{ flex: 1 }}>
                 <Body size={14} weight="600">Reserva tu momento</Body>
                 <Body size={12} muted>Te proponemos los mejores huecos y sumas +20 puntos.</Body>
               </View>
-              <View style={styles.plus}><Feather name="plus" size={18} color={colors.onSurfaceInverse} /></View>
+              <View style={styles.plus}><Feather name="plus" size={18} color={colors.onBrandPrimary} /></View>
             </PressableScale>
           )}
-        </View>
+        </Rise>
 
-        <View style={[styles.pad, styles.section]}>
+        <Rise index={4} style={[styles.pad, styles.section]}>
           <Head title="Mis rutinas de hoy" action="Abrir" testID="home-routine-link" onPress={() => router.push("/(tabs)/mi-piel")} />
           <PressableScale testID="home-routine-card" onPress={() => router.push("/(tabs)/mi-piel")} style={styles.routines}>
             <Routine icon="sunrise" label="Mañana" r={h?.routine.am || { total: 0, done: 0 }} />
             <Routine icon="moon" label="Noche" r={h?.routine.pm || { total: 0, done: 0 }} />
           </PressableScale>
-        </View>
+        </Rise>
+
+        {cats.length ? (
+          <Rise index={5} style={styles.section} testID="home-treatments">
+            <View style={styles.pad}><Head title="Tratamientos" action="Ver todos" testID="home-treatments-link" onPress={() => router.push("/tratamientos")} /></View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
+              {cats.map((c) => {
+                const n = (services.data || []).filter((s) => s.category === c).length;
+                return (
+                  <PressableScale key={c} testID={`home-category-${c}`} onPress={() => router.push({ pathname: "/tratamientos", params: { category: c } })} style={styles.cat}>
+                    <Image source={{ uri: CATEGORY_PHOTOS[c] || (services.data || []).find((s) => s.category === c)?.image }} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
+                    <LinearGradient colors={[colors.veil, colors.photoScrim]} locations={[0.35, 1]} style={StyleSheet.absoluteFill} />
+                    <Body size={15} weight="700" style={{ color: colors.onSurfaceInverse }}>{c}</Body>
+                    <Body size={11} style={{ color: colors.onSurfaceInverse }}>{n} {n === 1 ? "tratamiento" : "tratamientos"}</Body>
+                  </PressableScale>
+                );
+              })}
+            </ScrollView>
+          </Rise>
+        ) : null}
 
         <View style={[styles.pad, styles.quick]}>
-          {quick.map((q) => (
-            <PressableScale key={q.id} testID={`home-quick-${q.id}`} onPress={q.go} style={styles.quickItem}>
-              <View style={styles.quickIcon}><Feather name={q.icon as any} size={18} color={colors.onSurface} /></View>
-              <Body size={11} weight="500" style={{ textAlign: "center" }} numberOfLines={1}>{q.label}</Body>
-            </PressableScale>
+          {quick.map((q, i) => (
+            <Rise key={q.id} index={5 + i}>
+              <PressableScale testID={`home-quick-${q.id}`} onPress={q.go} style={styles.quickItem}>
+                <View style={styles.quickIcon}><Feather name={q.icon as any} size={19} color={colors.brand} /></View>
+                <Body size={11} weight="500" style={{ textAlign: "center" }} numberOfLines={1}>{q.label}</Body>
+              </PressableScale>
+            </Rise>
           ))}
         </View>
 
-        <View style={[styles.pad, styles.section]} testID="home-activity">
-          <Head title="Mi actividad" />
-          {(h?.activity || []).length === 0 ? <Body size={13} muted>Aquí verás tus citas, puntos y consejos según uses la app.</Body> : null}
-          {(h?.activity || []).map((a, i) => (
-            <View key={i} style={styles.act}>
-              <View style={styles.actIcon}><Feather name={a.icon} size={14} color={colors.brand} /></View>
-              <View style={{ flex: 1 }}>
-                <Body size={13} weight="600" numberOfLines={1}>{a.title}</Body>
-                {a.detail ? <Body size={12} muted numberOfLines={1}>{a.detail}</Body> : null}
+        <Rise index={7} style={styles.pad} testID="home-activity">
+          <View style={styles.panel}>
+            <Head title="Mi actividad" />
+            {(h?.activity || []).length === 0 ? <Body size={13} muted>Aquí verás tus citas, puntos y consejos según uses la app.</Body> : null}
+            {(h?.activity || []).map((a, i) => (
+              <View key={i} style={styles.act}>
+                <View style={styles.actIcon}><Feather name={a.icon} size={14} color={colors.brand} /></View>
+                <View style={{ flex: 1 }}>
+                  <Body size={13} weight="600" numberOfLines={1}>{a.title}</Body>
+                  {a.detail ? <Body size={12} muted numberOfLines={1}>{a.detail}</Body> : null}
+                </View>
+                <Body size={11} muted>{a.at.slice(8, 10)}/{a.at.slice(5, 7)}</Body>
               </View>
-              <Body size={11} muted>{a.at.slice(8, 10)}/{a.at.slice(5, 7)}</Body>
-            </View>
-          ))}
-        </View>
+            ))}
+          </View>
+        </Rise>
 
-        <View style={[styles.pad, styles.section]} testID="home-history">
-          <Head title="Mi historial" action="Ver todo" testID="home-history-link" onPress={() => router.push("/(tabs)/citas")} />
-          {(h?.history || []).length === 0 ? <Body size={13} muted>Todavía no has realizado ningún tratamiento con nosotras.</Body> : null}
-          {(h?.history || []).map((t) => (
-            <PressableScale key={t.id} testID={`home-history-${t.id}`} onPress={() => router.push({ pathname: "/reservar", params: { service: t.service_id } })} style={styles.act}>
-              <View style={styles.actIcon}><Feather name="check" size={14} color={colors.success} /></View>
-              <View style={{ flex: 1 }}>
-                <Body size={13} weight="600" numberOfLines={1}>{t.service_name}</Body>
-                <Body size={12} muted>{fmtDate(t.date)} · con {t.staff_name}</Body>
-              </View>
-              <Body size={12} weight="600" style={{ color: colors.brand }}>Repetir</Body>
-            </PressableScale>
-          ))}
-        </View>
+        <Rise index={8} style={styles.pad} testID="home-history">
+          <View style={styles.panel}>
+            <Head title="Mi historial" action="Ver todo" testID="home-history-link" onPress={() => router.push("/(tabs)/citas")} />
+            {(h?.history || []).length === 0 ? <Body size={13} muted>Todavía no has realizado ningún tratamiento con nosotras.</Body> : null}
+            {(h?.history || []).map((t) => (
+              <PressableScale key={t.id} testID={`home-history-${t.id}`} onPress={() => router.push({ pathname: "/reservar", params: { service: t.service_id } })} style={styles.act}>
+                <Image source={{ uri: photoOf(t.service_id) }} style={styles.histPhoto} contentFit="cover" transition={300} />
+                <View style={{ flex: 1 }}>
+                  <Body size={13} weight="600" numberOfLines={1}>{t.service_name}</Body>
+                  <Body size={12} muted>{fmtDate(t.date)} · con {t.staff_name}</Body>
+                </View>
+                <Body size={12} weight="600" style={{ color: colors.brand }}>Repetir</Body>
+              </PressableScale>
+            ))}
+          </View>
+        </Rise>
 
         {(promos.data?.length ?? 0) > 0 ? (
-          <View style={styles.section}>
+          <Rise index={9} style={styles.section}>
             <View style={styles.pad}><Head title="Solo para ti" /></View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
               {promos.data!.map((p) => (
@@ -214,10 +297,10 @@ export default function Home() {
                 </View>
               ))}
             </ScrollView>
-          </View>
+          </Rise>
         ) : null}
 
-        <View style={styles.section}>
+        <Rise index={10} style={styles.section}>
           <View style={styles.pad}><Head title="Cosmética Montse Jiménez" action="Ver todo" testID="home-see-shop" onPress={() => router.push("/(tabs)/tienda")} /></View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
             {(products.data || []).map((p) => (
@@ -228,47 +311,51 @@ export default function Home() {
               </PressableScale>
             ))}
           </ScrollView>
-        </View>
+        </Rise>
         <Body size={12} muted style={{ textAlign: "center" }}>35 años escuchando tu piel. No hay dos pieles iguales.</Body>
-      </ScrollView>
+      </Animated.ScrollView>
+      <Celebration fire={fire} />
     </View>
   );
 }
 
 const useStyles = makeStyles((c) => ({
-  root: { flex: 1, backgroundColor: c.surface },
+  root: { flex: 1 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingBottom: spacing.sm },
   pad: { paddingHorizontal: spacing.xl },
   section: { gap: spacing.sm },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   link: { minHeight: 28, justifyContent: "center" },
-  alert: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginHorizontal: spacing.xl, paddingLeft: spacing.md, borderRadius: radius.md, backgroundColor: c.brandTertiary, borderWidth: 1, borderColor: c.borderStrong },
+  alert: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginHorizontal: spacing.xl, paddingLeft: spacing.md, borderRadius: radius.md, ...glassCard(c), borderColor: c.borderStrong },
   alertX: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  card: { marginHorizontal: spacing.xl, backgroundColor: c.surfaceInverse, borderRadius: radius.lg, padding: spacing.lg, gap: 6 },
-  tier: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: c.brandPrimary, borderRadius: radius.pill, paddingHorizontal: 10, height: 26 },
-  tierBar: { height: 4, borderRadius: 2, backgroundColor: c.onSurfaceTertiary, overflow: "hidden" },
-  tierFill: { height: 4, backgroundColor: c.brandPrimary },
-  line: { height: 1, backgroundColor: c.onSurfaceTertiary, marginVertical: 6 },
-  proImg: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.onSurfaceTertiary },
-  wa: { flexDirection: "row", alignItems: "center", gap: 6, height: 44, paddingHorizontal: spacing.md, borderRadius: radius.pill, borderWidth: 1, borderColor: c.onSurfaceTertiary },
+  proImg: { width: 48, height: 48, borderRadius: 24, backgroundColor: c.onSurfaceTertiary },
+  proBtns: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.xs },
+  proBtn: { flex: 1.9, minHeight: 46, paddingHorizontal: spacing.sm },
+  proBtnSmall: { flex: 1, minHeight: 46, paddingHorizontal: spacing.md },
   stats: { flexDirection: "row", gap: spacing.sm },
-  stat: { flex: 1, backgroundColor: c.surfaceSecondary, borderRadius: radius.md, paddingVertical: spacing.sm, alignItems: "center" },
-  ticket: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.surfaceSecondary, borderRadius: radius.md, padding: spacing.md },
-  ticketDate: { width: 52, alignItems: "center", borderRightWidth: 1, borderRightColor: c.border, paddingRight: spacing.md },
-  plus: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.surfaceInverse, alignItems: "center", justifyContent: "center" },
+  stat: { flex: 1, ...glassCard(c), borderRadius: radius.md, paddingVertical: spacing.sm, alignItems: "center" },
+  ticket: { flexDirection: "row", alignItems: "center", gap: spacing.md, ...glassCard(c), borderRadius: radius.md, padding: spacing.md },
+  ticketDate: { width: 44, alignItems: "center" },
+  plus: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.brandPrimary, alignItems: "center", justifyContent: "center" },
   routines: { flexDirection: "row", gap: spacing.sm },
-  routine: { flex: 1, backgroundColor: c.surfaceSecondary, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
-  bar: { height: 4, borderRadius: 2, backgroundColor: c.surfaceTertiary, overflow: "hidden" },
-  barFill: { height: 4, backgroundColor: c.brandPrimary },
+  routine: { flex: 1, ...glassCard(c), borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   quick: { flexDirection: "row", justifyContent: "space-between" },
   quickItem: { alignItems: "center", gap: 6, width: 76 },
-  quickIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: c.surfaceSecondary, alignItems: "center", justifyContent: "center" },
-  act: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 44, borderBottomWidth: 1, borderBottomColor: c.divider, paddingVertical: 6 },
-  actIcon: { width: 30, height: 30, borderRadius: 15, backgroundColor: c.surfaceSecondary, alignItems: "center", justifyContent: "center" },
+  quickIcon: { width: 52, height: 52, borderRadius: 14, ...glassCard(c), alignItems: "center", justifyContent: "center" },
+  slide: { width: SLIDE_W, ...glassCard(c), borderRadius: radius.md, overflow: "hidden" },
+  slidePhoto: { width: SLIDE_W, height: 128, backgroundColor: c.surfaceTertiary },
+  slideIcon: { position: "absolute", left: spacing.md, bottom: -16, width: 36, height: 36, borderRadius: 10, backgroundColor: c.surface, borderWidth: 1, borderColor: c.borderStrong, alignItems: "center", justifyContent: "center" },
+  slideText: { padding: spacing.md, paddingTop: spacing.xl, gap: 2 },
+  cat: { width: 132, height: 164, borderRadius: radius.md, overflow: "hidden", justifyContent: "flex-end", padding: spacing.md, backgroundColor: c.surfaceTertiary },
+  ticketPhoto: { width: 56, height: 68, borderRadius: 10, backgroundColor: c.surfaceTertiary },
+  histPhoto: { width: 40, height: 40, borderRadius: 10, backgroundColor: c.surfaceTertiary },
+  panel: { ...glassCard(c), borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
+  act: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 44, borderTopWidth: 1, borderTopColor: c.divider, paddingVertical: 6 },
+  actIcon: { width: 30, height: 30, borderRadius: 15, backgroundColor: c.brandTertiary, alignItems: "center", justifyContent: "center" },
   hList: { paddingHorizontal: spacing.xl, gap: spacing.md },
-  promo: { width: 200, backgroundColor: c.brandTertiary, borderRadius: radius.md, padding: spacing.md, gap: 2 },
+  promo: { width: 200, ...glassCard(c), borderColor: c.borderStrong, borderRadius: radius.md, padding: spacing.md, gap: 2 },
   code: { marginTop: 6, alignSelf: "flex-start", borderWidth: 1, borderStyle: "dashed", borderColor: c.onBrandTertiary, borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 2 },
   prod: { width: 116, gap: 2 },
-  prodImg: { width: 116, height: 140, borderRadius: radius.md, backgroundColor: c.surfaceSecondary, marginBottom: 4 },
+  prodImg: { width: 116, height: 140, borderRadius: radius.md, backgroundColor: c.surfaceTertiary, marginBottom: 4 },
 }));

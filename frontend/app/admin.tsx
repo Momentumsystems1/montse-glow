@@ -10,6 +10,9 @@ import { AdvisorPanel } from "@/src/components/admin/advisor";
 import { DiagnosticosPanel } from "@/src/components/admin/diagnosticos";
 import { OrdersPanel } from "@/src/components/admin/orders";
 import { PromosPanel } from "@/src/components/admin/promos";
+import { ClientesPanel } from "@/src/components/admin/clientes";
+import { CentroPanel } from "@/src/components/admin/centro";
+import { Aurora, Rise } from "@/src/components/fx";
 import { makeStyles, spacing } from "@/src/theme";
 
 const TABS = [
@@ -18,6 +21,8 @@ const TABS = [
   ["piel", "Diagnósticos", "droplet"],
   ["pedidos", "Pedidos", "shopping-bag"],
   ["promos", "Promos", "tag"],
+  ["clientas", "Clientas", "users"],
+  ["centro", "Centro", "settings"],
 ] as const;
 
 export default function Admin() {
@@ -34,6 +39,7 @@ export default function Admin() {
 
   return (
     <View style={styles.root}>
+      <Aurora subtle />
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <View style={styles.row}>
           <View style={{ flex: 1 }}>
@@ -48,20 +54,22 @@ export default function Admin() {
           ))}
         </ScrollView>
       </View>
-      <View style={{ flex: 1 }}>
+      <Rise key={tab} style={{ flex: 1 }}>
         {tab === "agenda" && <AgendaPanel onChange={() => summary.refetch()} />}
         {tab === "ia" && <AdvisorPanel onChange={() => summary.refetch()} />}
         {tab === "piel" && <DiagnosticosPanel onChange={() => summary.refetch()} />}
         {tab === "pedidos" && <OrdersPanel onChange={() => summary.refetch()} />}
         {tab === "promos" && <PromosPanel />}
-      </View>
+        {tab === "clientas" && <ClientesPanel />}
+        {tab === "centro" && <CentroPanel />}
+      </Rise>
     </View>
   );
 }
 
 const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.surface },
-  header: { paddingHorizontal: spacing.xl, borderBottomWidth: 1, borderBottomColor: c.border, backgroundColor: c.surface },
+  header: { paddingHorizontal: spacing.xl, borderBottomWidth: 1, borderBottomColor: c.glassBorder, backgroundColor: c.glass },
   row: { flexDirection: "row", alignItems: "center" },
   chipRow: { height: 56, flexGrow: 0, flexShrink: 0, marginHorizontal: -spacing.xl },
   chipContent: { gap: spacing.sm, paddingHorizontal: spacing.xl, alignItems: "center" },

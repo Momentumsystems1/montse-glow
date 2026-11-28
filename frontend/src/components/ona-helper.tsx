@@ -1,10 +1,10 @@
 import { Modal, Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { OnaMascot } from "@/src/components/ona";
 import { Body, Button, Display, PressableScale } from "@/src/components/ui";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 const OPTIONS = [
   { id: "book", icon: "calendar", title: "Reservar una cita", desc: "Te propongo los mejores huecos de la agenda", path: "/reservar" },
@@ -44,6 +44,6 @@ const useStyles = makeStyles((c) => ({
   bg: { flex: 1, backgroundColor: c.scrim },
   sheet: { backgroundColor: c.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: spacing.xl, paddingTop: 56, gap: spacing.md, marginTop: -24 },
   sheetOna: { position: "absolute", top: -56, left: 0, right: 0, alignItems: "center" },
-  option: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.md, minHeight: 60 },
+  option: { flexDirection: "row", alignItems: "center", gap: spacing.md, ...glassCard(c), borderRadius: radius.lg, padding: spacing.md, minHeight: 60 },
   icon: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },
 }));

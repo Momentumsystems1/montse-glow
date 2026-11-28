@@ -1,11 +1,11 @@
 import { ScrollView, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Scan } from "@/src/api";
 import { useApi } from "@/src/use-api";
 import { Body, Display, Eyebrow, IconButton, Loading, OnaNote, PressableScale, fmtDate } from "@/src/components/ui";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 import { VERDICT } from "./escaner";
 import { scoreTone } from "./escaner-resultado";
 
@@ -108,9 +108,9 @@ export default function Comparar() {
 const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.surface },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingBottom: spacing.sm },
-  pick: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 64, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.lg },
+  pick: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 64, ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg },
   cols: { flexDirection: "row", gap: spacing.md },
-  col: { flex: 1, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.md, gap: 4 },
+  col: { flex: 1, ...glassCard(c), borderRadius: radius.lg, padding: spacing.md, gap: 4 },
   score: { width: 72, height: 72, borderRadius: 36, borderWidth: 4, alignItems: "center", justifyContent: "center", alignSelf: "center", backgroundColor: c.surface, marginVertical: spacing.xs },
   line: { height: 1, backgroundColor: c.border, marginVertical: spacing.xs },
   caps: { letterSpacing: 1 },

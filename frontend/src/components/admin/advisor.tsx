@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { RefreshControl, TextInput, View } from "react-native";
 import { Image } from "expo-image";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { api, fileUrl, tokenSync } from "@/src/api";
 import { useApi } from "@/src/use-api";
 import { Body, Button, Eyebrow, Loading } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
-import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 function DraftCard({ d, onDone }: { d: any; onDone: () => void }) {
   const styles = useStyles();
@@ -89,7 +89,7 @@ export function AdvisorPanel({ onChange }: { onChange: () => void }) {
 }
 
 const useStyles = makeStyles((c) => ({
-  card: { backgroundColor: c.surfaceSecondary, borderWidth: 1, borderColor: c.border, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
+  card: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
   qRow: { flexDirection: "row", gap: spacing.md },
   photo: { width: 90, height: 120, borderRadius: radius.md, backgroundColor: c.surfaceTertiary },
   aiLabel: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: spacing.sm },

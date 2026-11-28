@@ -2,13 +2,14 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Service } from "@/src/api";
 import { useApi } from "@/src/use-api";
+import { CATEGORY_PHOTOS } from "@/src/brand";
 import { Body, Chip, Display, Eyebrow, IconButton, Loading, PressableScale, eur } from "@/src/components/ui";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export default function Tratamientos() {
   const router = useRouter();
@@ -17,7 +18,8 @@ export default function Tratamientos() {
   const { colors } = useTheme();
   const q = useApi<Service[]>("/services");
   const cats = Array.from(new Set((q.data || []).map((s) => s.category)));
-  const [cat, setCat] = useState<string | null>(null);
+  const params = useLocalSearchParams<{ category?: string }>();
+  const [cat, setCat] = useState<string | null>(params.category || null);
   const list = (q.data || []).filter((s) => !cat || s.category === cat);
 
   return (
@@ -40,8 +42,8 @@ export default function Tratamientos() {
               const n = (q.data || []).filter((s) => s.category === c).length;
               return (
                 <PressableScale key={c} testID={`treatments-category-${c}`} onPress={() => setCat(cat === c ? null : c)} style={[styles.cat, cat === c && styles.catOn]}>
-                  <Image source={{ uri: first.image }} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
-                  <LinearGradient colors={[colors.veil, colors.scrim]} style={StyleSheet.absoluteFill} />
+                  <Image source={{ uri: CATEGORY_PHOTOS[c] || first.image }} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
+                  <LinearGradient colors={[colors.veil, colors.photoScrim]} locations={[0.35, 1]} style={StyleSheet.absoluteFill} />
                   <Display size={20} style={{ color: colors.onSurfaceInverse }}>{c}</Display>
                   <Body size={12} style={{ color: colors.onSurfaceInverse }}>{n} {n === 1 ? "tratamiento" : "tratamientos"}</Body>
                 </PressableScale>
@@ -81,7 +83,7 @@ const useStyles = makeStyles((c) => ({
   cats: { paddingHorizontal: spacing.xl, gap: spacing.md },
   cat: { width: 150, height: 190, borderRadius: radius.lg, overflow: "hidden", justifyContent: "flex-end", padding: spacing.md, backgroundColor: c.surfaceTertiary, borderWidth: 2, borderColor: c.surface },
   catOn: { borderColor: c.borderStrong },
-  card: { flexDirection: "row", alignItems: "center", gap: spacing.lg, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.md },
-  img: { width: 84, height: 104, borderRadius: radius.md, backgroundColor: c.surfaceTertiary },
+  card: { flexDirection: "row", alignItems: "center", gap: spacing.lg, ...glassCard(c), borderRadius: radius.lg, padding: spacing.md },
+  img: { width: 104, height: 120, borderRadius: radius.md, backgroundColor: c.surfaceTertiary },
   meta: { flexDirection: "row", alignItems: "center", gap: 6 },
 }));

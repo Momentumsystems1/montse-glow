@@ -2,12 +2,12 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Service } from "@/src/api";
 import { useApi } from "@/src/use-api";
 import { Body, Button, Display, ErrorState, Eyebrow, IconButton, Loading, OnaNote, eur } from "@/src/components/ui";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 type Detail = Service & { detail: { intro: string; for_whom: string[]; benefits: string[]; steps: string[]; aftercare: string[]; not_recommended: string[]; frequency: string; reviewed?: boolean } };
 
@@ -79,10 +79,10 @@ const useStyles = makeStyles((c) => ({
   hero: { height: 320, backgroundColor: c.surfaceSecondary },
   body: { paddingHorizontal: spacing.xl, gap: spacing.xl, marginTop: -spacing.xl },
   stats: { flexDirection: "row", gap: spacing.sm },
-  stat: { flex: 1, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.md, gap: 4 },
+  stat: { flex: 1, ...glassCard(c), borderRadius: radius.lg, padding: spacing.md, gap: 4 },
   caps: { letterSpacing: 1 },
   li: { flexDirection: "row", gap: spacing.sm },
   num: { width: 24, height: 24, borderRadius: 12, backgroundColor: c.brandTertiary, alignItems: "center", justifyContent: "center" },
-  freq: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.lg },
+  freq: { flexDirection: "row", alignItems: "center", gap: spacing.md, ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg },
   footer: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: c.divider, backgroundColor: c.surface },
 }));

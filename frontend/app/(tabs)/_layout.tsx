@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { Redirect, Tabs, useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
+import * as Haptics from "expo-haptics";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/src/auth";
 import { OnaMascot } from "@/src/components/ona";
 import { OnaSheet } from "@/src/components/ona-helper";
+import { Aurora, Glass, scrollY } from "@/src/components/fx";
 import { Body } from "@/src/components/ui";
 import { makeStyles, useTheme } from "@/src/theme";
 
@@ -15,45 +18,82 @@ const ITEMS: Record<string, { label: string; icon: any; testID: string }> = {
   "mi-piel": { label: "Mi piel", icon: "droplet", testID: "tab-mi-piel" },
   tienda: { label: "Tienda", icon: "shopping-bag", testID: "tab-tienda" },
 };
+const SPRING = { damping: 16, stiffness: 220 };
 
-// Barra inferior: Inicio · Citas · Ona · Mi piel · Tienda
+function TabItem({ it, focused, onPress }: { it: { label: string; icon: any; testID: string }; focused: boolean; onPress: () => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  const f = useSharedValue(focused ? 1 : 0);
+  useEffect(() => {
+    f.set(withSpring(focused ? 1 : 0, SPRING));
+  }, [f, focused]);
+  const icon = useAnimatedStyle(() => ({ transform: [{ translateY: -f.value * 2 }, { scale: 1 + f.value * 0.14 }] }));
+  return (
+    <Pressable testID={it.testID} accessibilityRole="tab" accessibilityState={{ selected: focused }} onPress={onPress} style={styles.item}>
+      <Animated.View style={icon}><Feather name={it.icon} size={20} color={focused ? colors.onSurface : colors.muted} /></Animated.View>
+      <Body size={10} weight={focused ? "600" : "500"} style={{ color: focused ? colors.onSurface : colors.muted, lineHeight: 13 }}>{it.label}</Body>
+    </Pressable>
+  );
+}
+
+// Barra inferior flotante de cristal: Inicio · Citas · Ona · Mi piel · Tienda
 function BrandTabBar({ state }: any) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const styles = useStyles();
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
+  const [w, setW] = useState(0);
+  const slot = w / 5;
+  const x = useSharedValue(0);
+  const halo = useSharedValue(0);
+  const pos = state.index < 2 ? state.index : state.index + 1; // el hueco central es de Ona
+
+  useEffect(() => {
+    x.set(withSpring(pos * slot, SPRING));
+  }, [x, pos, slot]);
+  useEffect(() => {
+    halo.set(withRepeat(withTiming(1, { duration: 2200, easing: Easing.out(Easing.quad) }), -1, false));
+  }, [halo]);
+  const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  const ring = useAnimatedStyle(() => ({ opacity: 0.55 * (1 - halo.value), transform: [{ scale: 1 + halo.value * 0.55 }] }));
 
   const item = (route: any, index: number) => {
     const it = ITEMS[route.name];
     if (!it) return null;
     const focused = state.index === index;
     return (
-      <Pressable
+      <TabItem
         key={route.key}
-        testID={it.testID}
-        accessibilityRole="tab"
-        accessibilityState={{ selected: focused }}
-        onPress={() => !focused && router.navigate(route.name === "index" ? "/(tabs)" : (`/(tabs)/${route.name}` as any))}
-        style={styles.item}
-      >
-        <Feather name={it.icon} size={21} color={focused ? colors.onSurface : colors.muted} />
-        <Body size={10} weight={focused ? "600" : "500"} style={{ color: focused ? colors.onSurface : colors.muted, lineHeight: 13 }}>{it.label}</Body>
-        <View style={[styles.dot, focused && { backgroundColor: colors.brandPrimary }]} />
-      </Pressable>
+        it={it}
+        focused={focused}
+        onPress={() => {
+          if (focused) return;
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+          scrollY.value = 0;
+          router.navigate(route.name === "index" ? "/(tabs)" : (`/(tabs)/${route.name}` as any));
+        }}
+      />
     );
   };
 
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 6) }]} testID="tab-bar">
-      {state.routes.slice(0, 2).map((r: any, i: number) => item(r, i))}
-      <View style={styles.center}>
+    <View style={[styles.wrap, { bottom: Math.max(insets.bottom, 12) }]} pointerEvents="box-none" testID="tab-bar">
+      <Glass style={styles.bar} intensity={70}>
+        <View style={styles.row} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+          {w ? <Animated.View style={[styles.pill, { width: slot - 10 }, pill]} /> : null}
+          {state.routes.slice(0, 2).map((r: any, i: number) => item(r, i))}
+          <View style={styles.item} />
+          {state.routes.slice(2).map((r: any, i: number) => item(r, i + 2))}
+        </View>
+      </Glass>
+      <View style={styles.center} pointerEvents="box-none">
+        <Animated.View style={[styles.halo, ring]} pointerEvents="none" />
         <View style={styles.plate}>
-          <OnaMascot size={50} onPress={() => setOpen(true)} testID="tab-ona" />
+          <OnaMascot size={48} onPress={() => setOpen(true)} testID="tab-ona" />
         </View>
         <Body size={10} weight="600" style={{ color: colors.brand, lineHeight: 13 }}>Ona</Body>
       </View>
-      {state.routes.slice(2).map((r: any, i: number) => item(r, i + 2))}
       <OnaSheet open={open} onClose={() => setOpen(false)} />
     </View>
   );
@@ -61,21 +101,30 @@ function BrandTabBar({ state }: any) {
 
 export default function TabsLayout() {
   const { user, loading } = useAuth();
+  const styles = useStyles();
   if (!loading && !user) return <Redirect href="/welcome" />;
   return (
-    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <BrandTabBar {...props} />}>
-      <Tabs.Screen name="index" />
-      <Tabs.Screen name="citas" />
-      <Tabs.Screen name="mi-piel" />
-      <Tabs.Screen name="tienda" />
-    </Tabs>
+    <View style={styles.root}>
+      <Aurora />
+      <Tabs screenOptions={{ headerShown: false, sceneStyle: styles.scene, animation: "fade" }} tabBar={(props) => <BrandTabBar {...props} />}>
+        <Tabs.Screen name="index" />
+        <Tabs.Screen name="citas" />
+        <Tabs.Screen name="mi-piel" />
+        <Tabs.Screen name="tienda" />
+      </Tabs>
+    </View>
   );
 }
 
 const useStyles = makeStyles((c) => ({
-  bar: { flexDirection: "row", alignItems: "flex-end", backgroundColor: c.surface, borderTopWidth: 1, borderTopColor: c.divider, paddingTop: 8, paddingHorizontal: 6 },
-  item: { flex: 1, alignItems: "center", justifyContent: "flex-end", gap: 3, minHeight: 46 },
-  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: c.surface },
-  center: { width: 72, alignItems: "center", gap: 1, paddingBottom: 7 },
-  plate: { width: 62, height: 62, borderRadius: 31, marginTop: -30, backgroundColor: c.surface, borderWidth: 1, borderColor: c.divider, alignItems: "center", justifyContent: "center" },
+  root: { flex: 1, backgroundColor: c.surface },
+  scene: { backgroundColor: c.veil },
+  wrap: { position: "absolute", left: 16, right: 16, height: 66, justifyContent: "flex-end" },
+  bar: { height: 62, borderRadius: 31, boxShadow: `0 10px 30px ${c.shadow}` },
+  row: { flex: 1, flexDirection: "row", alignItems: "center" },
+  item: { flex: 1, alignItems: "center", justifyContent: "center", gap: 3, height: 62 },
+  pill: { position: "absolute", left: 5, top: 7, height: 48, borderRadius: 24, backgroundColor: c.brandTertiary, borderWidth: 1, borderColor: c.borderStrong },
+  center: { position: "absolute", left: 0, right: 0, bottom: 5, alignItems: "center", gap: 0 },
+  halo: { position: "absolute", top: -22, width: 58, height: 58, borderRadius: 29, backgroundColor: c.brandPrimary },
+  plate: { width: 58, height: 58, borderRadius: 29, marginTop: -22, backgroundColor: c.surface, borderWidth: 1, borderColor: c.borderStrong, alignItems: "center", justifyContent: "center", boxShadow: `0 6px 16px ${c.glow}` },
 }));

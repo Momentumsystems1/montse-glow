@@ -3,6 +3,15 @@ import { BACKEND_URL } from "@/src/api";
 // Imagen de marca subida por el centro (sin el rótulo antiguo del logo).
 export const HERO = `${BACKEND_URL}/api/media/hero.jpg`;
 
+// Fotografías reales del centro (las mismas de su web).
+export const photo = (n: string) => `https://esteticamontsejimenez.com/assets/${n}.webp`;
+export const CATEGORY_PHOTOS: Record<string, string> = {
+  Faciales: photo("photo-04-small"),
+  Corporales: photo("photo-29-small"),
+  Rituales: photo("rituales-ambiente"),
+  Depilación: photo("photo-30-small"),
+};
+
 export const media = (name: string) => `${BACKEND_URL}/api/media/${name}.jpg`;
 export const img = (u?: string) => (u?.startsWith("/api/") ? `${BACKEND_URL}${u}` : u);
 

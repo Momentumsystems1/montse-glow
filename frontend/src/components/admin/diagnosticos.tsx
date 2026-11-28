@@ -7,7 +7,7 @@ import { useApi } from "@/src/use-api";
 import { CONCERNS, SENSITIVITY, SKIN_TYPES } from "@/src/brand";
 import { Body, Button, Chip, Eyebrow, Loading } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
-import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 function Card({ a, onDone }: { a: SkinAnalysis; onDone: () => void }) {
   const styles = useStyles();
@@ -91,7 +91,7 @@ export function DiagnosticosPanel({ onChange }: { onChange: () => void }) {
 }
 
 const useStyles = makeStyles((c) => ({
-  card: { backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
+  card: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
   row: { flexDirection: "row", gap: spacing.md },
   photo: { width: 96, height: 128, borderRadius: radius.md, backgroundColor: c.surfaceTertiary },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },

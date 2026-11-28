@@ -91,7 +91,7 @@ export type MiPiel = {
 };
 
 export type ScanIngredient = { name: string; common: string; function: string; purpose: string; verdict: "ok" | "precaucion" | "evitar"; reason: string; not_recommended_when?: string };
-export type Scan = { id: string; source: string; product_name: string; brand: string; summary: string; verdict: "apto" | "precaucion" | "no_recomendado"; ingredients: ScanIngredient[]; created_at: string; profile?: { skin_type?: string }; score?: number; pros?: string[]; cons?: string[]; key_actives?: string[]; alternative?: Product | null; alternative_reason?: string; shelf_status?: string | null };
+export type Scan = { id: string; source: string; product_name: string; brand: string; summary: string; verdict: "apto" | "precaucion" | "no_recomendado"; ingredients: ScanIngredient[]; created_at: string; profile?: { skin_type?: string }; score?: number; pros?: string[]; cons?: string[]; key_actives?: string[]; alternative?: Product | null; alternative_reason?: string; shelf_status?: string | null; review?: { by: string; at: string; note: string } | null };
 export type TravelPlan = {
   configured: boolean; mode: string; mode_label: string; origin_label: string; origin_address?: string; duration_min: number; distance_km: number; margin_min: number; incident_margin_min: number; traffic_delay_min: number;
   leave_at: string; minutes_to_leave: number; appointment_start: string; incidents: { id: string; road: string; cause: string; description: string; type: string; towards: string; level: number }[];

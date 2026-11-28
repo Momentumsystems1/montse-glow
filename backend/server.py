@@ -322,14 +322,14 @@ SEED_STAFF = [
 ]
 
 SEED_SERVICES = [
-    {"name": "Higiene facial profunda", "category": "Faciales", "duration": 60, "price": 45, "description": "Limpieza, extracción y mascarilla adaptada a tu tipo de piel.", "image": IMG + "photo-04-small.webp"},
-    {"name": "Tratamiento antimanchas", "category": "Faciales", "duration": 75, "price": 65, "description": "Protocolo despigmentante con cosmética Montse Jiménez.", "image": IMG + "photo-20.webp"},
-    {"name": "Facial hidratación intensa", "category": "Faciales", "duration": 45, "price": 40, "description": "Ácido hialurónico y masaje para pieles deshidratadas.", "image": IMG + "photo-21.webp"},
-    {"name": "Maderoterapia corporal", "category": "Corporales", "duration": 50, "price": 45, "description": "Técnica manual con madera para modelar y drenar.", "image": IMG + "photo-14-small.webp"},
+    {"name": "Higiene facial profunda", "category": "Faciales", "duration": 60, "price": 45, "description": "Limpieza, extracción y mascarilla adaptada a tu tipo de piel.", "image": IMG + "photo-07-small.webp"},
+    {"name": "Tratamiento antimanchas", "category": "Faciales", "duration": 75, "price": 65, "description": "Protocolo despigmentante con cosmética Montse Jiménez.", "image": IMG + "photo-06-small.webp"},
+    {"name": "Facial hidratación intensa", "category": "Faciales", "duration": 45, "price": 40, "description": "Ácido hialurónico y masaje para pieles deshidratadas.", "image": IMG + "photo-12-small.webp"},
+    {"name": "Maderoterapia corporal", "category": "Corporales", "duration": 50, "price": 45, "description": "Técnica manual con madera para modelar y drenar.", "image": IMG + "photo-29-small.webp"},
     {"name": "Presoterapia", "category": "Corporales", "duration": 30, "price": 25, "description": "Drenaje linfático para piernas ligeras.", "image": IMG + "photo-14-small.webp"},
     {"name": "Ritual relax aromático", "category": "Rituales", "duration": 90, "price": 70, "description": "Aceites esenciales, masaje y calma. Vuelve a ti.", "image": IMG + "rituales-ambiente.webp"},
     {"name": "Láser zona pequeña", "category": "Depilación", "duration": 20, "price": 25, "description": "Axilas, labio o ingles con Láser Chip.", "image": IMG + "photo-30-small.webp"},
-    {"name": "Láser piernas completas", "category": "Depilación", "duration": 45, "price": 60, "description": "Comodidad duradera con tecnología de última generación.", "image": IMG + "photo-30-small.webp"},
+    {"name": "Láser piernas completas", "category": "Depilación", "duration": 45, "price": 60, "description": "Comodidad duradera con tecnología de última generación.", "image": IMG + "photo-15-small.webp"},
 ]
 
 SEED_PRODUCTS = [
@@ -364,6 +364,8 @@ async def seed():
         await db.services.insert_many([{**s, "id": new_id(), "active": True} for s in SEED_SERVICES])
     if await db.products.count_documents({}) == 0:
         await db.products.insert_many([{**p, "id": new_id(), "stock": 20, "active": True} for p in SEED_PRODUCTS])
+    for sv in SEED_SERVICES:  # cada tratamiento con su foto real del centro
+        await db.services.update_one({"name": sv["name"]}, {"$set": {"image": sv["image"]}})
     for p in SEED_PRODUCTS:  # sustituye las fotos antiguas por las de producto
         await db.products.update_one({"name": p["name"], "image": {"$regex": "^https://esteticamontsejimenez"}}, {"$set": {"image": p["image"]}})
     if await db.tips.count_documents({}) == 0:
@@ -1260,7 +1262,11 @@ async def admin_create_tip(body: TipIn, _: dict = Depends(admin_user)):
 
 
 class ProductUpd(BaseModel):
-    price: Optional[float] = None
+    name: Optional[str] = Field(None, min_length=2, max_length=80)
+    tagline: Optional[str] = Field(None, max_length=80)
+    description: Optional[str] = Field(None, max_length=600)
+    size: Optional[str] = Field(None, max_length=20)
+    price: Optional[float] = Field(None, ge=0, le=2000)
     stock: Optional[int] = None
     active: Optional[bool] = None
     featured: Optional[bool] = None
@@ -1287,6 +1293,7 @@ async def admin_summary(_: dict = Depends(admin_user)):
 
 
 import extras  # noqa: E402  (registra sus rutas en `api`)
+import admin_extras  # noqa: E402,F401
 
 app.include_router(api)
 

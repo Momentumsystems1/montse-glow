@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MiPiel } from "@/src/api";
 import { useAuth } from "@/src/auth";
@@ -12,8 +12,8 @@ import { RutinaPanel } from "@/src/components/mipiel/rutina";
 import { DiarioPanel } from "@/src/components/mipiel/diario";
 import { ConsejosPanel } from "@/src/components/mipiel/consejos";
 import { ClubPanel } from "@/src/components/mipiel/club";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
-import { usesNativeTabs } from "@/src/navigation";
+import { Rise } from "@/src/components/fx";
+import { TAB_SPACE, glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 const TABS = [["rutina", "Rutina"], ["diario", "Diario"], ["consejos", "Consejos"], ["club", "Club"]] as const;
 type TabKey = (typeof TABS)[number][0];
@@ -27,7 +27,7 @@ export default function MiPielScreen() {
   const { colors } = useTheme();
   const [tab, setTab] = useState<TabKey>("rutina");
   const q = useApi<MiPiel>(miPielPath());
-  const bottomChrome = usesNativeTabs ? insets.bottom : 0;
+  const bottomChrome = insets.bottom + TAB_SPACE;
   const d = q.data;
 
   useEffect(() => {
@@ -54,12 +54,12 @@ export default function MiPielScreen() {
         <ErrorState onRetry={() => q.refetch()} />
       ) : (
         <ScrollView
-          contentContainerStyle={{ padding: spacing.xl, paddingTop: spacing.sm, gap: spacing.xl, paddingBottom: bottomChrome + spacing.xxl }}
+          contentContainerStyle={{ padding: spacing.xl, paddingTop: spacing.sm, gap: spacing.xl, paddingBottom: bottomChrome }}
           refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} tintColor={colors.brand} />}
           showsVerticalScrollIndicator={false}
         >
           {tab === "rutina" ? (
-            <View style={styles.profile} testID="mi-piel-profile-card">
+            <Rise style={styles.profile} testID="mi-piel-profile-card">
               <View style={styles.profileTop}>
                 <View style={styles.profileIcon}><Feather name="droplet" size={20} color={colors.brand} /></View>
                 <View style={{ flex: 1, gap: 2 }}>
@@ -71,7 +71,7 @@ export default function MiPielScreen() {
                 </View>
               </View>
               <View style={styles.profileBtns}>
-                <Button testID="mi-piel-analysis-button" title="Analizar mi piel" icon="camera" onPress={() => router.push("/analisis")} style={styles.smallBtn} />
+                <Button testID="mi-piel-analysis-button" title="Analizar piel" icon="camera" onPress={() => router.push("/analisis")} style={styles.smallBtn} />
                 <Button testID="mi-piel-prediagnosis-button" title="Ver resultado" variant="secondary" onPress={() => router.push("/prediagnostico")} style={styles.smallBtn} />
               </View>
               <PressableScale testID="mi-piel-scanner-link" onPress={() => router.push("/escaner")} style={styles.scanLink}>
@@ -84,12 +84,14 @@ export default function MiPielScreen() {
                 <Body size={13} weight="600" style={{ flex: 1 }}>Mi neceser: productos, conflictos y comparador</Body>
                 <Feather name="chevron-right" size={16} color={colors.muted} />
               </PressableScale>
-            </View>
+            </Rise>
           ) : null}
-          {tab === "rutina" && <RutinaPanel data={d} />}
-          {tab === "diario" && <DiarioPanel data={d} />}
-          {tab === "consejos" && <ConsejosPanel data={d} />}
-          {tab === "club" && <ClubPanel />}
+          <Rise key={tab} index={1}>
+            {tab === "rutina" && <RutinaPanel data={d} />}
+            {tab === "diario" && <DiarioPanel data={d} />}
+            {tab === "consejos" && <ConsejosPanel data={d} />}
+            {tab === "club" && <ClubPanel />}
+          </Rise>
         </ScrollView>
       )}
     </View>
@@ -97,11 +99,11 @@ export default function MiPielScreen() {
 }
 
 const useStyles = makeStyles((c) => ({
-  root: { flex: 1, backgroundColor: c.surface },
+  root: { flex: 1 },
   header: { flexDirection: "row", alignItems: "flex-end", paddingHorizontal: spacing.xl },
   chipRow: { height: 60, flexGrow: 0, flexShrink: 0 },
   chipContent: { gap: spacing.sm, paddingHorizontal: spacing.xl, alignItems: "center", height: 60 },
-  profile: { gap: spacing.md, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, padding: spacing.lg },
+  profile: { gap: spacing.md, borderRadius: radius.lg, ...glassCard(c), padding: spacing.lg },
   profileTop: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   profileBtns: { flexDirection: "row", gap: spacing.sm },
   smallBtn: { flex: 1, minHeight: 46, paddingHorizontal: spacing.md },

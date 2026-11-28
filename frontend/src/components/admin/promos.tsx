@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { RefreshControl, View } from "react-native";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Promotion, api } from "@/src/api";
 import { useApi } from "@/src/use-api";
 import { Body, Button, Display, Eyebrow, Field, Loading, StatusPill } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
-import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 function PromoCard({ p, onDone }: { p: Promotion; onDone: () => void }) {
   const styles = useStyles();
@@ -120,7 +120,7 @@ export function PromosPanel() {
 
 const useStyles = makeStyles((c) => ({
   hero: { backgroundColor: c.surfaceInverse, borderRadius: radius.lg, padding: spacing.xl, gap: spacing.xs },
-  card: { backgroundColor: c.surfaceSecondary, borderWidth: 1, borderColor: c.border, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
+  card: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   ai: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: c.brandTertiary, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2 },
   actions: { flexDirection: "row", gap: spacing.sm, alignItems: "center", marginTop: spacing.xs },

@@ -3,7 +3,7 @@ import { FlatList, Linking, Modal, Platform, TextInput, View } from "react-nativ
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
-import Feather from "@react-native-vector-icons/feather";
+import Feather from "@/src/components/icon";
 import Animated, { FadeInUp } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
@@ -13,7 +13,7 @@ import { Body, Button, Display, Eyebrow, IconButton, Loading, Ona, PressableScal
 import { useToast } from "@/src/components/toast";
 import { img } from "@/src/brand";
 import { OnaMascot } from "@/src/components/ona";
-import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { glassCard, fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 type Msg = { id: string; sender: "client" | "advisor"; content: string; photo_path?: string; status: string; products?: string[]; approved_by?: string; created_at: string };
 type Picked = { uri: string; mimeType?: string; fileName?: string | null };
@@ -214,7 +214,7 @@ const useStyles = makeStyles((c) => ({
   clientBubble: { backgroundColor: c.surfaceInverse, borderRadius: radius.lg, borderBottomRightRadius: radius.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   photo: { width: 180, height: 240, borderRadius: radius.lg, backgroundColor: c.surfaceTertiary },
   reviewBubble: { flexDirection: "row", alignItems: "center", gap: spacing.md, alignSelf: "flex-start", maxWidth: "90%", backgroundColor: c.brandTertiary, borderRadius: radius.lg, padding: spacing.lg },
-  advisorBubble: { alignSelf: "flex-start", maxWidth: "92%", backgroundColor: c.surfaceSecondary, borderWidth: 1, borderColor: c.border, borderRadius: radius.lg, borderBottomLeftRadius: radius.sm, padding: spacing.lg, gap: spacing.sm },
+  advisorBubble: { alignSelf: "flex-start", maxWidth: "92%", ...glassCard(c), borderRadius: radius.lg, borderBottomLeftRadius: radius.sm, padding: spacing.lg, gap: spacing.sm },
   verified: { flexDirection: "row", alignItems: "center", gap: 8 },
   provTag: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: c.brandTertiary, borderRadius: radius.pill, paddingHorizontal: 8, height: 22 },
   okTag: { flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1, borderColor: c.success, borderRadius: radius.pill, paddingHorizontal: 8, height: 22 },
