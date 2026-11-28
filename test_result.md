@@ -101,3 +101,74 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+user_problem_statement: "App Montse Jiménez Estética: citas inteligentes aprobadas por el centro, asesora IA con foto revisada por admin, tienda (recoger/pago tarjeta), fidelización, panel admin. v2: rediseño tipo ISDIN con welcome, onboarding + diagnóstico de piel, reserva con calendario mensual y espacio personal Mi piel."
+
+backend:
+  - task: "Auth + perfil de piel (register/login/me con skin_type, concerns, goals)"
+    implemented: true
+    working: "NA"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+  - task: "Citas: slots, slots/suggest, slots/month, crear, reschedule, cancel, admin approve"
+    implemented: true
+    working: "NA"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+  - task: "Mi piel: /mi-piel, /routine/toggle, /diary, /advice/read"
+    implemented: true
+    working: "NA"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+  - task: "Asesora IA con aprobación admin (cliente no ve borrador hasta aprobar)"
+    implemented: true
+    working: "NA"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+  - task: "Fidelidad, promociones, pedidos (pickup + Stripe checkout session)"
+    implemented: true
+    working: "NA"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+
+frontend:
+  - task: "Welcome + onboarding + diagnóstico + registro/login"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/welcome.tsx, onboarding.tsx, diagnostico.tsx, register.tsx, login.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+  - task: "Reserva en 3 pasos con calendario mensual + Mis citas (cambiar/cancelar/repetir)"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/reservar.tsx, (tabs)/citas.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+  - task: "Tab Mi piel (rutina, diario, consejos, club) + Home + Tienda/carrito + Admin"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/(tabs)/mi-piel.tsx, index.tsx, tienda.tsx, admin.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+
+test_plan:
+  current_focus: ["all tasks above"]
+  test_all: true
+
+agent_communication:
+  - agent: "main"
+    message: "v2 rediseño completo implementado. Credenciales en /app/memory/test_credentials.md. Probar backend y frontend end-to-end."
+  - agent: "main"
+    message: "v3 añadido (backend/extras.py): escáner de productos + fichas de ingredientes, pre-diagnóstico de piel con validación admin, visitas multi-tratamiento, lista de espera, plan, .ics, trayecto con incidencias SCT, notificaciones. Backend v2 ya pasó 23/23 pytest. Frontend v2 y v3 sin probar por testing agent todavía."
