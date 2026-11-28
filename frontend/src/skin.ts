@@ -8,7 +8,9 @@ export type PrivacyPolicy = {
   contracts_checked: boolean; risk_reviewed: boolean; notice_approved: boolean;
   purpose: string; basis: string; processors: string; retention: string; erasure: string; limits: string; rights: string; automation: string;
 };
+export type SkinObservation = {category: string;visibility: "visible"|"no_evidente"|"no_valorable";area:string;evidence:string;limitation:string};
 export type SkinReport = {
+  preliminary?: SkinObservation[] | null;
   id: string; status: string; stage: string; schema_version: number; created_at: string; expires_at: string;
   capture_id?: string; client_name?: string; answers?: Record<string, string | string[]>; quality?: Quality;
   report?: { summary: string; observations: { category: string; visibility: string; area: string; evidence: string; limitation: string }[]; limitations: string[]; questions_for_montse: string[] };
