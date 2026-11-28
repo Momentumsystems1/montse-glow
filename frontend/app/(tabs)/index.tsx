@@ -9,6 +9,7 @@ import { Appointment, Product, Promotion, api } from "@/src/api";
 import { useApi } from "@/src/use-api";
 import { useCart } from "@/src/cart";
 import { CENTER_PHOTOS, SKIN_TYPES, img, labelOf, todayIso } from "@/src/brand";
+import { CenterPhoto } from "@/src/components/center-photo";
 import { Avatar, Body, Display, Eyebrow, IconButton, PressableScale, StatusPill, Wordmark, eur, fmtDate, fmtLong } from "@/src/components/ui";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
@@ -174,8 +175,8 @@ export default function Home() {
         <View style={[styles.pad, styles.section]} testID="home-salon-gallery">
           <Head title="Conoce nuestro centro" />
           <View style={{ flexDirection: "row", gap: 10 }}>
-            <Image source={{ uri: CENTER_PHOTOS.reception }} style={{ flex: 1, height: 180, borderRadius: 16 }} contentFit="cover" accessibilityLabel="Recepción de Montse Jiménez Estética" />
-            <Image source={{ uri: CENTER_PHOTOS.presentation }} style={{ flex: 1, height: 180, borderRadius: 16 }} contentFit="cover" accessibilityLabel="Imagen de presentación de Montse Jiménez Estética" />
+            <CenterPhoto uri={CENTER_PHOTOS.reception} style={{ flex: 1, height: 180, borderRadius: 16 }} contentFit="cover" accessibilityLabel="Recepción de Montse Jiménez Estética" />
+            <CenterPhoto uri={CENTER_PHOTOS.presentation} style={{ flex: 1, height: 180, borderRadius: 16 }} contentFit="cover" accessibilityLabel="Imagen de presentación de Montse Jiménez Estética" />
           </View>
           <Body size={12} muted>Un espacio para cuidarte, en Joaquim Valls 85, Barcelona.</Body>
         </View>
