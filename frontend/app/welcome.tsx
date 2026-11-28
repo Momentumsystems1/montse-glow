@@ -59,7 +59,7 @@ export default function Welcome() {
 
       <Animated.View entering={FadeInDown.delay(2300).duration(700)} style={[styles.bottom, { paddingBottom: insets.bottom + spacing.xl }]}>
         <Display size={30} italic style={styles.tagline} testID="welcome-tagline">Estética a otro nivel</Display>
-        <Button testID="welcome-start-button" variant="gold" icon="arrow-right" title="Comenzar" onPress={() => router.push("/onboarding")} />
+        <Button testID="welcome-start-button" variant="gold" icon="arrow-right" title="Comenzar" onPress={() => router.push("/elige")} />
         <Button testID="welcome-login-button" title="Ya tengo cuenta" variant="ghost" onPress={() => router.push("/login")} style={styles.login} />
       </Animated.View>
 
