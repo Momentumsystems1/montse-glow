@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import Feather from "@react-native-vector-icons/feather";
 import Animated, { FadeInDown, FadeInRight } from "react-native-reanimated";
@@ -7,17 +8,26 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/src/api";
 import { useAuth } from "@/src/auth";
-import { CONCERNS, GOALS, SENSITIVITY, SKIN_TYPES, labelOf, quizDraft } from "@/src/brand";
+import { CONCERNS, GOALS, SENSITIVITY, SKIN_TYPES, SKIN_TONES, labelOf, quizDraft } from "@/src/brand";
 import { Body, Button, Display, Eyebrow, IconButton, PressableScale } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
+import { storage } from "@/src/utils/storage";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 const STEPS = [
-  { key: "skin_type", eyebrow: "Paso 1 de 4", title: "¿Cómo sientes tu piel", accent: "la mayor parte del día?", hint: "Elige la que más se parezca a ti." },
-  { key: "concerns", eyebrow: "Paso 2 de 4", title: "¿Qué te gustaría", accent: "mejorar?", hint: "Puedes elegir varias." },
-  { key: "goals", eyebrow: "Paso 3 de 4", title: "¿Qué buscas", accent: "en tu cuidado?", hint: "Puedes elegir varias." },
-  { key: "sensitivity", eyebrow: "Paso 4 de 4", title: "¿Tu piel reacciona", accent: "con facilidad?", hint: "Nos ayuda a elegir activos seguros para ti." },
+  { key: "skin_type", eyebrow: "Paso 1 de 5", title: "¿Qué tipo de piel", accent: "se parece más a la tuya?", hint: "Selecciona un ejemplo. También fíjate en cómo se comporta tu piel." },
+  { key: "concerns", eyebrow: "Paso 2 de 5", title: "¿Qué te gustaría", accent: "mejorar?", hint: "Puedes marcar varias características o pasar sin seleccionar ninguna." },
+  { key: "tone", eyebrow: "Paso 3 de 5", title: "¿Qué tono", accent: "se parece al tuyo?", hint: "Elige un tono aproximado; es independiente de tu tipo de piel." },
+  { key: "goals", eyebrow: "Paso 4 de 5", title: "¿Qué buscas", accent: "en tu cuidado?", hint: "Puedes elegir varios objetivos." },
+  { key: "sensitivity", eyebrow: "Paso 5 de 5", title: "¿Tu piel reacciona", accent: "con facilidad?", hint: "La sensibilidad puede aparecer con cualquier tipo de piel." },
 ] as const;
+const SKIN_PHOTOS: Record<string, string> = {
+  normal: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=420&h=420&fit=crop&crop=faces",
+  seca: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=420&h=420&fit=crop&crop=faces",
+  grasa: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=420&h=420&fit=crop&crop=faces",
+  mixta: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=420&h=420&fit=crop&crop=faces",
+};
+const PRIMARY_SKIN_TYPES = SKIN_TYPES.filter((item) => item.id !== "sensible");
 
 export default function Diagnostico() {
   const router = useRouter();
@@ -33,14 +43,16 @@ export default function Diagnostico() {
   const [goals, setGoals] = useState<string[]>(user?.goals || []);
   const [sens, setSens] = useState<string | undefined>(user?.sensitivity || undefined);
   const [busy, setBusy] = useState(false);
+  const [tone, setTone] = useState<string | undefined>();
   const done = step === STEPS.length;
   const toggle = (list: string[], set: (v: string[]) => void, id: string) => set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
-  const canNext = [!!skin, concerns.length > 0, goals.length > 0, !!sens][step] ?? true;
+  const canNext = [!!skin, true, !!tone, true, !!sens][step] ?? true;
   const skipToRegister = () => { quizDraft.value = null; router.push("/register"); };
   const goLaser = () => { quizDraft.value = null; router.push("/register?next=laser"); };
 
   const finish = async () => {
-    const answers = { skin_type: skin, concerns, goals, sensitivity: sens };
+    const answers = { skin_type: skin, concerns, goals, sensitivity: sens, tone };
+    await storage.setItem("montse_skin_tone_v1", tone || null);
     if (!user) {
       quizDraft.value = answers;
       router.push("/register");
@@ -48,7 +60,7 @@ export default function Diagnostico() {
     }
     setBusy(true);
     try {
-      await api("/auth/me", { method: "PUT", body: answers });
+      await api("/auth/me", { method: "PUT", body: {skin_type: skin, concerns, goals, sensitivity: sens} });
       await refresh();
       qc.invalidateQueries();
       toast("Diagnóstico guardado. Tu rutina se ha actualizado.");
@@ -94,10 +106,29 @@ export default function Diagnostico() {
               <Display size={30} italic style={{ color: colors.brand, marginTop: -4 }}>{STEPS[step].accent}</Display>
               <Body muted>{STEPS[step].hint}</Body>
             </View>
-            {step === 0 && <View style={styles.col}>{SKIN_TYPES.map((o) => <Option key={o.id} {...o} selected={skin === o.id} onPress={() => setSkin(o.id)} />)}</View>}
+            {step === 0 && <View style={styles.photoGrid}>
+              {PRIMARY_SKIN_TYPES.map((o) => (
+                <PressableScale key={o.id} testID={`quiz-skin-photo-${o.id}`} onPress={() => setSkin(o.id)} style={[styles.photoCard, skin === o.id && styles.photoSelected]}>
+                  <Image source={{ uri: SKIN_PHOTOS[o.id] }} style={styles.photo} contentFit="cover" />
+                  <View style={styles.photoText}><Body size={15} weight="600">{o.label}</Body><Feather name={skin === o.id ? "check-circle" : "circle"} size={19} color={skin === o.id ? colors.brand : colors.borderStrong} /></View>
+                  <Body muted size={11} style={{paddingHorizontal:10,paddingBottom:10}}>{o.desc}</Body>
+                </PressableScale>
+              ))}
+              <Body muted size={12}>Las imágenes son retratos ilustrativos: no permiten identificar el tipo de piel con certeza.</Body>
+            </View>}
             {step === 1 && <View style={styles.grid}>{CONCERNS.map((o) => <Option key={o.id} {...o} half selected={concerns.includes(o.id)} onPress={() => toggle(concerns, setConcerns, o.id)} />)}</View>}
-            {step === 2 && <View style={styles.col}>{GOALS.map((o) => <Option key={o.id} {...o} selected={goals.includes(o.id)} onPress={() => toggle(goals, setGoals, o.id)} />)}</View>}
-            {step === 3 && <View style={styles.col}>{SENSITIVITY.map((o) => <Option key={o.id} {...o} selected={sens === o.id} onPress={() => setSens(o.id)} />)}</View>}
+            {step === 2 && <View style={styles.toneGrid}>
+              {SKIN_TONES.map((o) => (
+                <PressableScale key={o.id} testID={`quiz-tone-${o.id}`} onPress={() => setTone(o.id)} style={[styles.toneCard, tone === o.id && styles.optionOn]}>
+                  <View style={[styles.toneSwatch, {backgroundColor:o.color}]} />
+                  <Body size={13} weight="600">{o.label}</Body>
+                  <Feather name={tone === o.id ? "check-circle" : "circle"} size={18} color={tone === o.id ? colors.brand : colors.borderStrong} />
+                </PressableScale>
+              ))}
+              <Body muted size={12}>El tono visual no sustituye la evaluación del fototipo y la reacción al sol, especialmente antes del láser.</Body>
+            </View>}
+            {step === 3 && <View style={styles.col}>{GOALS.map((o) => <Option key={o.id} {...o} selected={goals.includes(o.id)} onPress={() => toggle(goals, setGoals, o.id)} />)}</View>}
+            {step === 4 && <View style={styles.col}>{SENSITIVITY.map((o) => <Option key={o.id} {...o} selected={sens === o.id} onPress={() => setSens(o.id)} />)}</View>}
           </Animated.View>
         ) : (
           <Animated.View entering={FadeInDown.duration(500)} style={{ gap: spacing.lg }} testID="quiz-result">
@@ -113,6 +144,8 @@ export default function Diagnostico() {
             <View style={styles.resultCard}>
               <Body size={12} weight="600" style={styles.caps}>QUEREMOS MEJORAR</Body>
               <View style={styles.tags}>{concerns.map((c) => <View key={c} style={styles.tag}><Body size={13} weight="500">{labelOf(CONCERNS, c)}</Body></View>)}</View>
+              <Body size={12} weight="600" style={[styles.caps, { marginTop: spacing.sm }]}>TONO APROXIMADO</Body>
+              <Body size={13}>{labelOf(SKIN_TONES, tone)}</Body>
               <Body size={12} weight="600" style={[styles.caps, { marginTop: spacing.sm }]}>TUS OBJETIVOS</Body>
               <View style={styles.tags}>{goals.map((g) => <View key={g} style={styles.tag}><Body size={13} weight="500">{labelOf(GOALS, g)}</Body></View>)}</View>
             </View>
@@ -162,6 +195,14 @@ const useStyles = makeStyles((c) => ({
   progress: { flex: 1, height: 3, borderRadius: 2, backgroundColor: c.divider, overflow: "hidden" },
   progressFill: { height: 3, backgroundColor: c.brandPrimary },
   col: { gap: spacing.md },
+  photoGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: spacing.md },
+  photoCard: { width: "48%", borderWidth: 1.5, borderColor: "#EADCD1", borderRadius: radius.lg, overflow: "hidden", backgroundColor: c.surfaceSecondary },
+  photoSelected: { borderColor: c.brand, borderWidth: 2, backgroundColor: c.brandTertiary },
+  photo: { width: "100%", aspectRatio: 1, backgroundColor: "#F5E9E1" },
+  photoText: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 10, paddingVertical: 8 },
+  toneGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: spacing.md },
+  toneCard: { width: "48%", alignItems: "center", padding: spacing.md, borderRadius: radius.lg, backgroundColor: c.surfaceSecondary, borderWidth: 1.5, borderColor: c.border, gap: spacing.sm },
+  toneSwatch: { width: "100%", aspectRatio: 1, borderRadius: radius.md, borderWidth: 1, borderColor: "rgba(80,40,30,0.12)" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
   option: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 68, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: c.surfaceSecondary, borderWidth: 1.5, borderColor: c.surfaceSecondary },
   half: { width: "47.5%", flexDirection: "column", alignItems: "flex-start", minHeight: 104 },
