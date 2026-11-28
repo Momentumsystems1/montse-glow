@@ -1,4 +1,5 @@
 import { storage } from "@/src/utils/storage";
+import { previewApi } from "@/src/ui-preview";
 import { uploadForm, LocalFile } from "@/src/utils/upload";
 
 export const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL as string;
@@ -41,6 +42,7 @@ async function parse(res: Response) {
 }
 
 export async function api<T = any>(path: string, opts: { method?: string; body?: any } = {}): Promise<T> {
+  if (process.env.EXPO_PUBLIC_UI_PREVIEW === "true") return previewApi(path,opts) as Promise<T>;
   const token = await getToken();
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
