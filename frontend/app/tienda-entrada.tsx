@@ -13,7 +13,8 @@ export default function TiendaEntrada(){
       <Eyebrow>TIENDA INTELIGENTE</Eyebrow>
       <Body style={s.title}>Un cuidado que empieza por conocerte.</Body>
       <Body muted>Para valorar si un producto puede encajar con tu piel y si combinarlo con otros requiere precaución, primero preparamos tu perfil estético.</Body>
-      <Button title="Conocer mi piel" onPress={()=>r.push("/onboarding")}/>
+      <Button title="Explorar la tienda" onPress={()=>r.push("/catalogo")}/>
+      <Button title="Conocer mi piel" variant="secondary" onPress={()=>r.push("/onboarding")}/>
       <Button title="Ya tengo cuenta" variant="secondary" onPress={()=>r.push("/login")}/>
       <Button title="Volver a elegir" variant="ghost" onPress={()=>r.replace("/elige")}/>
       <Body muted size={11}>Ninguna recomendación automática puede garantizar la compatibilidad; las conclusiones individualizadas requieren revisión profesional.</Body>
