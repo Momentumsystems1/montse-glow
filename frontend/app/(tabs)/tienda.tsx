@@ -34,7 +34,7 @@ export default function Tienda() {
         <View style={styles.rowBetween}>
           <View>
             <Eyebrow>Cosmética de autor</Eyebrow>
-            <Display size={36}>Tienda</Display>
+            <Display size={28}>Tienda</Display>
           </View>
           <IconButton testID="open-cart-button" name="shopping-bag" badge={cart.count} onPress={() => router.push("/carrito")} />
         </View>
@@ -54,7 +54,7 @@ export default function Tienda() {
           numColumns={2}
           keyExtractor={(p) => p.id}
           columnWrapperStyle={{ gap: spacing.md }}
-          contentContainerStyle={{ padding: spacing.xl, gap: spacing.xl, paddingBottom: bottomChrome + (cart.count ? 64 : 0) }}
+          contentContainerStyle={{ padding: spacing.xl, gap: spacing.md, paddingBottom: bottomChrome + (cart.count ? 64 : 0) }}
           refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} tintColor={colors.brand} />}
           ListHeaderComponent={
             <View style={styles.banner}>
@@ -69,7 +69,7 @@ export default function Tienda() {
           renderItem={({ item: p, index }) => (
             <Rise index={index}>
             <PressableScale testID={`product-card-${p.id}`} onPress={() => router.push(`/producto/${p.id}`)} style={[styles.card, { width: colW }]}>
-              <Image source={{ uri: img(p.image) }} style={[styles.img, { height: colW * 1.25 }]} contentFit="cover" transition={300} />
+              <Image source={{ uri: img(p.image) }} style={[styles.img, { height: colW * 0.82 }]} contentFit="cover" transition={300} />
               <View style={{ padding: spacing.md, gap: 2 }}>
                 <Body size={11} muted>{p.size}</Body>
                 <Body size={14} weight="600" numberOfLines={2}>{p.name}</Body>
@@ -105,10 +105,10 @@ const useStyles = makeStyles((c) => ({
   root: { flex: 1 },
   header: { paddingHorizontal: spacing.xl },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  chipRow: { height: 56, flexGrow: 0, flexShrink: 0, marginHorizontal: -spacing.xl },
+  chipRow: { height: 46, flexGrow: 0, flexShrink: 0, marginHorizontal: -spacing.xl },
   chipContent: { gap: spacing.sm, paddingHorizontal: spacing.xl, alignItems: "center" },
   banner: { flexDirection: "row", ...glassCard(c), borderRadius: radius.lg, overflow: "hidden", marginBottom: spacing.sm },
-  bannerImg: { width: 110 },
+  bannerImg: { width: 84 },
   card: { ...glassCard(c), borderRadius: radius.lg, overflow: "hidden" },
   img: { width: "100%", backgroundColor: c.surfaceTertiary },
   add: { width: 34, height: 34, borderRadius: 17, backgroundColor: c.brandPrimary, alignItems: "center", justifyContent: "center" },

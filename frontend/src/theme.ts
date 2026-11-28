@@ -87,12 +87,12 @@ export const fonts = {
   text: "DMSans",
 };
 
-export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28, xxxl: 40 };
-export const radius = { sm: 8, md: 14, lg: 18, pill: 999 };
+export const spacing = { xs: 4, sm: 8, md: 10, lg: 14, xl: 16, xxl: 24, xxxl: 32 };
+export const radius = { sm: 8, md: 12, lg: 14, pill: 999 };
 // Espacio que ocupa la barra inferior flotante (sin contar el margen seguro)
-export const TAB_SPACE = 96;
+export const TAB_SPACE = 84;
 // Tarjeta de cristal: translúcida, con borde de luz y sombra suave
-export const glassCard = (c: ThemeColors) => ({ backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder, boxShadow: `0 8px 22px ${c.shadow}` });
+export const glassCard = (c: ThemeColors) => ({ backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder, boxShadow: `0 3px 10px ${c.shadow}` });
 
 export const defaultScheme = "light" satisfies ColorScheme;
 

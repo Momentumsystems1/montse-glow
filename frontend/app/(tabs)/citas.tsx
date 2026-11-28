@@ -68,7 +68,7 @@ export default function Citas() {
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <View>
           <Eyebrow>Agenda inteligente</Eyebrow>
-          <Display size={36}>Mis citas</Display>
+          <Display size={28}>Mis citas</Display>
         </View>
         <PressableScale testID="new-appointment-button" onPress={() => router.push("/reservar")} style={styles.add}>
           <Feather name="plus" size={22} color={colors.onBrandPrimary} />
@@ -106,7 +106,7 @@ export default function Citas() {
                   <Body size={12} weight="700" style={{ color: colors.brandSecondary, letterSpacing: 1.2 }}>{daysTo(a.date).toUpperCase()}</Body>
                   <StatusPill status={a.status} />
                 </View>
-                <Display size={28} style={{ color: colors.onSurfaceInverse }}>{a.service_name}</Display>
+                <Display size={22} style={{ color: colors.onSurfaceInverse }}>{a.service_name}</Display>
                 <View style={styles.ticketGrid}>
                   <View style={{ flex: 1 }}>
                     <Body size={11} style={styles.ticketLabel}>FECHA</Body>
@@ -181,16 +181,16 @@ const useStyles = makeStyles((c) => ({
   add: { width: 48, height: 48, borderRadius: 24, backgroundColor: c.brandPrimary, boxShadow: `0 8px 18px ${c.glow}`, alignItems: "center", justifyContent: "center" },
   chips: { flexDirection: "row", gap: spacing.sm, paddingHorizontal: spacing.xl, paddingTop: spacing.md },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  ticket: { padding: spacing.xl, gap: spacing.md },
+  ticket: { padding: spacing.lg, gap: spacing.sm },
   ticketGrid: { flexDirection: "row", gap: spacing.xl },
-  ticketPhoto: { height: 150, marginTop: -spacing.xl, marginHorizontal: -spacing.xl, marginBottom: spacing.xs, backgroundColor: c.surfaceTertiary },
-  emptyPhoto: { alignSelf: "stretch", height: 170, borderRadius: radius.lg, backgroundColor: c.surfaceTertiary },
+  ticketPhoto: { height: 84, marginTop: -spacing.lg, marginHorizontal: -spacing.lg, marginBottom: spacing.xs, backgroundColor: c.surfaceTertiary },
+  emptyPhoto: { alignSelf: "stretch", height: 110, borderRadius: radius.lg, backgroundColor: c.surfaceTertiary },
   thumb: { width: 52, height: 52, borderRadius: 10, backgroundColor: c.surfaceTertiary },
   ticketLabel: { color: c.inverseMuted, letterSpacing: 1.2, marginBottom: 2 },
   ticketLine: { height: 1, backgroundColor: c.sheen },
-  card: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg, gap: spacing.xs },
+  card: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.md, gap: spacing.xs },
   actions: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginTop: spacing.xs },
   small: { minHeight: 44, paddingHorizontal: spacing.lg },
   empty: { alignItems: "center", gap: spacing.sm, paddingTop: spacing.xxl, paddingHorizontal: spacing.lg },
-  emptyIcon: { width: 72, height: 72, borderRadius: 36, backgroundColor: c.brandTertiary, alignItems: "center", justifyContent: "center", marginBottom: spacing.sm },
+  emptyIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: c.brandTertiary, alignItems: "center", justifyContent: "center", marginBottom: spacing.sm },
 }));

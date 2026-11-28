@@ -28,7 +28,7 @@ export function MonthCalendar({ year, month, onMonth, avail, selected, onSelect,
         <PressableScale testID="calendar-prev-month" onPress={() => shift(-1)} disabled={!canPrev} style={[styles.nav, !canPrev && { opacity: 0.3 }]}>
           <Feather name="chevron-left" size={20} color={colors.onSurface} />
         </PressableScale>
-        <Display size={22} testID="calendar-month-label">{LONG_MONTHS[month - 1][0].toUpperCase() + LONG_MONTHS[month - 1].slice(1)} {year}</Display>
+        <Display size={18} testID="calendar-month-label">{LONG_MONTHS[month - 1][0].toUpperCase() + LONG_MONTHS[month - 1].slice(1)} {year}</Display>
         <PressableScale testID="calendar-next-month" onPress={() => shift(1)} style={styles.nav}>
           <Feather name="chevron-right" size={20} color={colors.onSurface} />
         </PressableScale>
@@ -45,7 +45,7 @@ export function MonthCalendar({ year, month, onMonth, avail, selected, onSelect,
           return (
             <View key={iso} style={styles.cell}>
               <PressableScale testID={`calendar-day-${iso}`} disabled={!a} onPress={() => onSelect(iso)} style={[styles.day, sel && styles.daySel, !sel && a?.optimal && styles.dayOpt]}>
-                <Body size={15} weight={a ? "600" : "400"} style={{ color: sel ? colors.onSurfaceInverse : a ? colors.onSurface : colors.disabled }}>{d}</Body>
+                <Body size={13} weight={a ? "600" : "400"} style={{ color: sel ? colors.onSurfaceInverse : a ? colors.onSurface : colors.disabled }}>{d}</Body>
                 {a ? <View style={[styles.dot, { backgroundColor: sel ? colors.brandSecondary : a.optimal ? colors.brandPrimary : colors.muted }]} /> : null}
               </PressableScale>
             </View>
@@ -61,13 +61,13 @@ export function MonthCalendar({ year, month, onMonth, avail, selected, onSelect,
 }
 
 const useStyles = makeStyles((c) => ({
-  wrap: { backgroundColor: c.surfaceSecondary, borderRadius: 24, padding: spacing.lg, gap: spacing.sm },
+  wrap: { backgroundColor: c.surfaceSecondary, borderRadius: 14, padding: spacing.md, gap: 4 },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  nav: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },
+  nav: { width: 36, height: 36, borderRadius: 10, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row" },
   grid: { flexDirection: "row", flexWrap: "wrap" },
   cell: { width: `${100 / 7}%`, alignItems: "center", paddingVertical: 2 },
-  day: { width: 42, height: 46, borderRadius: 21, alignItems: "center", justifyContent: "center", gap: 2 },
+  day: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center", gap: 2 },
   dayOpt: { backgroundColor: c.brandTertiary },
   daySel: { backgroundColor: c.surfaceInverse },
   dot: { width: 5, height: 5, borderRadius: 3 },

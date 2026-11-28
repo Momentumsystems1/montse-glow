@@ -12,12 +12,13 @@ import { useApi } from "@/src/use-api";
 import { useCart } from "@/src/cart";
 import { storage } from "@/src/utils/storage";
 import { CATEGORY_PHOTOS, SKIN_TYPES, STOCK, img, labelOf, photo, todayIso } from "@/src/brand";
+import { setChosenStaff, useChosenStaff } from "@/src/chosen-staff";
 import { Celebration, Counter, FlipCard, Progress, Rise, scrollY, useScrollDepth } from "@/src/components/fx";
 import { MemberCard } from "@/src/components/member-card";
 import { Avatar, Body, Button, Display, Eyebrow, IconButton, PressableScale, StatusPill, Wordmark, eur, fmtDate, fmtLong } from "@/src/components/ui";
 import { TAB_SPACE, glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
-const SLIDE_W = 268;
+const SLIDE_W = 216;
 
 type HomeData = {
   name: string; points: number; tier: string; tier_index: number; tiers: string[]; next_tier: string | null; points_to_next: number; tier_progress: number;
@@ -41,6 +42,7 @@ export default function Home() {
   const products = useApi<Product[]>("/products");
   const notifs = useApi<any[]>("/notifications");
   const services = useApi<Service[]>("/services");
+  const chosenStaff = useChosenStaff();
   const team = useApi<{ id: string; name: string; role: string }[]>("/staff");
   const photoOf = (serviceId: string) => (services.data || []).find((s) => s.id === serviceId)?.image;
   const cats = Array.from(new Set((services.data || []).map((s) => s.category)));
@@ -125,9 +127,9 @@ export default function Home() {
           <Eyebrow>¿Con quién quieres tratarte?</Eyebrow>
           <View style={styles.team}>
             {(team.data || []).slice(0, 3).map((s) => (
-              <PressableScale key={s.id} testID={`home-team-${s.id}`} onPress={() => router.push({ pathname: "/reservar", params: { staff: s.id } })} style={[styles.teamBtn, h?.professional.id === s.id && styles.teamOn]}>
+              <PressableScale key={s.id} testID={`home-team-${s.id}`} onPress={() => { setChosenStaff(s.id); router.push({ pathname: "/reservar", params: { staff: s.id } }); }} style={[styles.teamBtn, (chosenStaff ? chosenStaff === s.id : h?.professional.id === s.id) && styles.teamOn]}>
                 <Body size={14} weight="700">{s.name}</Body>
-                <Body size={10} muted numberOfLines={1}>{h?.professional.id === s.id ? "Tu profesional" : "Reservar"}</Body>
+                <Body size={10} muted numberOfLines={1}>{chosenStaff === s.id ? "Elegida" : h?.professional.id === s.id ? "Tu profesional" : "Reservar"}</Body>
               </PressableScale>
             ))}
           </View>
@@ -192,7 +194,7 @@ export default function Home() {
               </View>
             </View>
             <View style={styles.proBtns}>
-              <Button testID="home-pro-book" title="Concertar tratamiento" onPress={() => router.push({ pathname: "/reservar", params: { staff: h?.professional.id || "montse" } })} style={styles.proBtn} />
+              <Button testID="home-pro-book" title="Concertar tratamiento" onPress={() => { setChosenStaff(h?.professional.id || "montse"); router.push({ pathname: "/reservar", params: { staff: h?.professional.id || "montse" } }); }} style={styles.proBtn} />
               <Button testID="home-pro-consult" title="Consulta" variant="secondary" onPress={() => router.push("/asesora")} style={styles.proBtnSmall} />
             </View>
           </View>
@@ -357,8 +359,8 @@ const useStyles = makeStyles((c) => ({
   alertX: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   proImg: { width: 48, height: 48, borderRadius: 24, backgroundColor: c.onSurfaceTertiary },
   proBtns: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.xs },
-  proBtn: { flex: 1.9, minHeight: 46, paddingHorizontal: spacing.sm },
-  proBtnSmall: { flex: 1, minHeight: 46, paddingHorizontal: spacing.md },
+  proBtn: { flex: 1.9, minHeight: 44, paddingHorizontal: spacing.sm },
+  proBtnSmall: { flex: 1, minHeight: 44, paddingHorizontal: spacing.md },
   stats: { flexDirection: "row", gap: spacing.sm },
   stat: { flex: 1, ...glassCard(c), borderRadius: radius.md, paddingVertical: spacing.sm, alignItems: "center" },
   ticket: { flexDirection: "row", alignItems: "center", gap: spacing.md, ...glassCard(c), borderRadius: radius.md, padding: spacing.md },
@@ -367,26 +369,26 @@ const useStyles = makeStyles((c) => ({
   routines: { flexDirection: "row", gap: spacing.sm },
   routine: { flex: 1, ...glassCard(c), borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   quick: { flexDirection: "row", justifyContent: "space-between" },
-  quickItem: { alignItems: "center", gap: 6, width: 76 },
-  quickIcon: { width: 76, height: 76, borderRadius: 16, backgroundColor: c.surfaceTertiary, borderWidth: 1, borderColor: c.glassBorder },
+  quickItem: { alignItems: "center", gap: 4, width: 72 },
+  quickIcon: { width: 56, height: 56, borderRadius: 14, backgroundColor: c.surfaceTertiary, borderWidth: 1, borderColor: c.glassBorder },
   slide: { width: SLIDE_W, ...glassCard(c), borderRadius: radius.md, overflow: "hidden" },
-  slidePhoto: { width: SLIDE_W, height: 128, backgroundColor: c.surfaceTertiary },
+  slidePhoto: { width: SLIDE_W, height: 84, backgroundColor: c.surfaceTertiary },
   slideIcon: { position: "absolute", left: spacing.md, bottom: -16, width: 36, height: 36, borderRadius: 10, backgroundColor: c.surface, borderWidth: 1, borderColor: c.borderStrong, alignItems: "center", justifyContent: "center" },
   slideText: { padding: spacing.md, gap: 2 },
   slideBack: { flex: 1, padding: spacing.md, gap: spacing.sm, justifyContent: "center" },
   team: { flexDirection: "row", gap: spacing.sm },
-  teamBtn: { flex: 1, minHeight: 48, borderRadius: 12, ...glassCard(c), alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
+  teamBtn: { flex: 1, minHeight: 44, borderRadius: 12, ...glassCard(c), alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
   teamOn: { borderColor: c.borderStrong, backgroundColor: c.brandTertiary },
-  cat: { width: 132, height: 164, borderRadius: radius.md, overflow: "hidden", justifyContent: "flex-end", padding: spacing.md, backgroundColor: c.surfaceTertiary },
-  ticketPhoto: { width: 56, height: 68, borderRadius: 10, backgroundColor: c.surfaceTertiary },
+  cat: { width: 108, height: 112, borderRadius: radius.md, overflow: "hidden", justifyContent: "flex-end", padding: spacing.md, backgroundColor: c.surfaceTertiary },
+  ticketPhoto: { width: 48, height: 52, borderRadius: 10, backgroundColor: c.surfaceTertiary },
   histPhoto: { width: 40, height: 40, borderRadius: 10, backgroundColor: c.surfaceTertiary },
   panel: { ...glassCard(c), borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   act: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 44, borderTopWidth: 1, borderTopColor: c.divider, paddingVertical: 6 },
   actIcon: { width: 30, height: 30, borderRadius: 15, backgroundColor: c.brandTertiary, alignItems: "center", justifyContent: "center" },
   hList: { paddingHorizontal: spacing.xl, gap: spacing.md },
-  promoPhoto: { height: 96, marginHorizontal: -spacing.md, marginTop: -spacing.md, marginBottom: spacing.xs, backgroundColor: c.surfaceTertiary },
-  promo: { width: 200, overflow: "hidden", ...glassCard(c), borderColor: c.borderStrong, borderRadius: radius.md, padding: spacing.md, gap: 2 },
+  promoPhoto: { height: 72, marginHorizontal: -spacing.md, marginTop: -spacing.md, marginBottom: spacing.xs, backgroundColor: c.surfaceTertiary },
+  promo: { width: 168, overflow: "hidden", ...glassCard(c), borderColor: c.borderStrong, borderRadius: radius.md, padding: spacing.md, gap: 2 },
   code: { marginTop: 6, alignSelf: "flex-start", borderWidth: 1, borderStyle: "dashed", borderColor: c.onBrandTertiary, borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 2 },
-  prod: { width: 116, gap: 2 },
-  prodImg: { width: 116, height: 140, borderRadius: radius.md, backgroundColor: c.surfaceTertiary, marginBottom: 4 },
+  prod: { width: 96, gap: 2 },
+  prodImg: { width: 96, height: 104, borderRadius: radius.md, backgroundColor: c.surfaceTertiary, marginBottom: 4 },
 }));

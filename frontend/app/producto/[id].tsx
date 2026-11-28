@@ -38,7 +38,7 @@ export default function ProductDetail() {
         </View>
         <View style={styles.body}>
           <Eyebrow>Montse Jiménez · {p.category}</Eyebrow>
-          <Display size={32} testID="product-name">{p.name}</Display>
+          <Display size={26} testID="product-name">{p.name}</Display>
           <Display size={18} italic style={{ color: colors.brand }}>{p.tagline}</Display>
           <View style={styles.meta}>
             <Body size={22} weight="600" testID="product-price">{eur(p.price)}</Body>
@@ -100,9 +100,9 @@ export default function ProductDetail() {
 const useStyles = makeStyles((c) => ({
   ingBox: { gap: spacing.sm, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, backgroundColor: c.glass, padding: spacing.md },
   ingWarn: { flexDirection: "row", gap: spacing.sm, alignItems: "center", backgroundColor: c.brandTertiary, borderRadius: radius.md, padding: spacing.sm },
-  ingRow: { flexDirection: "row", alignItems: "center", gap: spacing.md, borderTopWidth: 1, borderTopColor: c.divider, paddingTop: spacing.sm, minHeight: 56 },
+  ingRow: { flexDirection: "row", alignItems: "center", gap: spacing.md, borderTopWidth: 1, borderTopColor: c.divider, paddingTop: spacing.sm, minHeight: 48 },
   root: { flex: 1, backgroundColor: c.surface },
-  hero: { height: 440, backgroundColor: c.surfaceTertiary },
+  hero: { height: 280, backgroundColor: c.surfaceTertiary },
   fill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   body: { padding: spacing.xl, gap: spacing.md },
   meta: { flexDirection: "row", alignItems: "baseline", gap: spacing.md },
@@ -111,6 +111,6 @@ const useStyles = makeStyles((c) => ({
   pickup: { flexDirection: "row", gap: spacing.sm, alignItems: "flex-start" },
   back: { position: "absolute", left: spacing.lg },
   sticky: { position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", gap: spacing.md, alignItems: "center", paddingHorizontal: spacing.xl, paddingTop: spacing.md, backgroundColor: c.surfaceSecondary, borderTopWidth: 1, borderTopColor: c.border },
-  qty: { flexDirection: "row", alignItems: "center", gap: spacing.md, borderWidth: 1, borderColor: c.border, borderRadius: radius.pill, paddingHorizontal: spacing.xs, height: 50 },
+  qty: { flexDirection: "row", alignItems: "center", gap: spacing.md, borderWidth: 1, borderColor: c.border, borderRadius: radius.md, paddingHorizontal: spacing.xs, height: 44 },
   qtyBtn: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
 }));

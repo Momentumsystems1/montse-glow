@@ -33,8 +33,8 @@ export default function Tratamientos() {
         <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xxl, gap: spacing.lg }}>
           <View style={styles.padH}>
             <Eyebrow>Nuestra carta</Eyebrow>
-            <Display size={34}>Tratamientos</Display>
-            <Display size={34} italic style={{ color: colors.brand, marginTop: -8 }}>de cabina</Display>
+            <Display size={26}>Tratamientos</Display>
+            <Display size={26} italic style={{ color: colors.brand, marginTop: -6 }}>de cabina</Display>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cats}>
             {cats.map((c) => {
@@ -81,9 +81,9 @@ const useStyles = makeStyles((c) => ({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingBottom: spacing.sm },
   padH: { paddingHorizontal: spacing.xl },
   cats: { paddingHorizontal: spacing.xl, gap: spacing.md },
-  cat: { width: 150, height: 190, borderRadius: radius.lg, overflow: "hidden", justifyContent: "flex-end", padding: spacing.md, backgroundColor: c.surfaceTertiary, borderWidth: 2, borderColor: c.surface },
+  cat: { width: 112, height: 108, borderRadius: radius.lg, overflow: "hidden", justifyContent: "flex-end", padding: spacing.md, backgroundColor: c.surfaceTertiary, borderWidth: 2, borderColor: c.surface },
   catOn: { borderColor: c.borderStrong },
-  card: { flexDirection: "row", alignItems: "center", gap: spacing.lg, ...glassCard(c), borderRadius: radius.lg, padding: spacing.md },
-  img: { width: 104, height: 120, borderRadius: radius.md, backgroundColor: c.surfaceTertiary },
+  card: { flexDirection: "row", alignItems: "center", gap: spacing.md, ...glassCard(c), borderRadius: radius.lg, padding: spacing.sm },
+  img: { width: 68, height: 72, borderRadius: radius.md, backgroundColor: c.surfaceTertiary },
   meta: { flexDirection: "row", alignItems: "center", gap: 6 },
 }));

@@ -38,14 +38,14 @@ export function ClubPanel() {
   };
 
   return (
-    <View style={{ gap: spacing.xl }} testID="club-panel">
+    <View style={{ gap: spacing.md }} testID="club-panel">
       <HeroCard style={styles.wallet} testID="loyalty-wallet">
         <View style={styles.rowBetween}>
           <Body size={12} weight="600" style={{ color: colors.brandSecondary, letterSpacing: 1.6 }}>CLUB · NIVEL {String(L?.tier ?? "Esencia").toUpperCase()}</Body>
           <Feather name="award" size={18} color={colors.brandSecondary} />
         </View>
         <View style={{ flexDirection: "row", alignItems: "flex-end", gap: spacing.sm }}>
-          <Counter size={56} value={pts} style={{ color: colors.brandSecondary }} testID="loyalty-points" />
+          <Counter size={40} value={pts} style={{ color: colors.brandSecondary }} testID="loyalty-points" />
           <Body style={{ color: colors.inverseMuted, marginBottom: 14 }}>puntos</Body>
         </View>
         <Progress value={pts / goal} track={colors.sheen} />
@@ -94,7 +94,7 @@ export function ClubPanel() {
 
 const useStyles = makeStyles((c) => ({
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  wallet: { padding: spacing.xl, gap: spacing.xs },
+  wallet: { padding: spacing.lg, gap: spacing.xs },
   how: { flexDirection: "row", gap: spacing.sm },
   howItem: { flex: 1, alignItems: "center", gap: 4, ...glassCard(c), borderRadius: radius.lg, padding: spacing.md },
   coupon: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.glass, borderRadius: radius.lg, borderWidth: 1, borderColor: c.borderStrong, borderStyle: "dashed", padding: spacing.lg },

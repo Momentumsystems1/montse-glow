@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useQueryClient } from "@tanstack/react-query";
 import { Appointment, Service, Slot, Staff, api } from "@/src/api";
+import { getChosenStaff, setChosenStaff } from "@/src/chosen-staff";
 import { useApi } from "@/src/use-api";
 import { todayIso } from "@/src/brand";
 import { Availability, MonthCalendar } from "@/src/components/calendar";
@@ -39,7 +40,10 @@ export default function Reservar() {
   const names = picked.map((p) => p.name).join(" + ");
   const [waiting, setWaiting] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [staffId, setStaffId] = useState<string | null>(params.staff || null);
+  const [staffId, setStaffId] = useState<string | null>(params.staff || getChosenStaff());
+  // La clienta ya eligió con quién tratarse: no se le vuelve a preguntar
+  const [locked, setLocked] = useState(!!staffId);
+  const lockedStaff = locked ? (staffQ.data || []).find((s) => s.id === staffId) : undefined;
   const now = useMemo(() => new Date(), []);
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() + 1 });
   const [day, setDay] = useState<string | null>(null);
@@ -70,6 +74,16 @@ export default function Reservar() {
   const month = useApi<Availability>(service ? `/visit/month?service_ids=${ids}&month=${monthKey}${staffQS}` : null);
   const slots = useApi<Slot[]>(service && day ? `/visit/slots?service_ids=${ids}&date=${day}${staffQS}` : null);
   const staffForCat = (staffQ.data || []).filter((s) => service && s.categories.includes(service.category));
+  useEffect(() => {
+    if (locked && service && staffQ.data && !staffQ.data.some((s) => s.id === staffId && s.categories.includes(service.category))) {
+      toast(`${lockedStaff?.name || "Tu profesional"} no realiza este tratamiento. Elige con quién quieres hacerlo.`);
+      setLocked(false);
+      setStaffId(null);
+    }
+  }, [locked, service, staffQ.data, staffId, lockedStaff, toast]);
+  useEffect(() => {
+    if (lockedStaff && !lockedStaff.categories.includes(cat)) setCat(lockedStaff.categories[0]);
+  }, [lockedStaff, cat]);
   const am = (slots.data || []).filter((s) => s.start < "14:00");
   const pm = (slots.data || []).filter((s) => s.start >= "14:00");
 
@@ -134,7 +148,6 @@ export default function Reservar() {
     }
   };
   const toggleService = (s: Service) => {
-    setStaffId(null);
     setSel(null);
     setDay(null);
     setPicked((cur) => (cur.some((x) => x.id === s.id) ? cur.filter((x) => x.id !== s.id) : cur.length >= 3 ? cur : [...cur, s]));
@@ -145,7 +158,7 @@ export default function Reservar() {
       <View style={[styles.root, { justifyContent: "center", paddingTop: insets.top, paddingBottom: insets.bottom + spacing.xl }]} testID="booking-success">
         <Animated.View entering={FadeIn.duration(600)} style={{ alignItems: "center", gap: spacing.md, padding: spacing.xl }}>
           <View style={styles.doneIcon}><Feather name="check" size={32} color={colors.onBrandPrimary} /></View>
-          <Display size={34} style={{ textAlign: "center" }}>{params.reschedule ? "Cambio solicitado" : "Solicitud enviada"}</Display>
+          <Display size={26} style={{ textAlign: "center" }}>{params.reschedule ? "Cambio solicitado" : "Solicitud enviada"}</Display>
           <View style={styles.summary}>
             <Body size={16} weight="600">{done.service_name}</Body>
             <Body muted>{fmtLong(done.date)} · {done.start} h</Body>
@@ -198,7 +211,7 @@ export default function Reservar() {
       {step === 1 && (
         <View style={{ flex: 1 }}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow} contentContainerStyle={styles.chipContent}>
-            {CATS.map((c) => <Chip key={c} testID={`booking-category-${c}`} label={c} selected={cat === c} onPress={() => setCat(c)} />)}
+            {CATS.filter((c) => !lockedStaff || lockedStaff.categories.includes(c)).map((c) => <Chip key={c} testID={`booking-category-${c}`} label={c} selected={cat === c} onPress={() => setCat(c)} />)}
           </ScrollView>
           {services.isLoading ? <Loading /> : (
             <ScrollView contentContainerStyle={{ padding: spacing.xl, paddingTop: 0, gap: spacing.md, paddingBottom: spacing.xl }}>
@@ -208,8 +221,8 @@ export default function Reservar() {
                   <PressableScale testID={`booking-service-${s.id}`} onPress={() => toggleService(s)} style={[styles.service, picked.some((x) => x.id === s.id) && styles.serviceOn]}>
                     <Image source={{ uri: s.image }} style={styles.serviceImg} contentFit="cover" transition={300} />
                     <View style={{ flex: 1, gap: 4 }}>
-                      <Display size={20}>{s.name}</Display>
-                      <Body size={13} muted numberOfLines={2}>{s.description}</Body>
+                      <Display size={18}>{s.name}</Display>
+                      <Body size={12} muted numberOfLines={1}>{s.description}</Body>
                       <View style={styles.meta}>
                         <Feather name="clock" size={12} color={colors.muted} />
                         <Body size={12} muted>{s.duration} min</Body>
@@ -236,7 +249,7 @@ export default function Reservar() {
 
       {step === 2 && service && (
         <>
-          <ScrollView contentContainerStyle={{ paddingBottom: spacing.xl, gap: spacing.xl, paddingTop: spacing.lg }} showsVerticalScrollIndicator={false}>
+          <ScrollView contentContainerStyle={{ paddingBottom: spacing.xl, gap: spacing.lg, paddingTop: spacing.md }} showsVerticalScrollIndicator={false}>
             <View style={[styles.padH, styles.chosen]}>
               <View style={{ flex: 1 }}>
                 <Display size={22}>{names}</Display>
@@ -244,21 +257,29 @@ export default function Reservar() {
               </View>
             </View>
 
+            {lockedStaff ? (
+              <View style={[styles.padH, styles.lockedStaff]} testID="booking-staff-locked">
+                <Avatar name={lockedStaff.name} size={32} />
+                <Body size={14} weight="600" style={{ flex: 1 }}>Con {lockedStaff.name}</Body>
+                <PressableScale testID="booking-staff-change" onPress={() => setLocked(false)} style={styles.lockedChange}><Body size={12} weight="600" style={{ color: colors.brand }}>Cambiar</Body></PressableScale>
+              </View>
+            ) : (
             <View style={{ gap: spacing.sm }}>
               <Eyebrow style={styles.padH}>¿Con quién?</Eyebrow>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
-                <PressableScale testID="booking-staff-any" onPress={() => { setStaffId(null); setSel(null); }} style={[styles.staff, !staffId && styles.staffOn]}>
+                <PressableScale testID="booking-staff-any" onPress={() => { setStaffId(null); setChosenStaff(null); setSel(null); }} style={[styles.staff, !staffId && styles.staffOn]}>
                   <View style={styles.anyIcon}><Feather name="users" size={18} color={colors.onSurface} /></View>
                   <Body size={13} weight="600">Sin preferencia</Body>
                 </PressableScale>
                 {staffForCat.map((s) => (
-                  <PressableScale key={s.id} testID={`booking-staff-${s.id}`} onPress={() => { setStaffId(s.id); setSel(null); }} style={[styles.staff, staffId === s.id && styles.staffOn]}>
-                    <Avatar name={s.name} size={44} />
+                  <PressableScale key={s.id} testID={`booking-staff-${s.id}`} onPress={() => { setStaffId(s.id); setChosenStaff(s.id); setSel(null); }} style={[styles.staff, staffId === s.id && styles.staffOn]}>
+                    <Avatar name={s.name} size={34} />
                     <Body size={13} weight="600">{s.name}</Body>
                   </PressableScale>
                 ))}
               </ScrollView>
             </View>
+            )}
 
             <View style={{ gap: spacing.sm }}>
               <View style={[styles.padH, styles.groupHead]}>
@@ -273,7 +294,7 @@ export default function Reservar() {
                     return (
                       <PressableScale key={`${s.date}-${s.start}-${s.staff_id}`} testID={`suggested-slot-${s.date}-${s.start}`} onPress={() => pickSuggested(s)} style={[styles.suggest, active && styles.suggestSel]}>
                         <Body size={12} weight="600" style={{ color: active ? colors.brandSecondary : colors.onBrandTertiary }}>{fmtDate(s.date!).toUpperCase()}</Body>
-                        <Display size={30} style={{ color: active ? colors.onSurfaceInverse : colors.onSurface }}>{s.start}</Display>
+                        <Display size={24} style={{ color: active ? colors.onSurfaceInverse : colors.onSurface }}>{s.start}</Display>
                         <Body size={12} style={{ color: active ? colors.inverseMuted : colors.muted }}>con {s.staff_name}</Body>
                       </PressableScale>
                     );
@@ -330,7 +351,7 @@ export default function Reservar() {
           <KeyboardAwareScrollView bottomOffset={100} contentContainerStyle={{ padding: spacing.xl, gap: spacing.xl }} keyboardShouldPersistTaps="handled">
             <View style={styles.confirm} testID="booking-summary">
               <Eyebrow style={{ color: colors.brandSecondary }}>{params.reschedule ? "Nueva fecha" : "Tu cita"}</Eyebrow>
-              <Display size={30} style={{ color: colors.onSurfaceInverse }}>{names}</Display>
+              <Display size={24} style={{ color: colors.onSurfaceInverse }}>{names}</Display>
               {(sel.parts || []).length > 1 ? sel.parts!.map((pt) => (
                 <Body key={pt.service_id} size={13} style={{ color: colors.inverseMuted }}>{pt.start} · {pt.service_name} con {pt.staff_name}</Body>
               )) : null}
@@ -376,33 +397,35 @@ const useStyles = makeStyles((c) => ({
   steps: { flexDirection: "row", gap: 6, paddingHorizontal: spacing.xl },
   stepBar: { flex: 1, height: 3, borderRadius: 2, backgroundColor: c.divider },
   stepOn: { backgroundColor: c.brandPrimary },
-  chipRow: { height: 64, flexGrow: 0, flexShrink: 0 },
-  chipContent: { gap: spacing.sm, paddingHorizontal: spacing.xl, alignItems: "center", height: 64 },
-  service: { flexDirection: "row", alignItems: "center", gap: spacing.md, ...glassCard(c), borderRadius: radius.lg, padding: spacing.md, borderWidth: 1.5, borderColor: c.surfaceSecondary },
-  serviceImg: { width: 84, height: 104, borderRadius: radius.md, backgroundColor: c.surfaceTertiary },
+  chipRow: { height: 48, flexGrow: 0, flexShrink: 0 },
+  chipContent: { gap: spacing.sm, paddingHorizontal: spacing.xl, alignItems: "center", height: 48 },
+  service: { flexDirection: "row", alignItems: "center", gap: spacing.md, ...glassCard(c), borderRadius: radius.lg, padding: spacing.sm, borderWidth: 1.5, borderColor: c.surfaceSecondary },
+  serviceImg: { width: 60, height: 64, borderRadius: radius.md, backgroundColor: c.surfaceTertiary },
   serviceOn: { borderWidth: 1.5, borderColor: c.borderStrong, backgroundColor: c.brandTertiary },
   wait: { flexDirection: "row", alignItems: "center", gap: spacing.md, borderWidth: 1, borderColor: c.borderStrong, borderRadius: radius.lg, padding: spacing.lg },
   meta: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 },
   padH: { paddingHorizontal: spacing.xl },
   chosen: { flexDirection: "row", alignItems: "center" },
   hList: { paddingHorizontal: spacing.xl, gap: spacing.sm, paddingVertical: spacing.xs },
-  staff: { alignItems: "center", gap: spacing.sm, width: 104, paddingVertical: spacing.md, borderRadius: radius.lg, ...glassCard(c), borderWidth: 1.5, borderColor: c.surfaceSecondary },
+  lockedStaff: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  lockedChange: { minHeight: 44, justifyContent: "center", paddingHorizontal: spacing.sm },
+  staff: { alignItems: "center", gap: 4, width: 92, paddingVertical: spacing.sm, borderRadius: radius.lg, ...glassCard(c), borderWidth: 1.5, borderColor: c.surfaceSecondary },
   staffOn: { borderColor: c.onSurface, backgroundColor: c.surface },
   anyIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.surface, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: c.border },
   groupHead: { flexDirection: "row", alignItems: "center", gap: 6 },
-  suggest: { width: 132, borderRadius: radius.lg, backgroundColor: c.brandTertiary, padding: spacing.lg, gap: 2, borderWidth: 1, borderColor: c.borderStrong },
+  suggest: { width: 116, borderRadius: radius.lg, backgroundColor: c.brandTertiary, padding: spacing.md, gap: 2, borderWidth: 1, borderColor: c.borderStrong },
   suggestSel: { backgroundColor: c.surfaceInverse, borderColor: c.surfaceInverse },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  slot: { width: "23%", height: 52, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },
+  slot: { width: "23%", height: 44, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },
   slotOpt: { borderColor: c.borderStrong, backgroundColor: c.brandTertiary },
   slotSel: { backgroundColor: c.surfaceInverse, borderColor: c.surfaceInverse },
   legendBox: { width: 14, height: 14, borderRadius: 4, backgroundColor: c.brandTertiary, borderWidth: 1, borderColor: c.borderStrong },
   sticky: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingHorizontal: spacing.xl, paddingTop: spacing.md, backgroundColor: c.surface, borderTopWidth: 1, borderTopColor: c.divider },
-  confirm: { backgroundColor: c.surfaceInverse, borderRadius: 24, padding: spacing.xl, gap: spacing.md },
+  confirm: { backgroundColor: c.surfaceInverse, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
   confirmLine: { height: 1, backgroundColor: c.sheen },
   confirmRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   bonus: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.brandTertiary, borderRadius: radius.lg, padding: spacing.lg },
   summary: { alignItems: "center", gap: 2, ...glassCard(c), borderRadius: radius.lg, padding: spacing.xl, alignSelf: "stretch" },
-  doneIcon: { width: 76, height: 76, borderRadius: 38, backgroundColor: c.brandPrimary, alignItems: "center", justifyContent: "center" },
+  doneIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: c.brandPrimary, alignItems: "center", justifyContent: "center" },
 }));

@@ -47,7 +47,7 @@ export function RutinaPanel({ data }: { data: MiPiel }) {
     <View style={{ gap: spacing.sm }}>
       <View style={styles.secHead}>
         <Feather name={icon} size={18} color={colors.brand} />
-        <Display size={24}>{title}</Display>
+        <Display size={20}>{title}</Display>
         <Body size={12} muted style={{ marginLeft: "auto" }}>{steps.filter((s) => r.done.includes(s.id)).length}/{steps.length}</Body>
       </View>
       {steps.map((s, i) => {
@@ -75,10 +75,10 @@ export function RutinaPanel({ data }: { data: MiPiel }) {
   );
 
   return (
-    <View style={{ gap: spacing.xl }} testID="routine-panel">
+    <View style={{ gap: spacing.md }} testID="routine-panel">
       <HeroCard style={styles.streak}>
         <View style={{ gap: 2 }}>
-          <Counter size={38} value={r.streak} style={{ color: colors.brandSecondary }} testID="routine-streak" />
+          <Counter size={28} value={r.streak} style={{ color: colors.brandSecondary }} testID="routine-streak" />
           <Body size={12} style={{ color: colors.inverseMuted }}>{r.streak === 1 ? "día seguido" : "días seguidos"}</Body>
         </View>
         <View style={styles.week}>
@@ -110,14 +110,14 @@ export function RutinaPanel({ data }: { data: MiPiel }) {
 }
 
 const useStyles = makeStyles((c) => ({
-  streak: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: spacing.xl },
+  streak: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
   week: { flexDirection: "row", gap: spacing.sm },
   weekDot: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: c.inverseMuted, alignItems: "center", justifyContent: "center" },
   secHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginBottom: spacing.xs },
-  step: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 72, padding: spacing.md, borderRadius: radius.lg, ...glassCard(c) },
+  step: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 56, padding: spacing.sm, borderRadius: radius.lg, ...glassCard(c) },
   stepOn: { backgroundColor: c.brandTertiary, borderColor: c.borderStrong },
   check: { width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, borderColor: c.border, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },
   checkOn: { backgroundColor: c.brandPrimary, borderColor: c.brandPrimary },
-  thumb: { width: 48, height: 56, borderRadius: radius.sm, backgroundColor: c.surface },
+  thumb: { width: 38, height: 40, borderRadius: radius.sm, backgroundColor: c.surface },
   cta: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, borderWidth: 1, borderColor: c.borderStrong },
 }));

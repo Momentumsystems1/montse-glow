@@ -32,7 +32,7 @@ export function ConsejosPanel({ data }: { data: MiPiel }) {
     <View style={{ gap: spacing.lg }} testID="advice-panel">
       <View style={styles.cta}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Display size={24}>¿Una duda sobre tu piel?</Display>
+          <Display size={20}>¿Una duda sobre tu piel?</Display>
           <Body size={13} muted>Pregunta a Ona. Montse revisa cada respuesta.</Body>
         </View>
         <Button testID="advice-new-button" title="Hablar con Ona" onPress={() => router.push("/asesora")} style={{ minHeight: 46, paddingHorizontal: spacing.lg }} />
@@ -91,8 +91,8 @@ export function ConsejosPanel({ data }: { data: MiPiel }) {
 }
 
 const useStyles = makeStyles((c) => ({
-  cta: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.brandTertiary, borderRadius: 24, padding: spacing.xl },
-  empty: { alignItems: "center", gap: spacing.md, padding: spacing.xl, ...glassCard(c), borderRadius: radius.lg },
+  cta: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.brandTertiary, borderRadius: radius.lg, padding: spacing.lg },
+  empty: { alignItems: "center", gap: spacing.sm, padding: spacing.lg, ...glassCard(c), borderRadius: radius.lg },
   card: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
   rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   verified: { flexDirection: "row", alignItems: "center", gap: 6 },

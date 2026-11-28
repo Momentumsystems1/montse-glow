@@ -40,7 +40,7 @@ export default function MiPielScreen() {
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <View style={{ flex: 1 }}>
           <Eyebrow>El espacio de {user?.name?.split(" ")[0]}</Eyebrow>
-          <Display size={36}>Mi piel</Display>
+          <Display size={28}>Mi piel</Display>
         </View>
         <IconButton testID="mi-piel-account-button" name="user" onPress={() => router.push("/cuenta")} />
       </View>
@@ -55,7 +55,7 @@ export default function MiPielScreen() {
         <ErrorState onRetry={() => q.refetch()} />
       ) : (
         <ScrollView
-          contentContainerStyle={{ padding: spacing.xl, paddingTop: spacing.sm, gap: spacing.xl, paddingBottom: bottomChrome }}
+          contentContainerStyle={{ padding: spacing.xl, paddingTop: spacing.sm, gap: spacing.lg, paddingBottom: bottomChrome }}
           refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} tintColor={colors.brand} />}
           showsVerticalScrollIndicator={false}
         >
@@ -103,12 +103,12 @@ export default function MiPielScreen() {
 const useStyles = makeStyles((c) => ({
   root: { flex: 1 },
   header: { flexDirection: "row", alignItems: "flex-end", paddingHorizontal: spacing.xl },
-  chipRow: { height: 60, flexGrow: 0, flexShrink: 0 },
-  chipContent: { gap: spacing.sm, paddingHorizontal: spacing.xl, alignItems: "center", height: 60 },
-  profile: { gap: spacing.md, borderRadius: radius.lg, ...glassCard(c), padding: spacing.lg },
+  chipRow: { height: 48, flexGrow: 0, flexShrink: 0 },
+  chipContent: { gap: spacing.sm, paddingHorizontal: spacing.xl, alignItems: "center", height: 48 },
+  profile: { gap: spacing.sm, borderRadius: radius.lg, ...glassCard(c), padding: spacing.md },
   profileTop: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   profileBtns: { flexDirection: "row", gap: spacing.sm },
-  smallBtn: { flex: 1, minHeight: 46, paddingHorizontal: spacing.md },
+  smallBtn: { flex: 1, minHeight: 44, paddingHorizontal: spacing.md },
   scanLink: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 44, borderTopWidth: 1, borderTopColor: c.divider, paddingTop: spacing.sm },
-  profileIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: c.brandTertiary, alignItems: "center", justifyContent: "center" },
+  profileIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: c.brandTertiary, alignItems: "center", justifyContent: "center" },
 }));

@@ -34,7 +34,7 @@ export function DiarioPanel({ data }: { data: MiPiel }) {
     <View style={{ gap: spacing.lg }} testID="diary-panel">
       <View style={styles.intro}>
         <View style={{ flex: 1 }}>
-          <Display size={24}>Mi diario de piel</Display>
+          <Display size={20}>Mi diario de piel</Display>
           <Body size={13} muted>Guarda una foto cada semana y observa tu evolución.</Body>
         </View>
       </View>
@@ -74,8 +74,8 @@ export function DiarioPanel({ data }: { data: MiPiel }) {
 
 const useStyles = makeStyles((c) => ({
   intro: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  empty: { alignItems: "center", gap: spacing.md, padding: spacing.xl, ...glassCard(c), borderRadius: radius.lg },
-  emptyIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },
+  empty: { alignItems: "center", gap: spacing.sm, padding: spacing.lg, ...glassCard(c), borderRadius: radius.lg },
+  emptyIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
   card: { ...glassCard(c), borderRadius: radius.lg, overflow: "hidden" },
   noPhoto: { alignItems: "center", justifyContent: "center", backgroundColor: c.brandTertiary },

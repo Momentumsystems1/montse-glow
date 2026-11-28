@@ -45,7 +45,7 @@ export default function Tratamiento() {
             <View style={styles.body}>
               <View>
                 <Eyebrow>{s.category}</Eyebrow>
-                <Display size={34} testID="treatment-name">{s.name}</Display>
+                <Display size={28} testID="treatment-name">{s.name}</Display>
               </View>
               <View style={styles.stats}>
                 <View style={styles.stat}><Body size={11} muted style={styles.caps}>DURACIÓN</Body><Display size={22}>{s.duration} min</Display></View>
@@ -76,8 +76,8 @@ export default function Tratamiento() {
 const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.surface },
   back: { position: "absolute", left: spacing.xl },
-  hero: { height: 320, backgroundColor: c.surfaceSecondary },
-  body: { paddingHorizontal: spacing.xl, gap: spacing.xl, marginTop: -spacing.xl },
+  hero: { height: 220, backgroundColor: c.surfaceSecondary },
+  body: { paddingHorizontal: spacing.xl, gap: spacing.lg, marginTop: -spacing.xl },
   stats: { flexDirection: "row", gap: spacing.sm },
   stat: { flex: 1, ...glassCard(c), borderRadius: radius.lg, padding: spacing.md, gap: 4 },
   caps: { letterSpacing: 1 },

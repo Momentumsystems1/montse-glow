@@ -65,3 +65,5 @@ App móvil (Expo + FastAPI + MongoDB) para el centro Montse Jiménez Estética: 
 - Trayecto: geocodificación prioriza Barcelona cuando la dirección no indica ciudad (antes "Paseo de Gracia" resolvía en Salamanca → 884 km).
 - Pendiente: 12 errores TypeScript antiguos (tipos de theme.ts / FlatList), no afectan a la ejecución.
 - Ona con estados en la conversación (asesora.tsx → mood): listen (turquesa, ondas hacia dentro al escribir), think (violeta, remolino mientras se envía), alive (magenta, late como una voz 3,5 s al responder). Capas de color con fundido en ona.tsx.
+- Profesional elegida persistente (src/chosen-staff.ts): si la clienta elige esteticista en Inicio, /reservar no vuelve a preguntar "¿Con quién?" (fila "Con X · Cambiar"), también entrando desde el catálogo de tratamientos. Solo pregunta si esa profesional no hace el tratamiento.
+- Compactación global: spacing/radius reducidos en theme.ts, tarjeta de socia más baja, fotos y contenedores más pequeños en Inicio, Citas, Mi piel, Tienda, Tratamientos, Reservar, fichas de producto y tratamiento, calendarios.

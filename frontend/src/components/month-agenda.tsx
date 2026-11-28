@@ -26,7 +26,7 @@ export function MonthAgenda({ appts }: { appts: Appointment[] }) {
   return (
     <View style={styles.card} testID="month-agenda">
       <View style={styles.head}>
-        <Display size={20} style={{ textTransform: "capitalize" }}>{LONG_MONTHS[first.getMonth()]} {first.getFullYear()}</Display>
+        <Display size={18} style={{ textTransform: "capitalize" }}>{LONG_MONTHS[first.getMonth()]} {first.getFullYear()}</Display>
         <View style={styles.row}>
           <PressableScale testID="month-today" onPress={() => { setOffset(0); setSel(today); }} style={styles.today}><Body size={12} weight="600">Hoy</Body></PressableScale>
           <PressableScale testID="month-prev" onPress={() => setOffset(offset - 1)} style={styles.nav}><Feather name="chevron-left" size={16} color={colors.onSurface} /></PressableScale>
@@ -43,8 +43,8 @@ export function MonthAgenda({ appts }: { appts: Appointment[] }) {
             return (
               <PressableScale key={iso} testID={`month-day-${iso}`} onPress={() => setSel(iso)} style={[styles.cell, on && styles.cellOn]}>
                 <View style={[styles.num, iso === today && styles.numToday]}><Body size={12} weight={iso === today ? "700" : "500"} style={{ color: iso === today ? colors.onSurfaceInverse : colors.onSurface }}>{Number(iso.slice(8))}</Body></View>
-                {ev.slice(0, 2).map((a) => <View key={a.id} style={[styles.ev, { backgroundColor: tone(a) }]}><Body size={8} weight="700" numberOfLines={1} style={{ color: a.status === "pending" ? colors.onBrandPrimary : colors.onSurfaceInverse }}>{a.start}</Body></View>)}
-                {ev.length > 2 ? <Body size={8} muted>+{ev.length - 2}</Body> : null}
+                {ev.slice(0, 1).map((a) => <View key={a.id} style={[styles.ev, { backgroundColor: tone(a) }]}><Body size={8} weight="700" numberOfLines={1} style={{ color: a.status === "pending" ? colors.onBrandPrimary : colors.onSurfaceInverse }}>{a.start}</Body></View>)}
+                {ev.length > 1 ? <Body size={8} muted>+{ev.length - 1}</Body> : null}
               </PressableScale>
             );
           })}
@@ -75,7 +75,7 @@ const useStyles = makeStyles((c) => ({
   nav: { width: 32, height: 32, borderRadius: 10, borderWidth: 1, borderColor: c.border, alignItems: "center", justifyContent: "center" },
   week: { flexDirection: "row" },
   wd: { flex: 1, textAlign: "center" },
-  cell: { flex: 1, minHeight: 54, alignItems: "center", gap: 2, paddingVertical: 3, borderTopWidth: 1, borderTopColor: c.divider, borderRadius: 8 },
+  cell: { flex: 1, minHeight: 40, alignItems: "center", gap: 2, paddingVertical: 3, borderTopWidth: 1, borderTopColor: c.divider, borderRadius: 8 },
   cellOn: { backgroundColor: c.brandTertiary },
   num: { width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center" },
   numToday: { backgroundColor: c.surfaceInverse },

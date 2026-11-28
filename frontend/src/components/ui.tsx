@@ -229,16 +229,16 @@ export function isoLocal(d: Date) {
 export { DAYS, MONTHS };
 
 const useStyles = makeStyles((c) => ({
-  btn: { minHeight: 46, borderRadius: 12, overflow: "hidden", paddingHorizontal: spacing.md, alignItems: "center", justifyContent: "center" },
+  btn: { minHeight: 44, borderRadius: 12, overflow: "hidden", paddingHorizontal: spacing.md, alignItems: "center", justifyContent: "center" },
   btnBorder: { ...glassCard(c), borderColor: c.borderStrong },
   btnShadow: { boxShadow: `0 8px 18px ${c.shadow}` },
   btnRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, maxWidth: "100%" },
   btnText: { flexShrink: 1, fontFamily: fonts.text, fontSize: 14, lineHeight: 18, fontWeight: "600", letterSpacing: 0.2, textAlign: "center" },
-  chip: { height: 36, flexShrink: 0, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, borderRadius: 10, backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder },
+  chip: { height: 32, flexShrink: 0, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, borderRadius: 10, backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder },
   chipSel: { backgroundColor: c.surfaceInverse, borderColor: c.surfaceInverse },
   chipText: { fontFamily: fonts.text, fontSize: 13, color: c.onSurfaceTertiary, fontWeight: "500" },
   label: { fontFamily: fonts.text, fontSize: 12, color: c.muted, letterSpacing: 0.4 },
-  input: { minHeight: 50, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSecondary, paddingHorizontal: spacing.lg, fontFamily: fonts.text, fontSize: 15, color: c.onSurface },
+  input: { minHeight: 46, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSecondary, paddingHorizontal: spacing.lg, fontFamily: fonts.text, fontSize: 15, color: c.onSurface },
   iconBtn: { width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", ...glassCard(c) },
   badge: { position: "absolute", top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: c.brandPrimary, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
   badgeText: { color: c.onBrandPrimary, fontSize: 10, fontWeight: "700", fontFamily: fonts.text },

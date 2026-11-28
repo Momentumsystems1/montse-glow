@@ -6,7 +6,7 @@ import Feather from "@/src/components/icon";
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { fonts, materials } from "@/src/theme";
 
-const RATIO = 1.586;
+const RATIO = 2.05;
 type Props = { name: string; points: number; tier: string; since?: string; testID?: string; treatments?: { id: string; service_name: string; date: string }[]; promos?: number; onPromos?: () => void };
 
 export function MemberCard({ name, points, tier, since, testID, treatments = [], promos = 0, onPromos }: Props) {
@@ -27,7 +27,7 @@ export function MemberCard({ name, points, tier, since, testID, treatments = [],
   const rear = useAnimatedStyle(() => ({ transform: [{ perspective: 1000 }, { rotateY: `${rot.value + 180}deg` }], opacity: rot.value >= 90 ? 1 : 0 }));
   const glare = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(shine.value, [0, 1], [-w, w * 1.2]) }, { rotate: "20deg" }] }));
   const emboss = { textShadowColor: m.emboss, textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 0.5 };
-  const face = [styles.face, { width: w, height: h, borderColor: m.edgeLight, boxShadow: `0 16px 30px ${m.shadow}, 0 2px 5px ${m.shadow}` }];
+  const face = [styles.face, { width: w, height: h, borderColor: m.edgeLight, boxShadow: `0 8px 16px ${m.shadow}, 0 2px 5px ${m.shadow}` }];
   const base = (
     <>
       <LinearGradient colors={m.base as any} locations={[0, 0.28, 0.5, 0.76, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
@@ -35,7 +35,7 @@ export function MemberCard({ name, points, tier, since, testID, treatments = [],
     </>
   );
   return (
-    <Pressable onLayout={(e) => setW(e.nativeEvent.layout.width)} onPress={flip} style={{ height: h || 200 }} testID={testID} accessibilityLabel="Tarjeta de socia. Toca para girarla">
+    <Pressable onLayout={(e) => setW(e.nativeEvent.layout.width)} onPress={flip} style={{ height: h || 170 }} testID={testID} accessibilityLabel="Tarjeta de socia. Toca para girarla">
       {w ? (
         <>
           <Animated.View style={[face, front]} pointerEvents={back ? "none" : "auto"}>
@@ -90,14 +90,14 @@ export function MemberCard({ name, points, tier, since, testID, treatments = [],
 const styles = StyleSheet.create({
   face: { borderRadius: 18, overflow: "hidden", borderWidth: 1.5 },
   rear: { position: "absolute", left: 0, top: 0 },
-  content: { flex: 1, padding: 18, justifyContent: "space-between" },
+  content: { flex: 1, padding: 14, justifyContent: "space-between" },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 },
   brand: { fontFamily: fonts.text, fontSize: 11, letterSpacing: 3.2, fontWeight: "600" },
   sub: { fontFamily: fonts.text, fontSize: 8.5, letterSpacing: 1.8, marginTop: 2 },
   tier: { flexDirection: "row", alignItems: "center", gap: 5 },
-  tierText: { fontFamily: fonts.displayItalic, fontSize: 24, lineHeight: 26 },
-  points: { fontFamily: fonts.displaySemi, fontSize: 22, letterSpacing: -0.4 },
-  name: { fontFamily: fonts.displaySemi, fontSize: 34, lineHeight: 40, letterSpacing: -0.6 },
+  tierText: { fontFamily: fonts.displayItalic, fontSize: 20, lineHeight: 22 },
+  points: { fontFamily: fonts.displaySemi, fontSize: 18, letterSpacing: -0.4 },
+  name: { fontFamily: fonts.displaySemi, fontSize: 26, lineHeight: 30, letterSpacing: -0.6 },
   line: { fontFamily: fonts.text, fontSize: 13, lineHeight: 18 },
-  promo: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, minHeight: 36 },
+  promo: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, minHeight: 32 },
 });
