@@ -14,6 +14,7 @@ import { queryClient } from "@/src/query-client";
 import { AuthProvider, useAuth } from "@/src/auth";
 import { registerForPush } from "@/src/push";
 import { trackPointer } from "@/src/components/ona";
+import { OnaAssistant } from "@/src/components/ona-assistant";
 import { storage } from "@/src/utils/storage";
 import { Body, Button, Display } from "@/src/components/ui";
 import { CartProvider } from "@/src/cart";
@@ -102,6 +103,7 @@ export default function RootLayout() {
                   <StatusBar style="dark" />
                   <PushManager />
                   {loaded ? (
+                    <View style={styles.root}>
                     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surface } }}>
                       <Stack.Screen name="reservar" options={{ presentation: "modal" }} />
                       <Stack.Screen name="carrito" options={{ presentation: "modal" }} />
@@ -110,6 +112,8 @@ export default function RootLayout() {
                       <Stack.Screen name="trayecto" options={{ presentation: "modal" }} />
                       <Stack.Screen name="analisis" options={{ presentation: "modal" }} />
                     </Stack>
+                    <OnaAssistant />
+                    </View>
                   ) : (
                     <View style={[styles.root, { backgroundColor: colors.surface }]} />
                   )}
