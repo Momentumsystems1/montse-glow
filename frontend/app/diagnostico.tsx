@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import Feather from "@react-native-vector-icons/feather";
 import Animated, { FadeInDown, FadeInRight } from "react-native-reanimated";
@@ -36,6 +36,8 @@ export default function Diagnostico() {
   const done = step === STEPS.length;
   const toggle = (list: string[], set: (v: string[]) => void, id: string) => set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
   const canNext = [!!skin, concerns.length > 0, goals.length > 0, !!sens][step] ?? true;
+  const skipToRegister = () => { quizDraft.value = null; router.push("/register"); };
+  const goLaser = () => { quizDraft.value = null; router.push("/register?next=laser"); };
 
   const finish = async () => {
     const answers = { skin_type: skin, concerns, goals, sensitivity: sens };
@@ -87,7 +89,7 @@ export default function Diagnostico() {
         {!done ? (
           <Animated.View key={step} entering={FadeInRight.duration(350)} style={{ gap: spacing.lg }}>
             <View style={{ gap: spacing.xs }}>
-              <Eyebrow>{STEPS[step].eyebrow} · Diagnóstico de piel</Eyebrow>
+              <Eyebrow>{STEPS[step].eyebrow} · Conoce tu piel</Eyebrow>
               <Display size={30}>{STEPS[step].title}</Display>
               <Display size={30} italic style={{ color: colors.brand, marginTop: -4 }}>{STEPS[step].accent}</Display>
               <Body muted>{STEPS[step].hint}</Body>
@@ -137,6 +139,18 @@ export default function Diagnostico() {
         ) : (
           <Button testID="quiz-next-button" title={step === STEPS.length - 1 ? "Ver mi perfil" : "Siguiente"} disabled={!canNext} onPress={() => setStep(step + 1)} />
         )}
+        {!user ? (
+          <View style={styles.quickActions}>
+            <Pressable testID="quiz-laser-button" accessibilityRole="button" onPress={goLaser} style={styles.quickLaser}>
+              <Feather name="zap" size={17} color={colors.brand} />
+              <Body size={14} weight="600">Depilación láser</Body>
+              <Feather name="arrow-right" size={16} color={colors.brand} />
+            </Pressable>
+            <Pressable testID="quiz-skip-register-button" accessibilityRole="button" onPress={skipToRegister} style={styles.quickSkip}>
+              <Body size={13} muted>Saltar y darme de alta</Body>
+            </Pressable>
+          </View>
+        ) : null}
       </View>
     </View>
   );
@@ -160,4 +174,7 @@ const useStyles = makeStyles((c) => ({
   tag: { backgroundColor: c.surface, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 6, borderWidth: 1, borderColor: c.border },
   benefit: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, padding: spacing.lg },
   footer: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: c.divider, backgroundColor: c.surface },
+  quickActions: { gap: spacing.sm, paddingTop: spacing.md },
+  quickLaser: { borderWidth: 1, borderColor: c.borderStrong, borderRadius: radius.lg, minHeight: 48, paddingHorizontal: spacing.lg, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm, backgroundColor: c.brandTertiary },
+  quickSkip: { alignItems: "center", minHeight: 40, justifyContent: "center" },
 }));
