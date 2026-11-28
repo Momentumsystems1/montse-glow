@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { Linking, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import Animated, { FadeInDown, FadeInRight } from "react-native-reanimated";
@@ -8,6 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/src/api";
 import { useAuth } from "@/src/auth";
 import { CONCERNS, GOALS, SENSITIVITY, SKIN_TYPES, labelOf, quizDraft } from "@/src/brand";
+import { SKIN_ASSESSMENT_REQUEST_URL } from "@/src/assessment";
 import { Body, Button, Display, Eyebrow, IconButton, PressableScale } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
 import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
@@ -49,14 +50,16 @@ export default function Diagnostico() {
       await api("/auth/me", { method: "PUT", body: answers });
       await refresh();
       qc.invalidateQueries();
-      toast("Diagnóstico guardado. Tu rutina se ha actualizado.");
-      router.replace("/(tabs)/mi-piel");
+      toast("Pre-evaluación guardada. Montse debe revisar tu piel antes de confirmar el perfil.");
+      router.replace({ pathname: "/(tabs)/mi-piel", params: { tab: "rutina" } });
     } catch (e: any) {
       toast(e.message, "error");
     } finally {
       setBusy(false);
     }
   };
+
+  const requestProfessionalAssessment = () => Linking.openURL(SKIN_ASSESSMENT_REQUEST_URL).catch(() => toast("No pudimos abrir WhatsApp. Puedes solicitar la valoración desde Contacto.", "error"));
 
   const Option = ({ id, label, desc, icon, selected, onPress, half }: { id: string; label: string; desc?: string; icon?: any; selected: boolean; onPress: () => void; half?: boolean }) => (
     <PressableScale testID={`quiz-option-${id}`} onPress={onPress} style={[styles.option, half && styles.half, selected && styles.optionOn]}>
@@ -87,7 +90,7 @@ export default function Diagnostico() {
         {!done ? (
           <Animated.View key={step} entering={FadeInRight.duration(350)} style={{ gap: spacing.lg }}>
             <View style={{ gap: spacing.xs }}>
-              <Eyebrow>{STEPS[step].eyebrow} · Diagnóstico de piel</Eyebrow>
+              <Eyebrow>{STEPS[step].eyebrow} · Pre-evaluación de piel</Eyebrow>
               <Display size={30}>{STEPS[step].title}</Display>
               <Display size={30} italic style={{ color: colors.brand, marginTop: -4 }}>{STEPS[step].accent}</Display>
               <Body muted>{STEPS[step].hint}</Body>
@@ -100,13 +103,23 @@ export default function Diagnostico() {
         ) : (
           <Animated.View entering={FadeInDown.duration(500)} style={{ gap: spacing.lg }} testID="quiz-result">
             <View style={{ gap: spacing.xs }}>
-              <Eyebrow>Tu perfil de piel</Eyebrow>
+              <Eyebrow>Resultado orientativo · pendiente de valoración</Eyebrow>
               <Display size={34}>Posible piel {labelOf(SKIN_TYPES, skin).toLowerCase()}</Display>
-              <Display size={24} italic style={{ color: colors.brand }}>con un plan pensado para ti</Display>
+              <Display size={24} italic style={{ color: colors.brand }}>Montse te ayudará a conocerla mejor</Display>
             </View>
             <View style={styles.notice} testID="quiz-disclaimer">
               <Feather name="alert-circle" size={18} color={colors.onBrandTertiary} />
-              <Body size={13} style={{ flex: 1, color: colors.onBrandTertiary }}>Es una pre-evaluación orientativa a partir de tus respuestas. No es un diagnóstico hasta que Montse la revise.</Body>
+              <Body size={13} style={{ flex: 1, color: colors.onBrandTertiary }}>Esta pre-evaluación se basa solo en tus respuestas. Montse puede valorar profesionalmente las necesidades estéticas de tu piel; cualquier diagnóstico médico corresponde a personal sanitario.</Body>
+            </View>
+            <View style={styles.assessmentCard} testID="quiz-assessment-priority">
+              <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+                <Feather name="calendar" size={21} color={colors.onBrandTertiary} />
+                <Eyebrow>Primer paso recomendado</Eyebrow>
+              </View>
+              <Display size={24}>Valoración profesional con Montse</Display>
+              <Body size={14}>Antes de elegir una rutina o tratamiento, solicita una cita presencial. Montse revisará tu piel y podrá confirmar o ajustar el perfil orientativo de la app.</Body>
+              <Button testID="quiz-request-assessment" title="Solicitar cita con Montse" icon="calendar" onPress={requestProfessionalAssessment} />
+              <Body size={11} muted>La solicitud se envía por WhatsApp. El centro te confirmará la disponibilidad.</Body>
             </View>
             <View style={styles.resultCard}>
               <Body size={12} weight="600" style={styles.caps}>QUEREMOS MEJORAR</Body>
@@ -115,7 +128,7 @@ export default function Diagnostico() {
               <View style={styles.tags}>{goals.map((g) => <View key={g} style={styles.tag}><Body size={13} weight="500">{labelOf(GOALS, g)}</Body></View>)}</View>
             </View>
             {[
-              ["sunrise", "Rutina de mañana y noche", "Pasos adaptados a tu piel con la línea Montse Jiménez."],
+              ["sunrise", "Rutina de mañana y noche", "Se personalizará cuando Montse valore tu piel."],
               ["message-circle", "Ona, tu asistente", "Responde al momento y Montse revisa cada recomendación."],
               ["gift", "50 puntos de bienvenida", "Y un regalo cada cumpleaños."],
             ].map(([icon, t, d]) => (
@@ -133,7 +146,7 @@ export default function Diagnostico() {
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
         {done ? (
-          <Button testID="quiz-finish-button" title={user ? "Guardar mi perfil" : "Crear mi espacio"} onPress={finish} loading={busy} />
+          <Button testID="quiz-finish-button" title={user ? "Guardar pre-evaluación" : "Crear mi espacio para guardar el resultado"} onPress={finish} loading={busy} />
         ) : (
           <Button testID="quiz-next-button" title={step === STEPS.length - 1 ? "Ver mi perfil" : "Siguiente"} disabled={!canNext} onPress={() => setStep(step + 1)} />
         )}
@@ -154,6 +167,7 @@ const useStyles = makeStyles((c) => ({
   optionOn: { borderColor: c.borderStrong, backgroundColor: c.brandTertiary },
   optIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },
   notice: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.brandTertiary, borderRadius: radius.lg, padding: spacing.lg, borderWidth: 1, borderColor: c.borderStrong },
+  assessmentCard: { borderWidth: 1.5, borderColor: c.borderStrong, borderRadius: radius.lg, padding: spacing.lg, backgroundColor: c.brandTertiary, gap: spacing.md },
   resultCard: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.xl, gap: spacing.sm },
   caps: { letterSpacing: 1.4, color: c.muted },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
