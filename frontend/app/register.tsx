@@ -43,7 +43,8 @@ export default function Register() {
       await register({ name: f.name.trim(), email: f.email.trim(), password: f.password, phone: f.phone || undefined, birthday: birthday || undefined, ...serverQuiz });
       quizDraft.value = null;
       toast("¡Bienvenida! Te regalamos 50 puntos");
-      if (next === "laser") router.replace("/reservar?category=Depilaci%C3%B3n");
+      if (next === "diagnostico") router.replace("/reservar?intent=diagnostico");
+      else if (next === "laser") router.replace("/reservar?category=Depilaci%C3%B3n");
       else router.replace("/(tabs)");
     } catch (e: any) {
       toast(e.message, "error");
@@ -57,14 +58,14 @@ export default function Register() {
       <KeyboardAwareScrollView bottomOffset={24} contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.sm, paddingBottom: insets.bottom + spacing.xl }]} keyboardShouldPersistTaps="handled">
         <IconButton name="arrow-left" onPress={() => (router.canGoBack() ? router.back() : router.replace("/welcome"))} testID="register-back-button" />
         <View style={{ gap: spacing.xs }}>
-          <Eyebrow>{next === "laser" ? "Depilación láser · Acceso rápido" : "Club Montse Jiménez"}</Eyebrow>
+          <Eyebrow>{next === "laser" ? "Depilación láser · Acceso rápido" : next === "diagnostico" ? "Último paso · Valoración de piel" : "Club Montse Jiménez"}</Eyebrow>
           <Display size={34}>Crea tu espacio</Display>
           <Display size={34} italic style={{ color: colors.brand, marginTop: -6 }}>de cuidado</Display>
         </View>
         {quiz?.skin_type ? (
           <View style={styles.quiz} testID="register-quiz-summary">
             <Feather name="check-circle" size={18} color={colors.brand} />
-            <Body style={{ flex: 1 }} size={13}>Diagnóstico listo: <Body size={13} weight="600">piel {labelOf(SKIN_TYPES, quiz.skin_type).toLowerCase()}</Body>. Guardaremos tu rutina personalizada.</Body>
+            <Body style={{ flex: 1 }} size={13}>Perfil orientativo listo: <Body size={13} weight="600">piel {labelOf(SKIN_TYPES, quiz.skin_type).toLowerCase()}</Body>. Guardaremos tu rutina personalizada.</Body>
           </View>
         ) : null}
         <Field testID="register-name-input" label="Nombre" value={f.name} onChangeText={set("name")} placeholder="Tu nombre" />
@@ -72,7 +73,7 @@ export default function Register() {
         <Field testID="register-password-input" label="Contraseña" value={f.password} onChangeText={set("password")} secureTextEntry placeholder="Mínimo 6 caracteres" />
         <Field testID="register-phone-input" label="Teléfono (opcional)" value={f.phone} onChangeText={set("phone")} keyboardType="phone-pad" placeholder="600 000 000" />
         <Field testID="register-birthday-input" label="Cumpleaños (para tu regalo)" value={f.birthday} onChangeText={set("birthday")} placeholder="DD/MM/AAAA" keyboardType="numbers-and-punctuation" />
-        <Button testID="register-submit-button" title="Crear mi cuenta" onPress={submit} loading={busy} />
+        <Button testID="register-submit-button" title={next === "diagnostico" ? "Crear cuenta y elegir cita" : "Crear mi cuenta"} onPress={submit} loading={busy} />
         <Pressable testID="register-login-link" onPress={() => router.push("/login")} style={{ alignItems: "center", paddingVertical: spacing.sm }}>
           <Body muted>¿Ya tienes cuenta? <Body weight="600" style={{ textDecorationLine: "underline" }}>Entrar</Body></Body>
         </Pressable>
