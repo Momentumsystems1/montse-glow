@@ -38,10 +38,13 @@ function ErrorFallback({ error, resetError }: { error: Error; resetError: () => 
   const [showDetails, setShowDetails] = useState(false);
 
   const handleReload = async () => {
+    if (Platform.OS === "web" && typeof window !== "undefined") {
+      window.location.reload();
+      return;
+    }
     try {
       await reloadAppAsync();
     } catch {
-      // Reload is unavailable in some environments; retry the render instead.
       resetError();
     }
   };
@@ -49,24 +52,24 @@ function ErrorFallback({ error, resetError }: { error: Error; resetError: () => 
   return (
     <View style={styles.container} testID="error-fallback">
       <View style={styles.content}>
-        <Text style={styles.title}>Something went wrong</Text>
-        <Text style={styles.message}>Please reload the app to continue.</Text>
-        {__DEV__ ? <Text style={styles.devMessage}>{error.message}</Text> : null}
+        <Text style={styles.title}>No pudimos mostrar esta pantalla</Text>
+        <Text style={styles.message}>La causa técnica aparece debajo para poder repararla.</Text>
+        <Text selectable style={styles.devMessage}>{error.message || "Error sin descripción"}</Text>
         <Pressable
           onPress={handleReload}
           testID="error-fallback-reload"
           accessibilityRole="button"
           style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
         >
-          <Text style={styles.buttonText}>Reload app</Text>
+          <Text style={styles.buttonText}>Volver a cargar</Text>
         </Pressable>
-        {__DEV__ ? (
+        {(
           <Pressable onPress={() => setShowDetails((v) => !v)} accessibilityRole="button" hitSlop={8}>
-            <Text style={styles.detailsToggle}>{showDetails ? "Hide details" : "Show details"}</Text>
+            <Text style={styles.detailsToggle}>{showDetails ? "Ocultar detalles" : "Mostrar detalles técnicos"}</Text>
           </Pressable>
         ) : null}
       </View>
-      {__DEV__ && showDetails ? (
+      {showDetails ? (
         <ScrollView style={styles.details} contentContainerStyle={styles.detailsContent}>
           <Text selectable style={styles.detailsText}>
             {error.stack ?? error.message}
