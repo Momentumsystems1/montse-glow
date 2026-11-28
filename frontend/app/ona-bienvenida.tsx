@@ -50,6 +50,12 @@ export default function OnaBienvenida() {
     setReview(response);
     setStage("review");
   };
+  const captureLabel = async () => {
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permission.granted) { Alert.alert("Permiso necesario", "Autoriza la cámara para fotografiar la etiqueta."); return; }
+    const result = await ImagePicker.launchCameraAsync({ mediaTypes: ["images"], allowsEditing: false, quality: 0.9 });
+    if (!result.canceled && result.assets[0]?.uri) setLabelPhoto(result.assets[0].uri);
+  };
   const chooseLabel = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) { Alert.alert("Permiso necesario", "Autoriza las fotos para seleccionar una etiqueta."); return; }
@@ -89,7 +95,8 @@ export default function OnaBienvenida() {
           <Body size={17} style={styles.center}>¿Qué productos utilizas y cómo te los aplicas?</Body>
           <Body muted style={styles.center}>Puedes fotografiar la lista de ingredientes y contarme tu rutina. Por ahora hay que transcribir los ingredientes: la app todavía no reconoce automáticamente el texto de la foto.</Body>
           <TextInput testID="ona-product" placeholder="Producto y marca" placeholderTextColor={colors.muted} value={product} onChangeText={setProduct} style={styles.input}/>
-          <Pressable testID="ona-label-photo" onPress={chooseLabel} style={styles.choice}><Body weight="600">Seleccionar foto de ingredientes</Body><Text style={{color:colors.brand}}>+</Text></Pressable>
+          <Pressable testID="ona-label-camera" onPress={captureLabel} style={styles.choice}><Body weight="600">Fotografiar ingredientes</Body><Text style={{color:colors.brand}}>+</Text></Pressable>
+          <Pressable testID="ona-label-photo" onPress={chooseLabel} style={styles.choice}><Body weight="600">Elegir foto de la galería</Body><Text style={{color:colors.brand}}>+</Text></Pressable>
           {labelPhoto ? <Image source={{uri:labelPhoto}} style={styles.photo} contentFit="contain" /> : null}
           <TextInput testID="ona-ingredients" multiline placeholder="Copia los ingredientes (INCI) de la etiqueta" placeholderTextColor={colors.muted} value={ingredients} onChangeText={setIngredients} style={[styles.input,styles.multiline]}/>
           <TextInput testID="ona-how-used" multiline placeholder="¿Cuándo, cuánto y cómo lo aplicas? ¿Con qué otros productos?" placeholderTextColor={colors.muted} value={how} onChangeText={setHow} style={[styles.input,styles.multiline]}/>
