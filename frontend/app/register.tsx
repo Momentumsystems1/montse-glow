@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import Feather from "@react-native-vector-icons/feather";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -22,6 +22,7 @@ function parseBirthday(v: string): string | null {
 export default function Register() {
   const { register } = useAuth();
   const router = useRouter();
+  const { next } = useLocalSearchParams<{ next?: string }>();
   const toast = useToast();
   const insets = useSafeAreaInsets();
   const styles = useStyles();
@@ -40,7 +41,8 @@ export default function Register() {
       await register({ name: f.name.trim(), email: f.email.trim(), password: f.password, phone: f.phone || undefined, birthday: birthday || undefined, ...(quiz || {}) });
       quizDraft.value = null;
       toast("¡Bienvenida! Te regalamos 50 puntos");
-      router.replace("/(tabs)");
+      if (next === "laser") router.replace("/reservar?category=Depilaci%C3%B3n");
+      else router.replace("/(tabs)");
     } catch (e: any) {
       toast(e.message, "error");
     } finally {
@@ -53,7 +55,7 @@ export default function Register() {
       <KeyboardAwareScrollView bottomOffset={24} contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.sm, paddingBottom: insets.bottom + spacing.xl }]} keyboardShouldPersistTaps="handled">
         <IconButton name="arrow-left" onPress={() => (router.canGoBack() ? router.back() : router.replace("/welcome"))} testID="register-back-button" />
         <View style={{ gap: spacing.xs }}>
-          <Eyebrow>Club Montse Jiménez</Eyebrow>
+          <Eyebrow>{next === "laser" ? "Depilación láser · Acceso rápido" : "Club Montse Jiménez"}</Eyebrow>
           <Display size={34}>Crea tu espacio</Display>
           <Display size={34} italic style={{ color: colors.brand, marginTop: -6 }}>de cuidado</Display>
         </View>
