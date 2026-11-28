@@ -23,7 +23,7 @@ jobs:
       - name: Checkout latest Emergent version (nuevolook)
         uses: actions/checkout@v4
         with:
-          ref: 40280bd3f291aaf13a5bddc25a904e218c57b9e0
+          ref: 33b4bb2d88710baeaf8edeb5dbc6278d00a38404
       - name: Node.js
         uses: actions/setup-node@v4
         with:
