@@ -5,7 +5,6 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import { OnaMascot } from "@/src/components/ona";
-import { storage } from "@/src/utils/storage";
 import { Body, Button, Display, Eyebrow } from "@/src/components/ui";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
@@ -45,13 +44,9 @@ export default function OnaBienvenida() {
   const saveReview = async () => {
     setBusy(true);
     const response = feedback(treatment, product, ingredients, how);
-    const ok = await storage.setItem("montse_ona_first_routine_v1", JSON.stringify({
-      answeredAt: new Date().toISOString(), treatment, treatmentDetails,
-      product, ingredients, how, labelPhotoSelected: !!labelPhoto,
-      review: response, status: "orientativo_sin_verificacion"
-    }));
+    // Datos sobre tratamientos y fotografías solo en memoria de esta pantalla.
+    // No se envían a terceros ni se guardan automáticamente sin consentimiento adicional.
     setBusy(false);
-    if (!ok) { Alert.alert("No se ha podido guardar", "Puedes volver a intentarlo o continuar sin guardar."); return; }
     setReview(response);
     setStage("review");
   };
