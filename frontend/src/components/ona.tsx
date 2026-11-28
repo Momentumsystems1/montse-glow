@@ -37,6 +37,11 @@ export function OnaMascot({ size = 44, onPress, testID = "ona-mascot" }: { size?
   }, [happy]);
 
   const pupilStyle = useAnimatedStyle(() => {
+    // Reanimated measure() is native-only. Calling it from the web worklet
+    // throws while rendering Ona and takes down the entire tab layout.
+    if (Platform.OS === "web") {
+      return { transform: [{ translateX: 0 }, { translateY: 0 }] };
+    }
     const m = measure(ref);
     if (!m || pointer.x.value < 0) return { transform: [{ translateX: withTiming(0) }, { translateY: withTiming(0) }] };
     const dx = pointer.x.value - (m.pageX + m.width / 2);
