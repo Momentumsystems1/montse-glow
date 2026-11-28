@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, View, useWindowDimensions } from "react-native";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TechnicalBackground } from "@/src/components/technical-background";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useAuth } from "@/src/auth";
-import { SKIN_TYPES, labelOf, quizDraft } from "@/src/brand";
+import { SKIN_TYPES, labelOf, quizDraft, HERO, STOCK } from "@/src/brand";
 import { Body, Button, Display, Eyebrow, Field, IconButton } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
@@ -26,6 +27,8 @@ export default function Register() {
   const toast = useToast();
   const insets = useSafeAreaInsets();
   const styles = useStyles();
+  const { width } = useWindowDimensions();
+  const wide = width >= 820;
   const { colors } = useTheme();
   const [f, setF] = useState({ name: "", email: "", password: "", phone: "", birthday: "" });
   const [busy, setBusy] = useState(false);
@@ -52,8 +55,11 @@ export default function Register() {
   return (
     <View style={styles.root}>
       <TechnicalBackground />
-      <KeyboardAwareScrollView bottomOffset={24} contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.sm, paddingBottom: insets.bottom + spacing.xl }]} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView bottomOffset={24} contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.sm, paddingBottom: insets.bottom + spacing.xl, maxWidth: wide ? 760 : 620, width: "100%", alignSelf: "center" }]} keyboardShouldPersistTaps="handled">
         <IconButton name="arrow-left" onPress={() => (router.canGoBack() ? router.back() : router.replace("/welcome"))} testID="register-back-button" />
+        <View style={{ height: wide ? 280 : 200, borderRadius: radius.lg, overflow: "hidden", backgroundColor: colors.brandTertiary }}>
+          <Image source={{ uri: HERO }} accessibilityLabel="Montse Jiménez Estética, campaña editorial de belleza" contentFit="cover" contentPosition="center" style={{ width: "100%", height: "100%" }} />
+        </View>
         <View style={{ gap: spacing.xs }}>
           <Eyebrow>Club Montse Jiménez</Eyebrow>
           <Display size={34}>Crea tu espacio</Display>
@@ -65,6 +71,14 @@ export default function Register() {
             <Body style={{ flex: 1 }} size={13}>Diagnóstico listo: <Body size={13} weight="600">piel {labelOf(SKIN_TYPES, quiz.skin_type).toLowerCase()}</Body>. Guardaremos tu rutina personalizada.</Body>
           </View>
         ) : null}
+        <View style={{ flexDirection: "row", gap: 12 }}>
+          {([{ image: STOCK.skin, label: "Tu piel" }, { image: STOCK.treatments, label: "Tu tratamiento" }, { image: STOCK.shelf, label: "Tu cosmética" }] as const).map(item => (
+            <View key={item.label} style={{ flex: 1, gap: 5 }}>
+              <Image source={{ uri: item.image }} accessibilityLabel={item.label} contentFit="cover" style={{ width: "100%", height: wide ? 120 : 83, borderRadius: radius.md }} />
+              <Body size={11} muted>{item.label}</Body>
+            </View>
+          ))}
+        </View>
         <Field testID="register-name-input" label="Nombre" value={f.name} onChangeText={set("name")} placeholder="Tu nombre" />
         <Field testID="register-email-input" label="Email" value={f.email} onChangeText={set("email")} autoCapitalize="none" keyboardType="email-address" placeholder="tu@email.com" />
         <Field testID="register-password-input" label="Contraseña" value={f.password} onChangeText={set("password")} secureTextEntry placeholder="Mínimo 6 caracteres" />
