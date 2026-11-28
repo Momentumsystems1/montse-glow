@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { CameraView } from "expo-camera";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import Feather from "@react-native-vector-icons/feather";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQueryClient } from "@tanstack/react-query";
@@ -31,6 +31,7 @@ const QUESTIONS = [
 
 export default function Analisis() {
   const router = useRouter();
+  const { next } = useLocalSearchParams<{next?: string}>();
   const insets = useSafeAreaInsets();
   const styles = useStyles();
   const { colors } = useTheme();
@@ -71,7 +72,7 @@ export default function Analisis() {
       const files: Record<string, any> = photo ? { photo: { uri: photo.uri, name: photo.fileName || "rostro.jpg", mimeType: photo.mimeType || "image/jpeg" } } : {};
       await apiUpload("/skin-analysis", { answers: JSON.stringify(ans) }, files);
       qc.invalidateQueries({ queryKey: ["/skin-analysis/latest"] });
-      router.replace("/prediagnostico");
+      router.replace(next ? `/prediagnostico?next=${next}` : "/prediagnostico");
     } catch (e: any) {
       toast(e.message, "error");
     } finally {
