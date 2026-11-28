@@ -46,7 +46,7 @@ export default function Welcome() {
   // La luz del diamante baña la foto y los productos
   const light = useAnimatedStyle(() => ({ opacity: 0.1 + 0.16 * (0.5 + 0.5 * Math.sin(t.value * Math.PI * 2)) }));
   if (loading) return <Loading />;
-  if (user) return <Redirect href={user.role === "admin" ? "/admin" : "/(tabs)"} />;
+  if (user) return <Redirect href={user.role === "admin" ? "/admin" : "/elige"} />;
 
   return (
     <View style={styles.root} testID="welcome-screen">
