@@ -82,7 +82,7 @@ export default function Welcome() {
             testID="welcome-start-button"
             accessibilityRole="button"
             accessibilityLabel="Comenzar"
-            onPress={() => router.push("/onboarding")}
+            onPress={() => router.push("/legal")}
             style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
           >
             <Text style={styles.ctaText}>Comenzar</Text>
