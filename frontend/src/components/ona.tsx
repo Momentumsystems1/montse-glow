@@ -1,122 +1,91 @@
-import { useEffect } from "react";
-import { Platform, Pressable, StyleSheet, View } from "react-native";
+import { useMemo } from "react";
+import { Platform, Pressable, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { WebView } from "react-native-webview";
 import * as Haptics from "expo-haptics";
-import Animated, {
-  Easing, cancelAnimation, makeMutable, useAnimatedStyle, useSharedValue,
-  withRepeat, withSequence, withSpring, withTiming
-} from "react-native-reanimated";
+import { makeMutable } from "react-native-reanimated";
 
-// Ona: an original liquid-light assistant inspired by the movement of voice interfaces.
-// Golden diamond identity, no letter, face or orbiting sprite.
+// Ona is an original living-light object: no face, no character, no separate sprites.
+// This visual runs locally in WebView (no remote service or network requests).
 export const pointer = { x: makeMutable(-1), y: makeMutable(-1) };
 export const trackPointer = (x: number, y: number) => {
   pointer.x.value = x;
   pointer.y.value = y;
 };
-if (Platform.OS === "web" && typeof document !== "undefined") {
-  const follow = (e: any) => trackPointer(e.clientX, e.clientY);
-  document.addEventListener("pointerdown", follow, true);
-  document.addEventListener("pointermove", follow, true);
-}
-
 export type OnaState = "idle" | "listening" | "thinking" | "speaking";
 type Props = { size?: number; onPress?: () => void; testID?: string; state?: OnaState };
 
-// Fine diamond facets remain part of the glowing globe rather than separate objects.
-const FACETS = [
-  [0.50,0.12,0.22,0.34],[0.50,0.12,0.78,0.34],
-  [0.22,0.34,0.78,0.34],[0.22,0.34,0.12,0.52],
-  [0.78,0.34,0.88,0.52],[0.12,0.52,0.50,0.83],
-  [0.88,0.52,0.50,0.83],[0.22,0.34,0.50,0.83],
-  [0.78,0.34,0.50,0.83],[0.22,0.34,0.50,0.48],
-  [0.78,0.34,0.50,0.48],[0.12,0.52,0.50,0.48],
-  [0.88,0.52,0.50,0.48],[0.50,0.83,0.50,0.48]
-] as const;
+const mesh = [
+  "48,15 72,26 85,48 76,75 51,88 25,76 15,52 26,27 48,15",
+  "48,15 50,45 72,26 85,48 50,45 76,75 51,88 50,45 25,76 15,52 50,45 26,27 48,15",
+  "26,27 72,26 76,75 25,76 26,27"
+];
 
-export function OnaMascot({ size = 44, onPress, testID = "ona-mascot", state = "idle" }: Props) {
-  const phase = useSharedValue(0);
-  const inverse = useSharedValue(0);
-  const touch = useSharedValue(1);
-  const active = state !== "idle";
-  useEffect(() => {
-    const duration = state === "speaking" ? 1400 : state === "listening" ? 1950 : state === "thinking" ? 2700 : 6500;
-    phase.value = withRepeat(withTiming(Math.PI * 2, { duration, easing: Easing.linear }), -1, false);
-    inverse.value = withRepeat(withTiming(Math.PI * 2, { duration: Math.round(duration * 1.43), easing: Easing.linear }), -1, false);
-    return () => { cancelAnimation(phase); cancelAnimation(inverse); };
-  }, [phase, inverse, state]);
+function makeOrbHtml(state: OnaState) {
+  const speed = state === "listening" ? "2.6s" : state === "thinking" ? "3.2s" : state === "speaking" ? "1.8s" : "5.4s";
+  const intensity = state === "idle" ? 0.76 : state === "thinking" ? 0.89 : 1;
+  return `<!doctype html><html lang="es"><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"><style>
+    *{box-sizing:border-box}html,body{height:100%;margin:0;background:transparent;overflow:hidden}
+    .stage{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;isolation:isolate;opacity:${intensity}}
+    .aura{position:absolute;width:90%;height:90%;border-radius:50%;background:radial-gradient(circle,rgba(251,187,86,.48) 0%,rgba(244,164,74,.21) 37%,transparent 73%);filter:blur(8px);animation:breathe ${speed} ease-in-out infinite alternate}
+    .orb{position:relative;width:75%;height:75%;border-radius:50%;overflow:hidden;
+       background:radial-gradient(ellipse at 48% 45%,#fff8df 0%,#ffe39a 6%,#eda750 13%,#a9602a 34%,#723a1d 56%,#d89a48 81%,#ffedab 100%);
+       box-shadow:inset 0 0 2px 2px #fff3cc,inset -7px -10px 24px rgba(67,23,10,.64),inset 5px 5px 17px rgba(255,235,163,.81),0 0 13px rgba(249,183,91,.83);
+       animation:breathe ${speed} ease-in-out infinite alternate}
+    .liquid{position:absolute;inset:-25%;border-radius:48%;mix-blend-mode:screen;opacity:.73;
+       background:conic-gradient(from 25deg at 52% 47%,transparent 0deg,rgba(255,233,165,.85) 48deg,transparent 111deg,rgba(255,252,226,.63) 165deg,transparent 243deg,rgba(244,157,58,.65) 293deg,transparent 360deg);
+       animation:spin 14s linear infinite}
+    .liquid.two{animation:spinReverse 19s linear infinite;opacity:.56;transform:scale(.75)}
+    .star{position:absolute;left:15%;top:15%;width:70%;height:70%;border-radius:50%;
+       background:radial-gradient(circle at 50% 50%,rgba(255,255,255,1) 0%,rgba(255,253,217,.94) 7%,rgba(255,218,122,.53) 17%,transparent 55%);
+       filter:blur(2px);animation:spark ${speed} ease-in-out infinite alternate}
+    .mesh{position:absolute;inset:0;width:100%;height:100%;opacity:.21;mix-blend-mode:screen;animation:mesh 11s ease-in-out infinite alternate}
+    .edge{position:absolute;inset:1.5%;border-radius:50%;border:1.1px solid rgba(255,246,203,.9);box-shadow:inset 0 0 10px rgba(255,250,222,.46)}
+    .glint{position:absolute;width:27%;height:27%;left:13%;top:7%;border-radius:50%;background:radial-gradient(circle,#fff 0%,rgba(255,251,205,.8) 12%,transparent 65%);filter:blur(1px)}
+    @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+    @keyframes spinReverse{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+    @keyframes breathe{from{transform:scale(.965);opacity:.86}to{transform:scale(1.035);opacity:1}}
+    @keyframes spark{from{opacity:.55;transform:translate(-5%,3%)}to{opacity:1;transform:translate(5%,-3%)}}
+    @keyframes mesh{from{opacity:.14;transform:rotate(-4deg)}to{opacity:.31;transform:rotate(4deg)}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+  </style></head><body><div class="stage"><div class="aura"></div><div class="orb">
+  <div class="liquid"></div><div class="liquid two"></div><div class="star"></div>
+  <svg class="mesh" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#fff1bc" stroke-width=".34">${mesh.map(p=>`<polyline points="${p}"/>`).join("")}</g></svg>
+  <div class="edge"></div><div class="glint"></div></div></div></body></html>`;
+}
 
-  const shell = useAnimatedStyle(() => ({
-    transform: [{ scale: touch.value * (1 + (active ? 0.045 : 0.018) * Math.sin(phase.value)) }]
-  }));
-  const swirlA = useAnimatedStyle(() => ({
-    opacity: 0.74 + 0.15 * Math.sin(phase.value),
-    transform: [{ rotate: `${phase.value * 180 / Math.PI}deg` }, { scaleX: 1.15 }, { scaleY: 0.73 }]
-  }));
-  const swirlB = useAnimatedStyle(() => ({
-    opacity: 0.63 + 0.23 * Math.cos(inverse.value),
-    transform: [{ rotate: `${-inverse.value * 180 / Math.PI}deg` }, { scaleX: 0.72 }, { scaleY: 1.18 }]
-  }));
-  const light = useAnimatedStyle(() => ({
-    opacity: 0.50 + 0.32 * (0.5 + 0.5 * Math.sin(phase.value)),
-    transform: [{ translateX: Math.sin(phase.value) * size * 0.1 }, { translateY: Math.cos(inverse.value) * size * 0.1 }]
-  }));
-  const halo = useAnimatedStyle(() => ({
-    opacity: 0.22 + (active ? 0.2 : 0.09) * (1 + Math.sin(phase.value)) / 2,
-    transform: [{ scale: 1.04 + 0.065 * (1 + Math.sin(phase.value)) / 2 }]
-  }));
-
-  const diameter = size * 0.80;
-  const radius = diameter / 2;
-  const glowSize = size * 0.93;
-  const performTouch = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    touch.value = withSequence(withTiming(1.13, { duration: 130 }), withSpring(1, { damping: 11, stiffness: 190 }));
+export function OnaMascot({size=44,onPress,testID="ona-mascot",state="idle"}:Props) {
+  const html = useMemo(()=>makeOrbHtml(state),[state]);
+  const activate = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(()=>{});
     onPress?.();
   };
-  const art = (
-    <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
-      <Animated.View pointerEvents="none" style={[styles.glow, {
-        width: glowSize, height: glowSize, borderRadius: glowSize / 2,
-        left: (size - glowSize) / 2, top: (size - glowSize) / 2
-      }, halo]} />
-      <Animated.View pointerEvents="none" style={[{
-        width: diameter, height: diameter, borderRadius: radius, overflow: "hidden",
-        borderWidth: Math.max(0.9, size * 0.012), borderColor: "#FFE6A5",
-        shadowColor: "#EBA657", shadowOpacity: 0.65, shadowRadius: size * 0.09
-      }, shell]}>
-        <LinearGradient style={StyleSheet.absoluteFill} colors={["#FFF0C4","#F7C17A","#B15E38","#562735","#E6A15B"]} start={{x:0.03,y:0.04}} end={{x:0.94,y:0.98}} />
-        <Animated.View style={[styles.swirl, { width: diameter * 1.37, height: diameter * 0.8, left: -diameter * 0.18, top: diameter * 0.11, borderRadius: diameter * 0.46 }, swirlA]}>
-          <LinearGradient colors={["rgba(255,244,206,0.02)","#FFF7D8","#F9C46F","rgba(176,65,41,0.06)"]} start={{x:0,y:0.18}} end={{x:1,y:0.88}} style={StyleSheet.absoluteFill} />
-        </Animated.View>
-        <Animated.View style={[styles.swirl, { width: diameter * 0.87, height: diameter * 1.38, left: diameter * 0.05, top: -diameter * 0.18, borderRadius: diameter * 0.5 }, swirlB]}>
-          <LinearGradient colors={["rgba(90,31,40,0)","#FFF0BB","#DA8452","rgba(255,217,150,0.05)"]} start={{x:0.1,y:0}} end={{x:0.9,y:1}} style={StyleSheet.absoluteFill} />
-        </Animated.View>
-        <Animated.View style={[{
-          position: "absolute", width: diameter * 0.48, height: diameter * 0.48,
-          borderRadius: diameter * 0.24, left: diameter * 0.26, top: diameter * 0.19,
-          backgroundColor: "#FFF2C9", shadowColor: "#FFF7DC", shadowRadius: diameter * 0.22
-        }, light]} />
-        {size >= 56 ? FACETS.map(([x1,y1,x2,y2],i) => {
-          const dx=(x2-x1)*diameter; const dy=(y2-y1)*diameter;
-          const len=Math.hypot(dx,dy);
-          return <View key={i} style={{
-            position:"absolute",left:x1*diameter,top:y1*diameter,width:len,
-            height:Math.max(0.55,size*0.006), backgroundColor:"#FFF8DC",
-            opacity:0.35, transformOrigin:"left center",
-            transform:[{rotate:`${Math.atan2(dy,dx)*180/Math.PI}deg`}]
-          }}/>;
-        }) : null}
-        <View style={[styles.innerEdge, { borderRadius: radius - 2 }]} />
-      </Animated.View>
+  const display = size >= 60 || Platform.OS === "web" ? (
+    <WebView
+      testID={testID+"-visual"}
+      source={{html}}
+      originWhitelist={["about:blank"]}
+      javaScriptEnabled={false}
+      scrollEnabled={false}
+      pointerEvents="none"
+      style={{width:size,height:size,backgroundColor:"transparent"}}
+      containerStyle={{backgroundColor:"transparent"}}
+      androidLayerType="hardware"
+      showsHorizontalScrollIndicator={false}
+      showsVerticalScrollIndicator={false}
+      accessibilityLabel="Esfera luminosa de Ona"
+    />
+  ) : (
+    <View style={{width:size,height:size,alignItems:"center",justifyContent:"center"}}>
+      <LinearGradient colors={["#fff4d0","#edaf59","#7c3c22","#e9ac60"]} style={{width:size*.82,height:size*.82,borderRadius:size*.41,borderWidth:1,borderColor:"#ffe0a2"}} />
+      <View style={{position:"absolute",width:size*.25,height:size*.25,borderRadius:size*.13,backgroundColor:"#fff4d8",opacity:.76}}/>
     </View>
   );
   return onPress ? (
-    <Pressable testID={testID} onPress={performTouch} accessibilityRole="button" accessibilityLabel="Abrir Ona, tu asistente" hitSlop={8}>{art}</Pressable>
-  ) : <View testID={testID} accessibilityLabel="Ona, asistente virtual">{art}</View>;
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel="Hablar con Ona" onPress={activate} hitSlop={8} style={{width:size,height:size}}>
+      {display}
+    </Pressable>
+  ) : (
+    <View testID={testID} style={{width:size,height:size}}>{display}</View>
+  );
 }
-const styles = StyleSheet.create({
-  glow: { position:"absolute", backgroundColor:"#E9A44D", shadowColor:"#F6C177", shadowOpacity:0.7, shadowRadius:18 },
-  swirl: { position:"absolute", overflow:"hidden" },
-  innerEdge: { ...StyleSheet.absoluteFillObject, borderWidth:1, borderColor:"rgba(255,246,214,0.68)" }
-});
