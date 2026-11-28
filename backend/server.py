@@ -19,7 +19,8 @@ from fastapi.responses import HTMLResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, EmailStr, Field
-from pymongo import ASCENDING, DESCENDING, IndexModel
+from pymongo import ASCENDING, DESCENDING, IndexModel, MongoClient
+from gridfs import GridFS
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.cors import CORSMiddleware
 
@@ -239,33 +240,28 @@ async def ensure_birthday_gift(user: dict):
 
 
 # ---------------------------------------------------------------- Object storage
-STORAGE_BASE = (os.environ.get("INTEGRATION_PROXY_URL") or "").strip() or "https://integrations.emergentagent.com"
-STORAGE_URL = STORAGE_BASE.rstrip("/") + "/objstore/api/v1/storage"
-storage_key = None
+# MongoDB GridFS replaces Emergent's private object store. Facial images are
+# encrypted by skin_files.py before reaching this storage layer.
+sync_storage_client = MongoClient(mongo_url, serverSelectionTimeoutMS=15000)
+object_store = GridFS(sync_storage_client[os.environ["DB_NAME"]])
 
 
 def init_storage():
-    global storage_key
-    if storage_key:
-        return storage_key
-    resp = requests.post(f"{STORAGE_URL}/init", json={"emergent_key": EMERGENT_LLM_KEY}, timeout=30)
-    resp.raise_for_status()
-    storage_key = resp.json()["storage_key"]
-    return storage_key
+    sync_storage_client.admin.command("ping")
+    return "gridfs"
 
 
 def put_object(path: str, data: bytes, content_type: str) -> dict:
-    key = init_storage()
-    resp = requests.put(f"{STORAGE_URL}/objects/{path}", headers={"X-Storage-Key": key, "Content-Type": content_type}, data=data, timeout=120)
-    resp.raise_for_status()
-    return resp.json()
+    # Replace existing versions physically, including privacy-purge tombstones.
+    for previous in object_store.find({"filename": path}):
+        object_store.delete(previous._id)
+    object_store.put(data, filename=path, metadata={"content_type": content_type})
+    return {"path": path}
 
 
 def get_object(path: str):
-    key = init_storage()
-    resp = requests.get(f"{STORAGE_URL}/objects/{path}", headers={"X-Storage-Key": key}, timeout=60)
-    resp.raise_for_status()
-    return resp.content, resp.headers.get("Content-Type", "application/octet-stream")
+    stored = object_store.get_last_version(filename=path)
+    return stored.read(), (stored.metadata or {}).get("content_type", "application/octet-stream")
 
 
 @api.get("/media/{name}")
