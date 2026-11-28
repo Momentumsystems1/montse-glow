@@ -46,6 +46,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const register = async (data: any) => {
+    if (process.env.EXPO_PUBLIC_UI_PREVIEW === "true") {
+      const sample: User = {id:"preview-client",email:"demo@example.invalid",name:data.name || "Cliente demo",role:"client",points:0,skin_type:data.skin_type,concerns:data.concerns || [],goals:data.goals || [],sensitivity:data.sensitivity};
+      setUser(sample);
+      return sample;
+    }
     const r = await api<{ token: string; user: User }>("/auth/register", { body: data });
     await setToken(r.token);
     setUser(r.user);
