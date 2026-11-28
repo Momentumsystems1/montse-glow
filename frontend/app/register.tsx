@@ -40,7 +40,7 @@ export default function Register() {
       await register({ name: f.name.trim(), email: f.email.trim(), password: f.password, phone: f.phone || undefined, birthday: birthday || undefined, ...(quiz || {}) });
       quizDraft.value = null;
       toast("¡Bienvenida! Te regalamos 50 puntos");
-      router.replace("/(tabs)");
+      router.replace({ pathname: "/(tabs)/mi-piel", params: { tab: "rutina" } });
     } catch (e: any) {
       toast(e.message, "error");
     } finally {
@@ -60,7 +60,7 @@ export default function Register() {
         {quiz?.skin_type ? (
           <View style={styles.quiz} testID="register-quiz-summary">
             <Feather name="check-circle" size={18} color={colors.brand} />
-            <Body style={{ flex: 1 }} size={13}>Diagnóstico listo: <Body size={13} weight="600">piel {labelOf(SKIN_TYPES, quiz.skin_type).toLowerCase()}</Body>. Guardaremos tu rutina personalizada.</Body>
+            <Body style={{ flex: 1 }} size={13}>Pre-evaluación guardada: <Body size={13} weight="600">posible piel {labelOf(SKIN_TYPES, quiz.skin_type).toLowerCase()}</Body>. El siguiente paso recomendado es una valoración presencial con Montse.</Body>
           </View>
         ) : null}
         <Field testID="register-name-input" label="Nombre" value={f.name} onChangeText={set("name")} placeholder="Tu nombre" />
