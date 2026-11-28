@@ -413,9 +413,16 @@ async def list_tips(user: dict = Depends(current_user)):
     return tips
 
 
+def promo_visible(p: dict, user_id: Optional[str]) -> bool:
+    ids = p.get("client_ids") or []
+    return not ids or (user_id in ids)
+
+
 @api.get("/promotions")
-async def list_promotions():
-    return await db.promotions.find({"status": "published"}, {"_id": 0}).sort("created_at", -1).to_list(50)
+async def list_promotions(creds: Optional[HTTPAuthorizationCredentials] = Depends(bearer)):
+    uid = (await user_from_token(creds.credentials))["id"] if creds else None
+    promos = await db.promotions.find({"status": "published"}, {"_id": 0}).sort("created_at", -1).to_list(200)
+    return [{**p, "private": bool(p.get("client_ids")), "client_ids": None} for p in promos if promo_visible(p, uid)][:50]
 
 
 # ---------------------------------------------------------------- Smart scheduling engine
@@ -434,13 +441,14 @@ def to_hhmm(m: int) -> str:
     return f"{m // 60:02d}:{m % 60:02d}"
 
 
-async def busy_by_staff(day: str, exclude_id: Optional[str] = None) -> dict:
+async def busy_by_staff(day: str, exclude_id=None) -> dict:
+    exclude = exclude_id if isinstance(exclude_id, (set, list, tuple)) else {exclude_id}
     q = {"date": day, "status": {"$in": ACTIVE_STATUSES}}
     appts = await db.appointments.find(q, {"_id": 0}).to_list(500)
     blocks = await db.blocks.find({"date": day}, {"_id": 0}).to_list(100)
     res: dict = {}
     for a in appts:
-        if a["id"] == exclude_id:
+        if a["id"] in exclude:
             continue
         res.setdefault(a["staff_id"], []).append((to_min(a["start"]), to_min(a["end"]) + BUFFER))
     for b in blocks:
@@ -467,7 +475,7 @@ def score_slot(start: int, end: int, busy: list, open_m: int, close_m: int, min_
     return round(score, 1), gap_before, gap_after
 
 
-async def compute_slots(service: dict, day: str, staff_pref: Optional[str] = None, exclude_id: Optional[str] = None):
+async def compute_slots(service: dict, day: str, staff_pref: Optional[str] = None, exclude_id=None, extra_busy: Optional[dict] = None):
     d = date_cls.fromisoformat(day)
     hours = DAY_HOURS.get(d.weekday())
     if not hours:
@@ -480,6 +488,8 @@ async def compute_slots(service: dict, day: str, staff_pref: Optional[str] = Non
     if staff_pref:
         staff = [s for s in staff if s["id"] == staff_pref]
     busy = await busy_by_staff(day, exclude_id)
+    for k, v in (extra_busy or {}).items():
+        busy[k] = sorted(busy.get(k, []) + v)
     now_local = datetime.now(timezone(timedelta(hours=1)))
     min_start = -1
     if d == now_local.date():
@@ -1016,7 +1026,7 @@ async def resolve_discount(code: Optional[str], user: dict, subtotal: float):
         amt = c.get("discount_amount") or subtotal * (c.get("discount_percent", 0) / 100)
         return round(min(amt, subtotal), 2), {"type": "coupon", "id": c["id"], "code": code}
     p = await db.promotions.find_one({"code": code, "status": "published"}, {"_id": 0})
-    if p and p.get("applies_to", "all") in ["all", "products"]:
+    if p and promo_visible(p, user["id"]) and p.get("applies_to", "all") in ["all", "products"]:
         return round(subtotal * p.get("discount_percent", 0) / 100, 2), {"type": "promotion", "id": p["id"], "code": code}
     raise HTTPException(400, "Código no válido")
 
@@ -1173,6 +1183,7 @@ class PromotionIn(BaseModel):
     discount_percent: int = Field(0, ge=0, le=90)
     applies_to: str = "all"
     image: Optional[str] = None
+    client_ids: List[str] = []  # vacío = para todas; con ids = promoción privada
 
 
 @api.get("/admin/promotions")
@@ -1202,6 +1213,10 @@ async def admin_promo_action(pid: str, action: str, _: dict = Depends(admin_user
     if action not in mapping:
         raise HTTPException(400, "Acción no válida")
     await db.promotions.update_one({"id": pid}, {"$set": {"status": mapping[action]}})
+    if action == "publish":
+        p = await db.promotions.find_one({"id": pid}, {"_id": 0})
+        for uid in (p or {}).get("client_ids") or []:
+            await extras.notify(uid, "promo", "Tienes una promoción solo para ti", f"{p['title']} · -{p['discount_percent']}%", "/(tabs)/mi-piel?tab=espacio", key=f"promo-{pid}-{uid}")
     return {"ok": True}
 
 

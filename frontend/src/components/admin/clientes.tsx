@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { FlatList, Pressable, RefreshControl, ScrollView, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "@/src/api";
@@ -51,6 +52,77 @@ function ScanRow({ sc, onDone }: { sc: any; onDone: () => void }) {
   );
 }
 
+// Espacio privado: la profesional envía protocolos, tratamientos recomendados y promociones solo para esta clienta
+function PrivateSpace({ c, onDone }: { c: any; onDone: () => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  const toast = useToast();
+  const services = useApi<{ id: string; name: string; active: boolean }[]>("/admin/services");
+  const [f, setF] = useState({ title: "", body: "" });
+  const [svc, setSvc] = useState<string[]>([]);
+  const [promo, setPromo] = useState({ title: "", discount: "10" });
+  const [busy, setBusy] = useState("");
+  const run = async (key: string, fn: () => Promise<void>) => {
+    setBusy(key);
+    try {
+      await fn();
+      onDone();
+    } catch (e: any) {
+      toast(e.message, "error");
+    } finally {
+      setBusy("");
+    }
+  };
+  const send = () => run("protocol", async () => {
+    await api(`/admin/clients/${c.id}/protocols`, { body: { title: f.title.trim(), body: f.body.trim(), service_ids: svc } });
+    setF({ title: "", body: "" });
+    setSvc([]);
+    toast(`Enviado al espacio privado de ${c.name.split(" ")[0]}`);
+  });
+  const sendPromo = () => run("promo", async () => {
+    const p = await api("/admin/promotions", { body: { title: promo.title.trim(), description: `Solo para ti, ${c.name.split(" ")[0]}.`, discount_percent: parseInt(promo.discount, 10) || 0, applies_to: "all", client_ids: [c.id] } });
+    await api(`/admin/promotions/${p.id}/publish`, { method: "POST" });
+    setPromo({ title: "", discount: "10" });
+    toast("Promoción privada enviada · puedes añadirle foto en Promos");
+  });
+  return (
+    <View style={styles.card} testID="client-private-space">
+      <Eyebrow>Espacio privado de {c.name.split(" ")[0]}</Eyebrow>
+      <Body size={12} muted>Solo lo ve ella, en «Mi piel · Mi espacio». Envíale su protocolo, los tratamientos que le convienen o una promoción.</Body>
+      <Field testID="protocol-title" label="Título" value={f.title} onChangeText={(v) => setF({ ...f, title: v })} placeholder="Ej. Protocolo antimanchas de 8 semanas" />
+      <Field testID="protocol-body" label="Protocolo e indicaciones" value={f.body} onChangeText={(v) => setF({ ...f, body: v })} multiline placeholder="Pasos, frecuencia y cuidados en casa..." />
+      <Body size={12} muted>Tratamientos recomendados</Body>
+      <View style={styles.tags}>
+        {(services.data || []).filter((s) => s.active).map((s) => <Chip key={s.id} testID={`protocol-service-${s.id}`} label={s.name} selected={svc.includes(s.id)} onPress={() => setSvc(svc.includes(s.id) ? svc.filter((x) => x !== s.id) : [...svc, s.id])} />)}
+      </View>
+      <Button testID="protocol-send" title="Enviar a su espacio" icon="send" onPress={send} loading={busy === "protocol"} disabled={f.title.trim().length < 2} />
+      {c.protocols.map((p: any) => (
+        <View key={p.id} style={[styles.line, styles.rowBetween]} testID={`protocol-${p.id}`}>
+          <View style={{ flex: 1 }}>
+            <Body weight="600" numberOfLines={1}>{p.title}</Body>
+            <Body size={12} muted numberOfLines={2}>{fmtDate(p.created_at.slice(0, 10))}{p.service_ids.length ? ` · ${p.service_ids.length} tratamientos` : ""}{p.body ? ` · ${p.body}` : ""}</Body>
+          </View>
+          <Pressable testID={`protocol-delete-${p.id}`} hitSlop={10} style={styles.iconBtn} onPress={() => run("del", async () => { await api(`/admin/protocols/${p.id}`, { method: "DELETE" }); })}><Feather name="trash-2" size={17} color={colors.error} /></Pressable>
+        </View>
+      ))}
+      <View style={[styles.line, { gap: spacing.sm }]}>
+        <Body size={12} muted>Promoción privada</Body>
+        <View style={{ flexDirection: "row", gap: spacing.sm }}>
+          <View style={{ flex: 1 }}><Field testID="private-promo-title" label="Título" value={promo.title} onChangeText={(v) => setPromo({ ...promo, title: v })} placeholder="Ej. Tu facial de cumpleaños" /></View>
+          <View style={{ width: 84 }}><Field testID="private-promo-discount" label="% desc." value={promo.discount} keyboardType="number-pad" onChangeText={(v) => setPromo({ ...promo, discount: v })} /></View>
+        </View>
+        <Button testID="private-promo-send" title="Enviar promoción privada" icon="gift" variant="secondary" onPress={sendPromo} loading={busy === "promo"} disabled={promo.title.trim().length < 2} />
+        {c.private_promos.map((p: any) => (
+          <View key={p.id} style={styles.rowBetween}>
+            <Body size={13} style={{ flex: 1 }} numberOfLines={1}>{p.title} · -{p.discount_percent}%</Body>
+            <StatusPill status={p.status} />
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 function ClientDetail({ id, onBack }: { id: string; onBack: () => void }) {
   const styles = useStyles();
   const { colors } = useTheme();
@@ -76,7 +148,7 @@ function ClientDetail({ id, onBack }: { id: string; onBack: () => void }) {
   if (q.isError || !q.data) return <ErrorState onRetry={() => q.refetch()} />;
   const c = q.data;
   return (
-    <ScrollView contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg, paddingBottom: insets.bottom + spacing.xxl }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} tintColor={colors.brand} />} keyboardShouldPersistTaps="handled">
+    <KeyboardAwareScrollView bottomOffset={24} contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg, paddingBottom: insets.bottom + spacing.xxl }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} tintColor={colors.brand} />} keyboardShouldPersistTaps="handled">
       <Pressable testID="client-back" onPress={onBack} style={styles.back} hitSlop={10}>
         <Feather name="arrow-left" size={18} color={colors.onSurface} />
         <Body weight="600">Todas las clientas</Body>
@@ -105,6 +177,8 @@ function ClientDetail({ id, onBack }: { id: string; onBack: () => void }) {
           {c.staff.map((s: any) => <Chip key={s.id} testID={`client-pro-${s.id}`} label={s.name} selected={c.professional.assigned && c.professional.id === s.id} onPress={() => assign(s.id)} />)}
         </View>
       </View>
+
+      <PrivateSpace c={c} onDone={() => q.refetch()} />
 
       <View style={styles.card}>
         <Eyebrow>Su piel</Eyebrow>
@@ -159,7 +233,7 @@ function ClientDetail({ id, onBack }: { id: string; onBack: () => void }) {
           </View>
         ))}
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 

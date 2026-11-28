@@ -290,6 +290,8 @@ export default function Home() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
               {promos.data!.map((p) => (
                 <View key={p.id} style={styles.promo} testID={`promo-card-${p.id}`}>
+                  {p.image ? <Image source={{ uri: img(p.image) }} style={styles.promoPhoto} contentFit="cover" transition={300} /> : null}
+                  {p.private ? <View style={styles.row}><Feather name="lock" size={12} color={colors.brand} /><Body size={11} weight="700" style={{ color: colors.brand }}>SOLO PARA TI</Body></View> : null}
                   <Display size={30} style={{ color: colors.onBrandTertiary }}>-{p.discount_percent}%</Display>
                   <Body size={13} weight="600" numberOfLines={1}>{p.title}</Body>
                   <Body size={12} muted numberOfLines={2}>{p.description}</Body>
@@ -354,7 +356,8 @@ const useStyles = makeStyles((c) => ({
   act: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 44, borderTopWidth: 1, borderTopColor: c.divider, paddingVertical: 6 },
   actIcon: { width: 30, height: 30, borderRadius: 15, backgroundColor: c.brandTertiary, alignItems: "center", justifyContent: "center" },
   hList: { paddingHorizontal: spacing.xl, gap: spacing.md },
-  promo: { width: 200, ...glassCard(c), borderColor: c.borderStrong, borderRadius: radius.md, padding: spacing.md, gap: 2 },
+  promoPhoto: { height: 96, marginHorizontal: -spacing.md, marginTop: -spacing.md, marginBottom: spacing.xs, backgroundColor: c.surfaceTertiary },
+  promo: { width: 200, overflow: "hidden", ...glassCard(c), borderColor: c.borderStrong, borderRadius: radius.md, padding: spacing.md, gap: 2 },
   code: { marginTop: 6, alignSelf: "flex-start", borderWidth: 1, borderStyle: "dashed", borderColor: c.onBrandTertiary, borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 2 },
   prod: { width: 116, gap: 2 },
   prodImg: { width: 116, height: 140, borderRadius: radius.md, backgroundColor: c.surfaceTertiary, marginBottom: 4 },

@@ -10,7 +10,7 @@ export type Picked = { uri: string; mimeType?: string; fileName?: string | null 
 type Kind = "camera" | "library";
 
 // Selector de foto con explicación previa y gestión de permisos denegados.
-export function usePhotoPicker(onPicked: (p: Picked) => void) {
+export function usePhotoPicker(onPicked: (p: Picked) => void, reason = "La usaremos solo para seguir la evolución de tu piel. Solo tú y el equipo del centro podréis verla.") {
   const [perm, setPerm] = useState<null | { kind: Kind; blocked: boolean }>(null);
   const insets = useSafeAreaInsets();
   const styles = useStyles();
@@ -51,7 +51,7 @@ export function usePhotoPicker(onPicked: (p: Picked) => void) {
           <Body muted>
             {perm?.blocked
               ? "Has desactivado el permiso. Puedes activarlo en los ajustes del teléfono o continuar sin foto."
-              : "La usaremos solo para seguir la evolución de tu piel. Solo tú y el equipo del centro podréis verla."}
+              : reason}
           </Body>
           <Button testID="permission-continue-button" title={perm?.blocked ? "Abrir ajustes" : "Continuar"} onPress={confirm} />
           <Button testID="permission-cancel-button" title="Ahora no" variant="ghost" onPress={() => setPerm(null)} />

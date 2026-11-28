@@ -13,9 +13,10 @@ import { DiarioPanel } from "@/src/components/mipiel/diario";
 import { ConsejosPanel } from "@/src/components/mipiel/consejos";
 import { ClubPanel } from "@/src/components/mipiel/club";
 import { Rise } from "@/src/components/fx";
+import { EspacioPanel } from "@/src/components/mipiel/espacio";
 import { TAB_SPACE, glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
-const TABS = [["rutina", "Rutina"], ["diario", "Diario"], ["consejos", "Consejos"], ["club", "Club"]] as const;
+const TABS = [["espacio", "Mi espacio"], ["rutina", "Rutina"], ["diario", "Diario"], ["consejos", "Consejos"], ["club", "Club"]] as const;
 type TabKey = (typeof TABS)[number][0];
 
 export default function MiPielScreen() {
@@ -91,6 +92,7 @@ export default function MiPielScreen() {
             {tab === "diario" && <DiarioPanel data={d} />}
             {tab === "consejos" && <ConsejosPanel data={d} />}
             {tab === "club" && <ClubPanel />}
+            {tab === "espacio" && <EspacioPanel />}
           </Rise>
         </ScrollView>
       )}

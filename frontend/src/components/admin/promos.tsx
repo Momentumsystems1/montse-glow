@@ -1,29 +1,54 @@
 import { useState } from "react";
 import { RefreshControl, View } from "react-native";
+import { Image } from "expo-image";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
-import { Promotion, api } from "@/src/api";
+import { Promotion, api, apiUpload } from "@/src/api";
+import { img } from "@/src/brand";
+import { usePhotoPicker } from "@/src/photo-picker";
 import { useApi } from "@/src/use-api";
-import { Body, Button, Display, Eyebrow, Field, Loading, StatusPill } from "@/src/components/ui";
+import { Body, Button, Chip, Display, Eyebrow, Field, Loading, StatusPill } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
 import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
-function PromoCard({ p, onDone }: { p: Promotion; onDone: () => void }) {
+type ClientLite = { id: string; name: string };
+
+function PromoCard({ p, clients, onDone }: { p: Promotion; clients: ClientLite[]; onDone: () => void }) {
   const styles = useStyles();
   const { colors } = useTheme();
   const toast = useToast();
   const [edit, setEdit] = useState(false);
   const [f, setF] = useState({ title: p.title, description: p.description, code: p.code || "", discount_percent: String(p.discount_percent) });
+  const [ids, setIds] = useState<string[]>(p.client_ids || []);
+  const [priv, setPriv] = useState((p.client_ids || []).length > 0);
+  const [search, setSearch] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const picker = usePhotoPicker(async (ph) => {
+    setUploading(true);
+    try {
+      await apiUpload(`/admin/promo-photo/${p.id}`, {}, { photo: { uri: ph.uri, name: ph.fileName || "promo.jpg", mimeType: ph.mimeType || "image/jpeg" } });
+      toast("Foto añadida a la promoción");
+      onDone();
+    } catch (e: any) {
+      toast(e.message, "error");
+    } finally {
+      setUploading(false);
+    }
+  }, "Elige la foto que verán tus clientas en la promoción.");
+  const names = (p.client_ids || []).map((id) => clients.find((c) => c.id === id)?.name).filter(Boolean);
+  const q = search.trim().toLowerCase();
+  const found = clients.filter((c) => !ids.includes(c.id) && (!q || c.name.toLowerCase().includes(q))).slice(0, 6);
   const save = async () => {
-    await api(`/admin/promotions/${p.id}`, { method: "PUT", body: { ...f, discount_percent: parseInt(f.discount_percent || "0", 10), applies_to: p.applies_to } });
+    if (priv && ids.length === 0) return toast("Elige al menos una clienta o marca «Todas»", "error");
+    await api(`/admin/promotions/${p.id}`, { method: "PUT", body: { ...f, discount_percent: parseInt(f.discount_percent || "0", 10), applies_to: p.applies_to, image: p.image || null, client_ids: priv ? ids : [] } });
     setEdit(false);
     toast("Promoción guardada");
     onDone();
   };
   const action = async (a: string) => {
     await api(`/admin/promotions/${p.id}/${a}`, { method: "POST" });
-    toast({ publish: "Publicada para todas tus clientas", unpublish: "Retirada", delete: "Eliminada" }[a] || "Hecho");
+    toast({ publish: names.length ? `Enviada en privado a ${names.length} ${names.length === 1 ? "clienta" : "clientas"}` : "Publicada para todas tus clientas", unpublish: "Retirada", delete: "Eliminada" }[a] || "Hecho");
     onDone();
   };
   return (
@@ -34,6 +59,7 @@ function PromoCard({ p, onDone }: { p: Promotion; onDone: () => void }) {
         ) : <View />}
         <StatusPill status={p.status} />
       </View>
+      {p.image ? <Image source={{ uri: img(p.image) }} style={styles.photo} contentFit="cover" transition={300} testID={`promo-photo-${p.id}`} /> : null}
       {edit ? (
         <View style={{ gap: spacing.sm }}>
           <Field testID={`promo-title-input-${p.id}`} label="Título" value={f.title} onChangeText={(v) => setF({ ...f, title: v })} />
@@ -42,13 +68,30 @@ function PromoCard({ p, onDone }: { p: Promotion; onDone: () => void }) {
             <View style={{ flex: 1 }}><Field testID={`promo-code-input-${p.id}`} label="Código" value={f.code} autoCapitalize="characters" onChangeText={(v) => setF({ ...f, code: v })} /></View>
             <View style={{ width: 100 }}><Field testID={`promo-discount-input-${p.id}`} label="% desc." value={f.discount_percent} keyboardType="number-pad" onChangeText={(v) => setF({ ...f, discount_percent: v })} /></View>
           </View>
-          <Button testID={`promo-save-${p.id}`} title="Guardar" onPress={save} />
+          <Eyebrow>¿Quién la ve?</Eyebrow>
+          <View style={styles.tags}>
+            <Chip testID={`promo-audience-all-${p.id}`} icon="users" label="Todas las clientas" selected={!priv} onPress={() => setPriv(false)} />
+            <Chip testID={`promo-audience-private-${p.id}`} icon="lock" label="Privada" selected={priv} onPress={() => setPriv(true)} />
+          </View>
+          {priv ? (
+            <>
+              <View style={styles.tags}>
+                {ids.map((id) => <Chip key={id} testID={`promo-client-on-${id}`} icon="x" label={clients.find((c) => c.id === id)?.name || "Clienta"} selected onPress={() => setIds(ids.filter((x) => x !== id))} />)}
+              </View>
+              <Field testID={`promo-client-search-${p.id}`} label="Añadir clienta" value={search} onChangeText={setSearch} placeholder="Busca por nombre" />
+              <View style={styles.tags}>
+                {found.map((c) => <Chip key={c.id} testID={`promo-client-add-${c.id}`} icon="plus" label={c.name} onPress={() => { setIds([...ids, c.id]); setSearch(""); }} />)}
+              </View>
+            </>
+          ) : null}
+          <Button testID={`promo-save-${p.id}`} title="Guardar" icon="check" onPress={save} />
         </View>
       ) : (
         <>
           <Display size={20}>{p.title} · -{p.discount_percent}%</Display>
           <Body muted>{p.description}</Body>
           {p.code ? <Body size={13} weight="700" style={{ letterSpacing: 1 }}>Código: {p.code}</Body> : null}
+          <View style={styles.audience}><Feather name={names.length ? "lock" : "users"} size={13} color={colors.brand} /><Body size={12} weight="600" style={{ color: colors.brand, flex: 1 }} numberOfLines={2}>{names.length ? `Privada · solo para ${names.join(", ")}` : "Para todas las clientas"}</Body></View>
           {p.rationale ? <Body size={12} style={{ color: colors.brand }}>Por qué ahora: {p.rationale}</Body> : null}
         </>
       )}
@@ -59,8 +102,10 @@ function PromoCard({ p, onDone }: { p: Promotion; onDone: () => void }) {
           <Button testID={`promo-publish-${p.id}`} title="Publicar" icon="send" onPress={() => action("publish")} style={styles.btn} />
         )}
         <Button testID={`promo-edit-${p.id}`} title={edit ? "Cancelar" : "Editar"} variant="secondary" onPress={() => setEdit(!edit)} style={styles.btn} />
-        <Button testID={`promo-delete-${p.id}`} title="Borrar" variant="ghost" onPress={() => action("delete")} style={{ minHeight: 40, paddingHorizontal: spacing.sm }} />
+        <Button testID={`promo-photo-button-${p.id}`} title={p.image ? "Cambiar foto" : "Foto"} icon="image" variant="secondary" onPress={() => picker.ask("library")} loading={uploading} style={styles.btn} />
+        <Button testID={`promo-delete-${p.id}`} title="Borrar" variant="ghost" onPress={() => action("delete")} style={{ minHeight: 44, paddingHorizontal: spacing.sm }} />
       </View>
+      {picker.sheet}
     </View>
   );
 }
@@ -71,6 +116,7 @@ export function PromosPanel() {
   const { colors } = useTheme();
   const toast = useToast();
   const q = useApi<Promotion[]>("/admin/promotions");
+  const clients = useApi<ClientLite[]>("/admin/clients");
   const [thinking, setThinking] = useState(false);
   const [tip, setTip] = useState({ title: "", body: "" });
 
@@ -106,7 +152,7 @@ export function PromosPanel() {
         <Button testID="suggest-promos-button" title="Proponer promociones" icon="zap" onPress={suggest} loading={thinking} style={{ marginTop: spacing.sm }} />
       </View>
       <Button testID="create-promo-button" title="Crear promoción manual" variant="secondary" icon="plus" onPress={createManual} />
-      {q.isLoading ? <Loading /> : (q.data || []).map((p) => <PromoCard key={p.id} p={p} onDone={() => q.refetch()} />)}
+      {q.isLoading ? <Loading /> : (q.data || []).map((p) => <PromoCard key={p.id} p={p} clients={clients.data || []} onDone={() => q.refetch()} />)}
 
       <View style={[styles.card, { marginTop: spacing.md }]}>
         <Eyebrow>Publicar un consejo de cuidado</Eyebrow>
@@ -123,6 +169,9 @@ const useStyles = makeStyles((c) => ({
   card: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   ai: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: c.brandTertiary, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2 },
-  actions: { flexDirection: "row", gap: spacing.sm, alignItems: "center", marginTop: spacing.xs },
-  btn: { minHeight: 40, paddingHorizontal: spacing.lg },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, alignItems: "center", marginTop: spacing.xs },
+  photo: { height: 150, borderRadius: radius.md, backgroundColor: c.surfaceTertiary },
+  tags: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  audience: { flexDirection: "row", alignItems: "center", gap: 6 },
+  btn: { minHeight: 44, paddingHorizontal: spacing.md },
 }));

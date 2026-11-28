@@ -74,7 +74,7 @@ export type Appointment = {
   staff_name: string; staff_id: string; status: string; optimal: boolean; bonus_points: number; client_name: string; client_phone?: string; notes?: string; admin_message?: string; service_id: string; visit_id?: string | null;
 };
 export type Product = { id: string; name: string; category: string; price: number; size: string; tagline: string; description: string; image: string; featured: boolean; stock: number; skin_types: string[]; active: boolean };
-export type Promotion = { id: string; title: string; description: string; code?: string; discount_percent: number; applies_to: string; status: string; source: string; rationale?: string; image?: string };
+export type Promotion = { id: string; title: string; description: string; code?: string; discount_percent: number; applies_to: string; status: string; source: string; rationale?: string; image?: string; client_ids?: string[] | null; private?: boolean };
 export type Tip = { id: string; title: string; body: string; category: string; skin_types: string[] };
 export type User = { id: string; email: string; name: string; phone?: string; birthday?: string; skin_type?: string; concerns?: string[]; goals?: string[]; sensitivity?: string; skin_validated?: boolean; travel?: { mode: string; label: string; address: string; lat: number; lon: number } | null; role: "client" | "admin"; points: number };
 
