@@ -92,6 +92,8 @@ export default function RootLayout() {
     CormorantItalic: require("../assets/fonts/CormorantItalic.ttf"),
     DMSans: require("../assets/fonts/DMSans.ttf"),
   });
+  // On web, never block the whole app on font loading: Safari/WebKit can keep useFonts pending.
+  const canRender = Platform.OS === "web" || loaded;
   return (
     <GestureHandlerRootView style={styles.root} onTouchStart={(e) => trackPointer(e.nativeEvent.pageX, e.nativeEvent.pageY)} onTouchMove={(e) => trackPointer(e.nativeEvent.pageX, e.nativeEvent.pageY)}>
       <ErrorBoundary>
@@ -102,7 +104,7 @@ export default function RootLayout() {
                 <ToastProvider>
                   <StatusBar style="dark" />
                   <PushManager />
-                  {loaded ? (
+                  {canRender ? (
                     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surface } }}>
                       <Stack.Screen name="reservar" options={{ presentation: "modal" }} />
                       <Stack.Screen name="carrito" options={{ presentation: "modal" }} />
