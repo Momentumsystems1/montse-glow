@@ -72,7 +72,7 @@ jobs:
           set -euo pipefail
           curl --retry 3 --retry-all-errors --retry-delay 4 --max-time 120 --fail-with-body -sS "$API_URL/health" -o /tmp/montse-health.json
           curl --retry 3 --retry-all-errors --retry-delay 4 --max-time 120 --fail-with-body -sS "$API_URL/api/products" -o /tmp/montse-products.json
-          email="montse-smoke-${GITHUB_RUN_ID}@example.invalid"
+          email="montse-smoke-${GITHUB_RUN_ID}@example.com"
           password="$(openssl rand -hex 18)"
           jq -n --arg email "$email" --arg password "$password" '{name:"Montse API Test",email:$email,password:$password}' > /tmp/montse-request.json
           curl --retry 3 --retry-all-errors --retry-delay 4 --max-time 120 --fail-with-body -sS -H 'Content-Type: application/json' --data-binary @/tmp/montse-request.json "$API_URL/api/auth/register" -o /tmp/montse-register.json
