@@ -1,7 +1,14 @@
 import { BACKEND_URL } from "@/src/api";
 
-// Imagen de marca subida por el centro (sin el rótulo antiguo del logo).
-export const HERO = `${BACKEND_URL}/api/media/hero.jpg`;
+// Fotografías públicas del centro en su propia web (uso pendiente de confirmación).
+// El almacenamiento privado de Emergent no está disponible en este despliegue.
+export const CENTER_PHOTOS = {
+  reception: "https://content.app-sources.com/s/132895637743851831/uploads/fotos_salon/18-9637279.jpg?format=webp",
+  presentation: "https://content.app-sources.com/s/132895637743851831/uploads/Images/0003-carta_de_presentacion-0531088.jpeg?format=webp",
+  about: "https://content.app-sources.com/s/132895637743851831/uploads/Images/sobre_nosotros_montse_jimenez-9646783.png?format=webp",
+} as const;
+
+export const HERO = CENTER_PHOTOS.reception;
 
 export const media = (name: string) => `${BACKEND_URL}/api/media/${name}.jpg`;
 export const img = (u?: string) => (u?.startsWith("/api/") ? `${BACKEND_URL}${u}` : u);
