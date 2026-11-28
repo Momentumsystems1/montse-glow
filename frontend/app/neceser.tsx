@@ -64,18 +64,18 @@ export default function Neceser() {
       </View>
       <ScrollView contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg, paddingBottom: insets.bottom + spacing.xxl }}>
         <View>
-          <Display size={32}>Todo lo que usas,</Display>
-          <Display size={32} italic style={{ color: colors.brand, marginTop: -6 }}>bien combinado</Display>
+          <Display size={32}>Conoce lo que usas,</Display>
+          <Display size={32} italic style={{ color: colors.brand, marginTop: -6 }}>con criterio</Display>
         </View>
 
         <View style={styles.conf} testID="shelf-conflicts">
-          <Eyebrow>Conflictos en mi rutina</Eyebrow>
+          <Eyebrow>Posibles incompatibilidades</Eyebrow>
           {conflicts.isLoading ? <Loading label="Ona está revisando tu neceser..." /> : conflicts.isError ? (
             <PressableScale testID="shelf-conflicts-retry" onPress={() => conflicts.refetch()}><Body muted>No pudimos revisarlo. Toca para reintentar.</Body></PressableScale>
           ) : (conflicts.data?.count ?? 0) < 2 ? (
-            <Body muted size={13}>Guarda al menos dos productos en «Lo tengo» y Ona revisará si se pueden usar juntos.</Body>
+            <Body muted size={13}>Guarda al menos dos productos en «Lo tengo» para comprobar posibles interacciones. La revisión no sustituye el criterio profesional.</Body>
           ) : conflicts.data!.conflicts.length === 0 ? (
-            <View style={styles.row} testID="shelf-no-conflicts"><Feather name="check-circle" size={18} color={colors.success} /><Body style={{ flex: 1 }} size={14}>{conflicts.data!.summary || "Tus productos se pueden usar juntos."}</Body></View>
+            <View style={styles.row} testID="shelf-no-conflicts"><Feather name="check-circle" size={18} color={colors.success} /><Body style={{ flex: 1 }} size={14}>{conflicts.data!.summary || "No hemos identificado un conflicto en esta revisión preliminar. Eso no garantiza que la combinación sea segura."}</Body></View>
           ) : conflicts.data!.conflicts.map((c, i) => (
             <View key={i} style={styles.conflict} testID={`shelf-conflict-${i}`}>
               <View style={styles.row}><Feather name="alert-triangle" size={16} color={c.severity === "importante" ? colors.error : colors.warning} /><Body weight="700" size={14} style={{ flex: 1 }}>{c.a} + {c.b}</Body></View>
@@ -83,7 +83,7 @@ export default function Neceser() {
               <Body size={13} weight="500">{c.advice}</Body>
             </View>
           ))}
-          {(conflicts.data?.count ?? 0) >= 2 ? <OnaNote text="Revisión orientativa de Ona. No es definitiva hasta que Montse la apruebe." /> : null}
+          {(conflicts.data?.count ?? 0) >= 2 ? <OnaNote text="Avisos automáticos provisionales: la ausencia de alertas no equivale a seguridad. Montse debe evaluar combinaciones, concentraciones y frecuencia de uso." /> : null}
         </View>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
