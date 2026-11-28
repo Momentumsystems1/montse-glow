@@ -1,8 +1,9 @@
-name: Montse Glow · Vista web sin Expo Go
+name: Montse Glow · GitHub Pages UI
 on:
   push:
     branches: [main]
     paths:
+      - "frontend/**"
       - ".github/workflows/montse-pages.yml"
   workflow_dispatch:
 permissions:
@@ -13,27 +14,38 @@ concurrency:
   group: montse-pages
   cancel-in-progress: true
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout latest design
+      - name: Checkout
         uses: actions/checkout@v4
+      - name: Node.js
+        uses: actions/setup-node@v4
         with:
-          ref: feature/centro-tienda-inteligente
-      - name: Prepare static site
-        run: |
-          mkdir -p public
-          cp frontend/preview/index.html public/index.html
-          touch public/.nojekyll
+          node-version: "22"
+      - name: Install Yarn
+        run: npm install --global yarn@1.22.22
+      - name: Install dependencies
+        working-directory: frontend
+        run: yarn install --non-interactive
+      - name: Build Expo web preview
+        working-directory: frontend
+        env:
+          MONTSE_GITHUB_PAGES: "1"
+          EXPO_PUBLIC_UI_PREVIEW: "true"
+          EXPO_PUBLIC_BACKEND_URL: "https://example.invalid"
+        run: yarn expo export --platform web
+      - name: Disable Jekyll
+        run: touch frontend/dist/.nojekyll
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: public
+          path: frontend/dist
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
