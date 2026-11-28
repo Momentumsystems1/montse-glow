@@ -14,8 +14,8 @@ function feedback(treatment: Answer | null, product: string, ingredients: string
   if (!product.trim() || !ingredients.trim() || !how.trim()) {
     return "Todavía no tengo suficiente información para revisar la rutina. Necesito los ingredientes, el producto y cómo lo aplicas.";
   }
-  const normalized = (ingredients + " " + product).toLocaleLowerCase("es").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
-  const usage = how.toLocaleLowerCase("es").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+  const normalized = (ingredients + " " + product).toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const usage = how.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const hasRetinoid = /retinol|retinal|tretinoin|adapalen|isotretinoin|retinyl/.test(normalized);
   const hasAcid = /glycolic|lactic acid|salicylic|mandelic|aha|bha|acido glicolico|acido salicilico/.test(normalized);
   const hasSPF = /spf|sunscreen|protector solar|uv filter|ethylhexyl methoxycinnamate|avobenzone|zinc oxide/.test(normalized);
@@ -32,7 +32,7 @@ function feedback(treatment: Answer | null, product: string, ingredients: string
   if (treatment === "si") observations.unshift("Como sigues un tratamiento, no voy a recomendar modificarlo. Conviene verificar los productos con quien te lo haya indicado.");
   if (treatment === "prefiero_no_decirlo") observations.unshift("No necesito conocer tu historial para continuar, pero la revisión será necesariamente limitada.");
   if (/manana|mañana|dia|solar/.test(usage) && hasRetinoid) observations.push("Si lo utilizas durante el día, verifica expresamente las instrucciones de tu producto con Montse antes de cambiar nada.");
-  return observations.join("\\n\\n") + "\\n\\nEs una lectura orientativa basada en las palabras que has introducido, no una verificación del INCI completo ni un diagnóstico. Montse debe revisar el producto y tu modo de uso antes de confirmar si es adecuado.";
+  return observations.join("\n\n") + "\n\nEs una lectura orientativa basada en las palabras que has introducido, no una verificación del INCI completo ni un diagnóstico. Montse debe revisar el producto y tu modo de uso antes de confirmar si es adecuado.";
 }
 
 export default function OnaBienvenida() {
