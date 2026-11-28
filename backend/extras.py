@@ -834,3 +834,50 @@ async def leave_alerts_loop():
 @S.app.on_event("startup")
 async def start_extras():
     S.app.state.leave_task = asyncio.create_task(leave_alerts_loop())
+
+
+# ---------------------------------------------------------------- Inicio: panel personal de la clienta
+@api.get("/home")
+async def home_summary(date: Optional[str] = None, user: dict = Depends(S.current_user)):
+    uid = user["id"]
+    try:
+        today = date_cls.fromisoformat(date) if date else datetime.now(TZ).date()
+    except ValueError:
+        today = datetime.now(TZ).date()
+    appts = await db.appointments.find({"user_id": uid}, {"_id": 0}).sort("date", -1).to_list(300)
+    done = [a for a in appts if a["status"] == "completed"]
+    # Profesional de referencia: la asignada por el centro o, si no, con quien más ha venido
+    pid = user.get("professional_id")
+    if not pid:
+        count: dict = {}
+        for a in appts:
+            if a["status"] != "cancelled":
+                count[a["staff_id"]] = count.get(a["staff_id"], 0) + 1
+        pid = max(count, key=count.get) if count else "montse"
+    pro = await db.staff.find_one({"id": pid}, {"_id": 0}) or await db.staff.find_one({"id": "montse"}, {"_id": 0})
+    routine = await S.build_routine(user)
+    log = await db.routine_log.find_one({"user_id": uid, "date": today.isoformat()}, {"_id": 0}) or {}
+    steps = log.get("steps", [])
+    part = lambda key: {"total": len(routine[key]), "done": len([s for s in routine[key] if s["id"] in steps])}  # noqa: E731
+    act = []
+    for p in await db.points_log.find({"user_id": uid}, {"_id": 0}).sort("created_at", -1).to_list(6):
+        act.append({"icon": "award", "title": p["reason"], "detail": f"{'+' if p['points'] > 0 else ''}{p['points']} puntos", "at": p["created_at"]})
+    for a in appts[:6]:
+        label = {"pending": "Cita solicitada", "confirmed": "Cita confirmada", "completed": "Tratamiento realizado", "cancelled": "Cita cancelada", "rejected": "Cita no confirmada"}.get(a["status"], "Cita")
+        act.append({"icon": "calendar", "title": f"{label}: {a['service_name']}", "detail": f"{a['date'][8:]}/{a['date'][5:7]} a las {a['start']} con {a['staff_name']}", "at": a["created_at"]})
+    for sc in await db.scans.find({"user_id": uid}, {"_id": 0, "ingredients": 0}).sort("created_at", -1).to_list(4):
+        act.append({"icon": "maximize", "title": f"Producto analizado: {sc['product_name']}", "detail": f"Puntuación {sc.get('score', '—')} de 100", "at": sc["created_at"]})
+    for d in await db.diary.find({"user_id": uid}, {"_id": 0}).sort("created_at", -1).to_list(4):
+        act.append({"icon": "camera", "title": "Nueva entrada en tu diario de piel", "detail": d.get("note") or "", "at": d["created_at"]})
+    for m in await db.advisor_messages.find({"user_id": uid, "sender": "advisor", "status": "approved"}, {"_id": 0}).sort("approved_at", -1).to_list(3):
+        act.append({"icon": "check-circle", "title": f"{m.get('approved_by', 'Montse')} aprobó un consejo de Ona", "detail": m["content"][:70], "at": m.get("approved_at") or m["created_at"]})
+    act.sort(key=lambda x: x["at"], reverse=True)
+    return {
+        "name": user["name"], "points": (await db.users.find_one({"id": uid}, {"_id": 0})).get("points", 0), **(await S.tier_info(uid)),
+        "professional": {k: pro.get(k) for k in ["id", "name", "role", "image"]}, "whatsapp": "34696750212",
+        "stats": {"treatments": len(done), "last_visit": done[0]["date"] if done else None, "member_since": user.get("created_at", "")[:10],
+                  "coupons": await db.coupons.count_documents({"user_id": uid, "used": False})},
+        "routine": {"am": part("am"), "pm": part("pm")},
+        "activity": act[:6],
+        "history": [{k: a[k] for k in ["id", "service_id", "service_name", "date", "staff_name"]} for a in done[:4]],
+    }

@@ -10,7 +10,7 @@ import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 export function Display({ children, size = 28, style, italic, testID, numberOfLines }: { children: React.ReactNode; size?: number; style?: StyleProp<TextStyle>; italic?: boolean; testID?: string; numberOfLines?: number }) {
   const { colors } = useTheme();
   return (
-    <Text testID={testID} numberOfLines={numberOfLines} style={[{ fontFamily: italic ? fonts.displayItalic : fonts.display, fontSize: size * 1.14, lineHeight: size * 1.3, color: colors.onSurface, letterSpacing: -0.2 }, style]}>
+    <Text testID={testID} numberOfLines={numberOfLines} style={[{ fontFamily: italic ? fonts.displayItalic : fonts.display, fontSize: size * 0.86, lineHeight: size * 1.04, color: colors.onSurface, letterSpacing: -0.2 }, style]}>
       {children}
     </Text>
   );
@@ -211,7 +211,7 @@ export function isoLocal(d: Date) {
 export { DAYS, MONTHS };
 
 const useStyles = makeStyles((c) => ({
-  btn: { minHeight: 54, borderRadius: radius.pill, paddingHorizontal: spacing.xl, alignItems: "center", justifyContent: "center" },
+  btn: { minHeight: 48, borderRadius: radius.pill, paddingHorizontal: spacing.xl, alignItems: "center", justifyContent: "center" },
   btnBorder: { borderWidth: 1, borderColor: c.onSurface },
   btnRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   btnText: { fontFamily: fonts.text, fontSize: 15, fontWeight: "600", letterSpacing: 0.2 },

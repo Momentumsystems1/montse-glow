@@ -146,7 +146,7 @@ export default function Asesora() {
           <Eyebrow>Tu asistente virtual</Eyebrow>
           <Display size={22}>Ona</Display>
         </View>
-        <OnaMascot size={52} onPress={() => {}} testID="advisor-header-ona" />
+        <OnaMascot size={44} onPress={() => {}} testID="advisor-header-ona" />
       </View>
       <KeyboardAvoidingView behavior="translate-with-padding" style={{ flex: 1 }}>
         {q.isLoading ? <Loading /> : (
@@ -159,7 +159,7 @@ export default function Asesora() {
             contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
             ListEmptyComponent={
               <View style={styles.empty} testID="advisor-empty">
-                <OnaMascot size={150} onPress={() => {}} testID="advisor-ona-mascot" />
+                <OnaMascot size={104} onPress={() => {}} testID="advisor-ona-mascot" />
                 <Display size={28} style={{ textAlign: "center" }}>Hola, soy Ona</Display>
                 <Body muted style={{ textAlign: "center" }}>Tu asistente virtual de piel. Envíame una foto con luz natural o cuéntame qué te preocupa y te respondo al momento.</Body>
                 <Body size={13} weight="600" style={{ textAlign: "center", color: colors.brand }}>Mis respuestas son provisionales: no son definitivas hasta que Montse las aprueba.</Body>

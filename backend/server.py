@@ -955,6 +955,19 @@ async def advice_read(user: dict = Depends(current_user)):
 REDEEM_POINTS, REDEEM_EUR = 200, 10
 
 
+TIERS = [(0, "Marfil"), (300, "Plata"), (800, "Oro"), (1500, "Platino")]
+
+
+async def tier_info(user_id: str) -> dict:
+    """Nivel según los puntos ganados en total (canjear puntos no baja de nivel)."""
+    agg = await db.points_log.aggregate([{"$match": {"user_id": user_id, "points": {"$gt": 0}}}, {"$group": {"_id": None, "t": {"$sum": "$points"}}}]).to_list(1)
+    life = agg[0]["t"] if agg else 0
+    i = max(k for k, t in enumerate(TIERS) if life >= t[0])
+    nxt = TIERS[i + 1] if i + 1 < len(TIERS) else None
+    return {"tier": TIERS[i][1], "tier_index": i, "tiers": [t[1] for t in TIERS], "lifetime_points": life, "next_tier": nxt[1] if nxt else None,
+            "points_to_next": (nxt[0] - life) if nxt else 0, "tier_progress": round((life - TIERS[i][0]) / (nxt[0] - TIERS[i][0]), 3) if nxt else 1}
+
+
 @api.get("/loyalty")
 async def loyalty(user: dict = Depends(current_user)):
     await ensure_birthday_gift(user)
@@ -962,10 +975,7 @@ async def loyalty(user: dict = Depends(current_user)):
     coupons = await db.coupons.find({"user_id": user["id"], "used": False}, {"_id": 0}).sort("created_at", -1).to_list(50)
     log = await db.points_log.find({"user_id": user["id"]}, {"_id": 0}).sort("created_at", -1).to_list(30)
     pts = u.get("points", 0)
-    tiers = [(0, "Esencia"), (300, "Luz"), (800, "Oro")]
-    tier = [t for t in tiers if pts >= t[0]][-1][1]
-    nxt = next((t for t in tiers if t[0] > pts), None)
-    return {"points": pts, "tier": tier, "next_tier": nxt[1] if nxt else None, "points_to_next": (nxt[0] - pts) if nxt else 0,
+    return {"points": pts, **(await tier_info(user["id"])),
             "coupons": coupons, "history": log, "redeem_points": REDEEM_POINTS, "redeem_value": REDEEM_EUR}
 
 

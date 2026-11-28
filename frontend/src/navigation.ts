@@ -1,3 +1,2 @@
-import { Platform } from "react-native";
-
-export const usesNativeTabs = Platform.OS === "ios" && parseInt(String(Platform.Version), 10) >= 26;
+// La barra inferior es propia (con Ona en el centro) en todas las plataformas.
+export const usesNativeTabs = false;
