@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FlatList, RefreshControl, ScrollView, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
+import { useAuth } from "@/src/auth";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Product } from "@/src/api";
 import { useApi } from "@/src/use-api";
@@ -10,11 +11,14 @@ import { Body, Button, Chip, ErrorState, Eyebrow, IconButton, Loading, eur } fro
 import { useToast } from "@/src/components/toast";
 import { CampaignDeck } from "@/src/components/shop/campaign-deck";
 import { CatalogCard } from "@/src/components/shop/catalog-card";
+import { SmartShopGuide } from "@/src/components/shop/smart-shop-guide";
 import { TAB_SPACE, makeStyles, spacing, useTheme } from "@/src/theme";
 
 export default function Tienda() {
   const insets = useSafeAreaInsets(); const router = useRouter(); const s = useStyles(); const { colors } = useTheme(); const { width } = useWindowDimensions();
   const cart = useCart(); const toast = useToast(); const [cat, setCat] = useState("Todo"); const q = useApi<Product[]>("/products");
+  const {user}=useAuth();
+  const safety=useApi<{conflicts:{severity:string}[];count:number;provisional:boolean}>("/shelf/conflicts");
   const bottomChrome = insets.bottom + TAB_SPACE; const contentWidth = Math.min(width, 680); const colW = (contentWidth - spacing.xl * 2 - 16) / 2;
   const products = q.data || []; const categories = ["Todo", ...Array.from(new Set(products.map(p => p.category)))];
   const data = products.filter(p => cat === "Todo" || p.category === cat);
@@ -27,7 +31,7 @@ export default function Tienda() {
       style={s.list} columnWrapperStyle={{ gap: 16, paddingHorizontal: spacing.xl, marginBottom: 30 }} contentContainerStyle={{ paddingBottom: bottomChrome + (cart.count ? 64 : 10) }}
       refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={async () => { await q.refetch(); }} tintColor={colors.brand} />}
       ListHeaderComponent={<>
-        <View style={s.intro}><Body testID="shop-editorial-eyebrow" style={s.eyebrow}>EL UNIVERSO DE TU CUIDADO</Body><Body testID="shop-editorial-title" style={s.editorialTitle}>{"Cada fórmula,\nun pequeño ritual."}</Body><Body testID="shop-editorial-description" size={13} muted>Descubre la cosmética de Montse, desde una nueva mirada.</Body></View>
+        <View style={s.intro}><SmartShopGuide validated={!!user?.skin_validated} hasPossibleConflicts={!!safety.data?.conflicts?.length} goSkin={()=>router.push("/analisis")} goBag={()=>router.push("/neceser")} goScan={()=>router.push("/escaner")} /><Body testID="shop-editorial-eyebrow" style={s.eyebrow}>EL UNIVERSO DE TU CUIDADO</Body><Body testID="shop-editorial-title" style={s.editorialTitle}>{"Cada fórmula,\nun pequeño ritual."}</Body><Body testID="shop-editorial-description" size={13} muted>Descubre la cosmética de Montse, desde una nueva mirada.</Body></View>
         <CampaignDeck products={products} />
         <View style={s.catalogHead}><View style={s.row}><Body testID="shop-catalog-title" size={21} weight="500">Encuentra tu cuidado</Body><Body testID="shop-result-count" size={11} muted>{data.length} productos</Body></View><Body size={12} muted>La colección completa. Recogida en el centro.</Body><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>{categories.map(c => <Chip key={c} testID={`shop-category-${c}`} label={c} selected={cat === c} onPress={() => setCat(c)} />)}</ScrollView></View>
       </>}
