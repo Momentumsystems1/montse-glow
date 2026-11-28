@@ -9,7 +9,7 @@ import os
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
-_REQUIRED = ("MONGO_URL", "DB_NAME", "JWT_SECRET", "ADMIN_EMAIL", "ADMIN_PASSWORD")
+_REQUIRED = ("MONGO_URL", "DB_NAME", "JWT_SECRET")
 _missing = [name for name in _REQUIRED if not os.environ.get(name)]
 
 if not _missing:
