@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { ScrollView, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import Feather from "@react-native-vector-icons/feather";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SkinAnalysis } from "@/src/api";
@@ -12,6 +12,8 @@ import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 export default function Prediagnostico() {
   const router = useRouter();
+  const { next } = useLocalSearchParams<{next?: string}>();
+  const onaReturn = next?.startsWith("ona") ? (next === "ona-diagnostico" ? "/ona-bienvenida?stage=treatment&next=diagnostico" : next === "ona-laser" ? "/ona-bienvenida?stage=treatment&next=laser" : "/ona-bienvenida?stage=treatment") : null;
   const insets = useSafeAreaInsets();
   const styles = useStyles();
   const { colors } = useTheme();
@@ -111,7 +113,8 @@ export default function Prediagnostico() {
             </>
           )}
           <Button testID="prediagnosis-repeat" title="Repetir pre-diagnóstico" icon="camera" variant="secondary" onPress={() => router.replace("/analisis")} />
-          <Button testID="prediagnosis-book" title="Reservar una valoración en cabina" variant="ghost" onPress={() => router.push("/reservar")} />
+          {onaReturn ? <Button testID="prediagnosis-ona-continue" title="Continuar con Ona" onPress={() => router.replace(onaReturn)} /> : null}
+          <Button testID="prediagnosis-book" title="Reservar una valoración en cabina" variant="ghost" onPress={() => router.push("/reservar?intent=diagnostico")} />
         </ScrollView>
       )}
     </View>
