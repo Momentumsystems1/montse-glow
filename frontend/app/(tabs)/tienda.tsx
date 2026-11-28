@@ -18,9 +18,9 @@ export default function Tienda() {
   const insets = useSafeAreaInsets(); const router = useRouter(); const s = useStyles(); const { colors } = useTheme(); const { width } = useWindowDimensions();
   const cart = useCart(); const toast = useToast(); const [cat, setCat] = useState("Todo"); const q = useApi<Product[]>("/products");
   const {user}=useAuth();
-  const shelf=useApi<ShelfItem[]>("/shelf");
+  const shelf=useApi<ShelfItem[]>(user ? "/shelf" : null);
   const [unverifiedProduct,setUnverifiedProduct]=useState<Product|null>(null);
-  const safety=useApi<{conflicts:{severity:string}[];count:number;provisional:boolean}>("/shelf/conflicts");
+  const safety=useApi<{conflicts:{severity:string}[];count:number;provisional:boolean}>(user ? "/shelf/conflicts" : null);
   const bottomChrome = insets.bottom + TAB_SPACE; const contentWidth = Math.min(width, 680); const colW = (contentWidth - spacing.xl * 2 - 16) / 2;
   const products = q.data || []; const categories = ["Todo", ...Array.from(new Set(products.map(p => p.category)))];
   const data = products.filter(p => cat === "Todo" || p.category === cat);
