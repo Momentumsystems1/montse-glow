@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import { Image } from "expo-image";
+import { CenterPhoto } from "@/src/components/center-photo";
 import { LinearGradient } from "expo-linear-gradient";
 import { Redirect, useRouter } from "expo-router";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
@@ -21,7 +21,7 @@ export default function Welcome() {
 
   return (
     <View style={styles.root} testID="welcome-screen">
-      <Image source={{ uri: HERO }} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: "49%", top: "50%" }} transition={600} testID="welcome-hero-image" />
+      <CenterPhoto uri={HERO} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: "49%", top: "50%" }} transition={600} testID="welcome-hero-image" />
       <LinearGradient colors={[colors.surface, colors.surface, colors.veil]} locations={[0, 0.45, 1]} style={styles.topFade} />
       <LinearGradient colors={[colors.veil, colors.surface, colors.surface]} locations={[0, 0.55, 1]} style={styles.bottomFade} />
 
