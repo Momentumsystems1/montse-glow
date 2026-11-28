@@ -4,14 +4,16 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Body, Button, Eyebrow, PressableScale } from "@/src/components/ui";
 import { STOCK } from "@/src/brand";
+import { useAuth } from "@/src/auth";
 import { makeStyles, radius, spacing } from "@/src/theme";
 
 /** First choice after the brand welcome: salon or skincare store. */
 export default function Elige() {
   const r=useRouter(), insets=useSafeAreaInsets(),s=useStyles();
+  const {user}=useAuth();
   const options=[
     { id:"centro",title:"Centro de estética",small:"TRATAMIENTOS EN PERSONA",desc:"Profesionales, valoración personalizada y citas en el centro.",img:STOCK.treatments,go:()=>r.push("/tratamientos") },
-    { id:"tienda",title:"Tienda inteligente",small:"COSMÉTICA CON CRITERIO",desc:"Ingredientes, perfil de piel y precauciones al combinar productos.",img:STOCK.shelf,go:()=>r.push("/tienda-entrada") },
+    { id:"tienda",title:"Tienda inteligente",small:"COSMÉTICA CON CRITERIO",desc:"Ingredientes, perfil de piel y precauciones al combinar productos.",img:STOCK.shelf,go:()=>r.push(user ? "/(tabs)/tienda" : "/tienda-entrada") },
   ];
   return <ScrollView testID="welcome-choice" style={s.root} contentContainerStyle={[s.content,{paddingTop:insets.top+24,paddingBottom:insets.bottom+30}]}>
     <Eyebrow>MONTSE JIMÉNEZ · BARCELONA</Eyebrow>
@@ -26,7 +28,7 @@ export default function Elige() {
         </View>
       </ImageBackground>
     </PressableScale>)}</View>
-    <Button title="Ya tengo cuenta" variant="secondary" onPress={()=>r.push("/login")}/>
+    {user ? <Button title="Ir a mi espacio" variant="secondary" onPress={()=>r.push("/(tabs)")}/> : <Button title="Ya tengo cuenta" variant="secondary" onPress={()=>r.push("/login")}/>}
     <Body muted size={11}>Las observaciones de fotografías son preliminares. La profesional es quien valida las recomendaciones.</Body>
   </ScrollView>;
 }
