@@ -12,12 +12,27 @@ type Stage = "hello" | "treatment" | "routine" | "review";
 type Answer = "si" | "no" | "prefiero_no_decirlo";
 function feedback(treatment: Answer | null, product: string, ingredients: string, how: string) {
   if (!product.trim() || !ingredients.trim() || !how.trim()) {
-    return "Todavía no tengo suficiente información para valorar tu rutina. Necesito el producto, sus ingredientes y cómo y cuándo lo utilizas.";
+    return "Todavía no tengo suficiente información para revisar la rutina. Necesito los ingredientes, el producto y cómo lo aplicas.";
   }
-  if (treatment === "si") {
-    return "Como sigues un tratamiento, no sería seguro decirte que está bien o mal solo leyendo la etiqueta. Conviene revisar las posibles incompatibilidades y el modo de uso con Montse o con el profesional que te lo indicó.";
-  }
-  return "He registrado cómo utilizas este producto y sus ingredientes. La etiqueta por sí sola no permite asegurar que sea adecuado o que lo estés usando bien. Montse podrá contrastarlo con tu piel, la fórmula completa y las indicaciones del fabricante.";
+  const normalized = (ingredients + " " + product).toLocaleLowerCase("es").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+  const usage = how.toLocaleLowerCase("es").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+  const hasRetinoid = /retinol|retinal|tretinoin|adapalen|isotretinoin|retinyl/.test(normalized);
+  const hasAcid = /glycolic|lactic acid|salicylic|mandelic|aha|bha|acido glicolico|acido salicilico/.test(normalized);
+  const hasSPF = /spf|sunscreen|protector solar|uv filter|ethylhexyl methoxycinnamate|avobenzone|zinc oxide/.test(normalized);
+  const hasNiacinamide = /niacinamide|nicotinamide/.test(normalized);
+  const hasHyaluronic = /hyaluronic|hialuronico|sodium hyaluronate/.test(normalized);
+  const observations: string[] = [];
+  if (hasRetinoid) observations.push("He identificado un retinoide: comprueba las indicaciones del fabricante, la tolerancia cutánea y la fotoprotección.");
+  if (hasAcid) observations.push("Veo un ácido exfoliante: ajusta la frecuencia a la tolerancia de la piel y evita combinar exfoliantes fuertes sin asesoramiento.");
+  if (hasRetinoid && hasAcid) observations.push("La presencia de retinoides y exfoliantes merece revisar la combinación y la frecuencia por posible irritación.");
+  if (hasSPF) observations.push("He encontrado filtros solares: comprueba el SPF indicado y la forma de aplicación y reaplicación del envase.");
+  if (hasNiacinamide) observations.push("Identifico niacinamida, un ingrediente habitual en cosmética de cuidado de la barrera y el tono.");
+  if (hasHyaluronic) observations.push("Identifico ácido hialurónico o un derivado, habitual en fórmulas hidratantes.");
+  if (!observations.length) observations.push("No he identificado con suficiente certeza un activo de mi lista de referencia. No significa que la fórmula sea segura o inadecuada.");
+  if (treatment === "si") observations.unshift("Como sigues un tratamiento, no voy a recomendar modificarlo. Conviene verificar los productos con quien te lo haya indicado.");
+  if (treatment === "prefiero_no_decirlo") observations.unshift("No necesito conocer tu historial para continuar, pero la revisión será necesariamente limitada.");
+  if (/manana|mañana|dia|solar/.test(usage) && hasRetinoid) observations.push("Si lo utilizas durante el día, verifica expresamente las instrucciones de tu producto con Montse antes de cambiar nada.");
+  return observations.join("\\n\\n") + "\\n\\nEs una lectura orientativa basada en las palabras que has introducido, no una verificación del INCI completo ni un diagnóstico. Montse debe revisar el producto y tu modo de uso antes de confirmar si es adecuado.";
 }
 
 export default function OnaBienvenida() {
