@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Redirect, useRouter } from "expo-router";
@@ -35,6 +35,9 @@ export default function Welcome() {
   const insets = useSafeAreaInsets();
   const styles = useStyles();
   const { colors } = useTheme();
+  const { width, height } = useWindowDimensions();
+  const desktop = width >= 820;
+  const imageWidth = desktop ? Math.min(540, Math.round(height * 0.62)) : width;
   const intro = useSharedValue(0); // 0 = página en blanco con el nombre · 1 = bienvenida
   const t = useSharedValue(0);
   useEffect(() => {
@@ -50,14 +53,16 @@ export default function Welcome() {
 
   return (
     <View style={styles.root} testID="welcome-screen">
-      <Image source={{ uri: WELCOME }} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={400} testID="welcome-hero-image" />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: "center" }]}>
+        <Image source={{ uri: WELCOME }} style={{ height: "100%", width: imageWidth }} contentFit={desktop ? "contain" : "cover"} contentPosition="top" transition={400} testID="welcome-hero-image" />
+      </View>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, light]}>
         <LinearGradient colors={[colors.glow, colors.brandSecondary, colors.veil]} locations={[0, 0.4, 0.85]} style={StyleSheet.absoluteFill} />
       </Animated.View>
       {PATHS.map((p, i) => <Sparkle key={i} path={p} delay={i * 0.31} t={t} />)}
       <LinearGradient pointerEvents="none" colors={[colors.veil, colors.orbBottom, colors.orbBottom]} locations={[0, 0.5, 1]} style={styles.bottomFade} />
 
-      <Animated.View entering={FadeInDown.delay(2300).duration(700)} style={[styles.bottom, { paddingBottom: insets.bottom + spacing.xl }]}>
+      <Animated.View entering={FadeInDown.delay(2300).duration(700)} style={[styles.bottom, { paddingBottom: insets.bottom + spacing.xl, width: desktop ? Math.min(imageWidth, 520) : "100%", alignSelf: "center" }]}>
         <Display size={30} italic style={styles.tagline} testID="welcome-tagline">Estética a otro nivel</Display>
         <Button testID="welcome-start-button" variant="gold" icon="arrow-right" title="Comenzar" onPress={() => router.push("/onboarding")} />
         <Button testID="welcome-login-button" title="Ya tengo cuenta" variant="ghost" onPress={() => router.push("/login")} style={styles.login} />
