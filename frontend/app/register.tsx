@@ -43,9 +43,8 @@ export default function Register() {
       await register({ name: f.name.trim(), email: f.email.trim(), password: f.password, phone: f.phone || undefined, birthday: birthday || undefined, ...serverQuiz });
       quizDraft.value = null;
       toast("¡Bienvenida! Te regalamos 50 puntos");
-      if (next === "diagnostico") router.replace("/reservar?intent=diagnostico");
-      else if (next === "laser") router.replace("/reservar?category=Depilaci%C3%B3n");
-      else router.replace("/(tabs)");
+      // First meeting with Ona is optional and keeps the desired next action.
+      router.replace(next === "diagnostico" ? "/ona-bienvenida?next=diagnostico" : next === "laser" ? "/ona-bienvenida?next=laser" : "/ona-bienvenida");
     } catch (e: any) {
       toast(e.message, "error");
     } finally {
