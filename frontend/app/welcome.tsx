@@ -6,6 +6,7 @@ import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/src/auth";
 import { HERO } from "@/src/brand";
+import { OnaMascot } from "@/src/components/ona";
 import { Body, Button, Display, Loading, Logo } from "@/src/components/ui";
 import { makeStyles, spacing, useTheme } from "@/src/theme";
 
@@ -32,6 +33,10 @@ export default function Welcome() {
         <Display size={38} style={styles.center}>Tu piel,</Display>
         <Display size={38} italic style={[styles.center, { color: colors.brand, marginTop: -6 }]}>en las mejores manos</Display>
         <Body muted size={15} style={[styles.center, { marginBottom: spacing.md }]}>35 años cuidando tu piel en cabina. Ahora, tu asesora personal también va contigo.</Body>
+        <View style={{ alignItems: "center", marginVertical: spacing.sm }}>
+          <OnaMascot size={82} onPress={() => router.push("/onboarding")} testID="welcome-ona-mascot" />
+          <Body size={12} muted style={{ textAlign: "center", marginTop: 4 }}>Hola, soy Ona</Body>
+        </View>
         <Button testID="welcome-start-button" title="Comenzar" onPress={() => router.push("/onboarding")} />
         <Button testID="welcome-login-button" title="Ya tengo cuenta" variant="ghost" onPress={() => router.push("/login")} />
       </Animated.View>
