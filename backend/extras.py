@@ -292,8 +292,17 @@ async def service_detail(sid: str):
         try:
             d = await llm_json(TREATMENT_SYSTEM, f"Tratamiento: {svc['name']} ({svc['category']}, {svc['duration']} min). Descripción del centro: {svc['description']}")
         except Exception:
-            logger.exception("treatment detail failed")
-            raise HTTPException(502, "No pudimos cargar la ficha ahora. Inténtalo de nuevo.")
+            logger.warning("Treatment enrichment unavailable; serving original catalog description", exc_info=True)
+            # Do not make up treatment advice when Emergent's private AI is unavailable.
+            # The catalog itself remains available; Montse can approve an expanded sheet later.
+            svc["detail"] = {
+                "intro": svc.get("description") or "",
+                "for_whom": [], "benefits": [], "steps": [], "aftercare": [],
+                "not_recommended": [],
+                "frequency": "",
+                "reviewed": False,
+            }
+            return svc
         svc["detail"] = {k: d.get(k) or ([] if k != "intro" and k != "frequency" else "") for k in ["intro", "for_whom", "benefits", "steps", "aftercare", "not_recommended", "frequency"]}
         svc["detail"]["reviewed"] = False
         await db.services.update_one({"id": sid}, {"$set": {"detail": svc["detail"]}})
