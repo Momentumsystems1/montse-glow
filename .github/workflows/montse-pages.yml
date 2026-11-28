@@ -40,8 +40,10 @@ jobs:
         run: yarn expo export --platform web
       - name: Disable Jekyll
         run: touch frontend/dist/.nojekyll
-      - name: Configure GitHub Pages
+      - name: Configure and enable GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
