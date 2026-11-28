@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { FlatList, RefreshControl, ScrollView, View, useWindowDimensions } from "react-native";
+import { Image } from "expo-image";
+import { HERO, STOCK } from "@/src/brand";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Product } from "@/src/api";
@@ -22,6 +24,22 @@ export default function Tienda() {
   const add = (p: Product) => { if (!remaining(p)) return; cart.add(p); toast(`${p.name} · añadido a tu bolsa`); };
   return <View style={s.root} testID="shop-screen">
     <View style={[s.header, { paddingTop: insets.top + 8 }]}><View style={s.flex}><Eyebrow>MONTSE JIMÉNEZ</Eyebrow><Body testID="shop-title" style={s.headerTitle}>La colección</Body></View><IconButton testID="open-cart-button" name="shopping-bag" badge={cart.count} onPress={() => router.push("/carrito")} /></View>
+    <View style={{ marginHorizontal: spacing.xl, marginTop: 16, marginBottom: 8, height: 245, borderRadius: 18, overflow: "hidden" }}>
+      <Image source={{ uri: HERO }} accessibilityLabel="Campaña dorada Montse Jiménez Estética" contentFit="cover" style={{ width: "100%", height: "100%" }} />
+    </View>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: spacing.xl, gap: 12, paddingVertical: 10 }}>
+      {([
+        { image: STOCK.skin, label: "Cuidado facial" },
+        { image: STOCK.routine, label: "Rituales de belleza" },
+        { image: STOCK.shelf, label: "Tu cosmética" },
+        { image: STOCK.space, label: "Experiencia en cabina" },
+      ] as const).map(item => (
+        <View key={item.label} style={{ width: 145, gap: 6 }}>
+          <Image source={{ uri: item.image }} accessibilityLabel={item.label} contentFit="cover" style={{ width: 145, height: 116, borderRadius: 12 }} />
+          <Body size={12}>{item.label}</Body>
+        </View>
+      ))}
+    </ScrollView>
     {q.isLoading ? <Loading label="Preparando la colección…" /> : q.isError ? <ErrorState onRetry={() => q.refetch()} label="No pudimos cargar el catálogo." /> : <FlatList
       testID="shop-product-list" data={data} numColumns={2} keyExtractor={p => p.id} showsVerticalScrollIndicator={false}
       style={s.list} columnWrapperStyle={{ gap: 16, paddingHorizontal: spacing.xl, marginBottom: 30 }} contentContainerStyle={{ paddingBottom: bottomChrome + (cart.count ? 64 : 10) }}
