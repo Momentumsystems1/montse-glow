@@ -1298,10 +1298,13 @@ app.add_middleware(CORSMiddleware, allow_credentials=True, allow_origins=["*"], 
 async def startup():
     app.state.index_task = asyncio.create_task(ensure_indexes())
     await seed()
-    try:
-        await run_in_threadpool(init_storage)
-    except Exception as exc:
-        logger.error("Storage init failed: %s", exc)
+    if EMERGENT_LLM_KEY:
+        try:
+            await run_in_threadpool(init_storage)
+        except Exception as exc:
+            logger.warning("Emergent object storage unavailable: %s", exc)
+    else:
+        logger.info("Emergent object storage disabled: no integration key configured")
 
 
 @app.on_event("shutdown")
