@@ -7,5 +7,5 @@ export default function Index() {
   if (loading) return <Loading />;
   if (!user) return <Redirect href="/welcome" />;
   if (user.role === "admin") return <Redirect href="/admin" />;
-  return <Redirect href="/(tabs)" />;
+  return <Redirect href="/elige" />;
 }
