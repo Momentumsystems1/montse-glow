@@ -23,7 +23,7 @@ jobs:
       - name: Checkout Montse editorial experience (original Emergent preserved)
         uses: actions/checkout@v4
         with:
-          ref: a5ee4781e66759577f77907a33bbac49c97dd0c6
+          ref: 5425cbcda644db4a54916d80c263b6c05ce45385
       - name: Node.js
         uses: actions/setup-node@v4
         with:
