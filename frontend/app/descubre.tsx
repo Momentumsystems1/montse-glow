@@ -1,6 +1,5 @@
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,7 +7,7 @@ import { CATEGORY_PHOTOS } from "@/src/brand";
 import { CAMPAIGN_ASSETS, TEAM_PORTRAIT } from "@/src/brand-assets";
 import Feather from "@/src/components/icon";
 import { Body, Button, Eyebrow, IconButton, PressableScale } from "@/src/components/ui";
-import { makeStyles, spacing, useTheme } from "@/src/theme";
+import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 const VALUES = [
   { icon: "award", title: "35 años de oficio", text: "Toda una trayectoria dedicada a la estética facial y corporal en Barcelona." },
@@ -20,11 +19,10 @@ function Door({ testID, img, eyebrow, title, onPress }: { testID: string; img: s
   const s = useStyles(); const { colors: c } = useTheme();
   return (
     <PressableScale testID={testID} onPress={onPress} style={s.door}>
-      <Image source={{ uri: img }} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
-      <LinearGradient colors={[c.veil, c.photoScrim]} locations={[0.3, 1]} style={StyleSheet.absoluteFill} />
+      <Image source={{ uri: img }} style={s.doorImg} contentFit="cover" transition={300} />
       <View style={s.doorCopy}>
         <Body style={s.doorEyebrow}>{eyebrow}</Body>
-        <View style={s.doorRow}><Body style={s.doorTitle}>{title}</Body><Feather name="arrow-right" size={18} color={c.onSurfaceInverse} /></View>
+        <View style={s.doorRow}><Body style={s.doorTitle}>{title}</Body><Feather name="arrow-right" size={16} color={c.header} /></View>
       </View>
     </PressableScale>
   );
@@ -83,20 +81,21 @@ const useStyles = makeStyles(c => ({
   root: { flex: 1, backgroundColor: c.backgroundPearl },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, borderBottomWidth: 1, borderBottomColor: c.border },
   brand: { color: c.header, fontSize: 13, letterSpacing: 5, fontWeight: "500" },
-  intro: { padding: spacing.xl, gap: 10 },
-  title: { fontSize: 32, lineHeight: 36, letterSpacing: -0.8, fontWeight: "300", color: c.header },
-  doors: { paddingHorizontal: spacing.xl, gap: spacing.md },
-  door: { height: 190, overflow: "hidden", justifyContent: "flex-end", backgroundColor: c.surfaceTertiary, borderRadius: 2 },
-  doorCopy: { padding: spacing.lg, gap: 6 },
-  doorEyebrow: { color: c.brandSecondary, fontSize: 10, letterSpacing: 2.2 },
-  doorRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  doorTitle: { color: c.onSurfaceInverse, fontSize: 22, fontWeight: "300" },
+  intro: { paddingHorizontal: spacing.lg, paddingVertical: spacing.xxl, gap: spacing.sm },
+  title: { fontSize: 24, lineHeight: 29, letterSpacing: -0.3, fontWeight: "300", color: c.header },
+  doors: { flexDirection: "row", paddingHorizontal: spacing.lg, gap: spacing.md },
+  door: { flex: 1, gap: spacing.sm },
+  doorImg: { width: "100%", aspectRatio: 0.8, backgroundColor: c.surfaceTertiary, borderRadius: radius.sm },
+  doorCopy: { gap: spacing.xs },
+  doorEyebrow: { color: c.brand, fontSize: 11, letterSpacing: 1.2 },
+  doorRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.xs },
+  doorTitle: { flex: 1, color: c.header, fontSize: 15, lineHeight: 20, fontWeight: "500" },
   montse: { marginTop: spacing.xxl, backgroundColor: c.header },
   portrait: { width: "100%", aspectRatio: 1 },
-  montseCopy: { padding: spacing.xl, gap: spacing.md },
-  lightEyebrow: { color: c.brandPrimary, fontSize: 10, letterSpacing: 2.4 },
-  montseTitle: { color: c.onSurfaceInverse, fontSize: 28, lineHeight: 33, fontWeight: "300" },
-  values: { gap: spacing.lg, marginTop: spacing.sm },
+  montseCopy: { padding: spacing.lg, gap: spacing.md },
+  lightEyebrow: { color: c.brandPrimary, fontSize: 11, letterSpacing: 1.2 },
+  montseTitle: { color: c.onSurfaceInverse, fontSize: 22, lineHeight: 27, fontWeight: "300" },
+  values: { gap: spacing.md, marginTop: spacing.xs },
   value: { flexDirection: "row", gap: spacing.md, alignItems: "flex-start" },
   valueIcon: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: c.brandPrimary, alignItems: "center", justifyContent: "center" },
   access: { padding: spacing.xl, gap: spacing.sm },

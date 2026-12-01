@@ -102,7 +102,7 @@ export default function Home() {
           </Rise>
         ) : null}
 
-        <Rise style={[styles.pad, { gap: 6 }]} testID="home-team">
+        <Rise style={[styles.pad, { gap: 8 }]} testID="home-team">
           <Eyebrow>¿Con quién quieres tratarte?</Eyebrow>
           <View style={styles.team}>
             {(team.data || []).slice(0, 3).map((s) => {
@@ -214,10 +214,9 @@ export default function Home() {
                 const n = (services.data || []).filter((s) => s.category === c).length;
                 return (
                   <PressableScale key={c} testID={`home-category-${c}`} onPress={() => router.push({ pathname: "/tratamientos", params: { category: c } })} style={styles.cat}>
-                    <Image source={{ uri: CATEGORY_PHOTOS[c] || (services.data || []).find((s) => s.category === c)?.image }} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
-                    <LinearGradient colors={[colors.veil, colors.photoScrim]} locations={[0.35, 1]} style={StyleSheet.absoluteFill} />
-                    <Body size={15} weight="700" style={{ color: colors.onSurfaceInverse }}>{c}</Body>
-                    <Body size={11} style={{ color: colors.onSurfaceInverse }}>{n} {n === 1 ? "tratamiento" : "tratamientos"}</Body>
+                    <Image source={{ uri: CATEGORY_PHOTOS[c] || (services.data || []).find((s) => s.category === c)?.image }} style={styles.catImg} contentFit="cover" transition={300} />
+                    <Body size={13} weight="600" numberOfLines={1}>{c}</Body>
+                    <Body size={11} muted>{n} {n === 1 ? "tratamiento" : "tratamientos"}</Body>
                   </PressableScale>
                 );
               })}
@@ -302,9 +301,9 @@ const useStyles = makeStyles((c) => ({
   warmSection: { backgroundColor: c.sectionWarm, paddingBottom: 24 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingBottom: spacing.sm },
   pad: { paddingHorizontal: spacing.xl },
-  section: { gap: 18, paddingTop: 24, borderTopWidth: 1, borderTopColor: c.divider },
+  section: { gap: 16, paddingTop: 24, borderTopWidth: 1, borderTopColor: c.divider },
   sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", minHeight: 36, gap: 8 },
-  sectionLabel: { fontSize: 10, fontWeight: "600", color: c.brand, letterSpacing: 1.8, marginBottom: 12, marginTop: 6 },
+  sectionLabel: { fontSize: 11, fontWeight: "600", color: c.brand, letterSpacing: 1.8, marginBottom: 12, marginTop: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   link: { minHeight: 44, justifyContent: "center" },
@@ -318,27 +317,28 @@ const useStyles = makeStyles((c) => ({
   stat: { flex: 1, alignItems: "center", justifyContent: "center" },
   statDivider: { borderLeftWidth: 1, borderLeftColor: c.border },
   ticket: { flexDirection: "row", alignItems: "center", gap: spacing.md, ...glassCard(c), borderRadius: radius.md, padding: spacing.md },
-  ticketDate: { width: 48, borderRadius: radius.sm, paddingVertical: 6, backgroundColor: c.surfaceInverse, alignItems: "center" },
+  ticketDate: { width: 48, borderRadius: radius.sm, paddingVertical: 8, backgroundColor: c.surfaceInverse, alignItems: "center" },
   plus: { width: 40, height: 40, borderRadius: radius.sm, backgroundColor: c.brandPrimary, alignItems: "center", justifyContent: "center" },
   routines: { flexDirection: "row", gap: spacing.sm },
   routine: { flex: 1, ...glassCard(c), borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   team: { flexDirection: "row", gap: spacing.sm },
-  teamBtn: { flex: 1, minHeight: 52, borderRadius: radius.md, ...glassCard(c), justifyContent: "center", paddingHorizontal: 10, gap: 2 },
+  teamBtn: { flex: 1, minHeight: 52, borderRadius: radius.md, ...glassCard(c), justifyContent: "center", paddingHorizontal: 12, gap: 2 },
   teamOn: { borderColor: c.surfaceInverse, backgroundColor: c.surfaceInverse, boxShadow: `0 3px 8px ${c.shadow}` },
   teamName: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   teamTextOn: { color: c.onSurfaceInverse },
   teamHintOn: { color: c.inverseMuted, letterSpacing: 0.3 },
   teamHint: { color: c.muted, letterSpacing: 0.3 },
-  cat: { width: 108, height: 112, borderRadius: radius.md, overflow: "hidden", justifyContent: "flex-end", padding: spacing.md, backgroundColor: c.surfaceTertiary },
+  cat: { width: 104, gap: spacing.xs },
+  catImg: { width: 104, height: 104, borderRadius: radius.md, backgroundColor: c.surfaceTertiary, marginBottom: spacing.xs },
   ticketPhoto: { width: 48, height: 52, borderRadius: 10, backgroundColor: c.surfaceTertiary },
   histPhoto: { width: 40, height: 40, borderRadius: 10, backgroundColor: c.surfaceTertiary },
   panel: { ...glassCard(c), borderRadius: radius.md, padding: 12, gap: spacing.sm },
-  act: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 44, borderTopWidth: 1, borderTopColor: c.divider, paddingVertical: 6 },
+  act: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 44, borderTopWidth: 1, borderTopColor: c.divider, paddingVertical: 8 },
   actIcon: { width: 30, height: 30, borderRadius: radius.sm, backgroundColor: c.brandTertiary, alignItems: "center", justifyContent: "center" },
   hList: { paddingHorizontal: spacing.xl, gap: spacing.md },
   promoPhoto: { height: 72, marginHorizontal: -spacing.md, marginTop: -spacing.md, marginBottom: spacing.xs, backgroundColor: c.surfaceTertiary },
   promo: { width: 168, overflow: "hidden", ...glassCard(c), borderColor: c.borderStrong, borderRadius: radius.md, padding: spacing.md, gap: 2 },
-  code: { marginTop: 6, alignSelf: "flex-start", borderWidth: 1, borderStyle: "dashed", borderColor: c.onBrandTertiary, borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 2 },
-  prod: { width: 190, gap: 5 },
-  prodImg: { width: 190, height: 232, borderRadius: 4, backgroundColor: c.surfaceTertiary, marginBottom: 5 },
+  code: { marginTop: 8, alignSelf: "flex-start", borderWidth: 1, borderStyle: "dashed", borderColor: c.onBrandTertiary, borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 2 },
+  prod: { width: 190, gap: 4 },
+  prodImg: { width: 190, height: 232, borderRadius: 4, backgroundColor: c.surfaceTertiary, marginBottom: 4 },
 }));

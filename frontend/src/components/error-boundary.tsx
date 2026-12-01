@@ -109,7 +109,7 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.brandPrimary,
     borderRadius: 12,
     paddingHorizontal: 24,
-    paddingVertical: 14,
+    paddingVertical: 16,
     minWidth: 180,
   },
   buttonPressed: {

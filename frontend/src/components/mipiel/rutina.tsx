@@ -86,7 +86,7 @@ export function RutinaPanel({ data }: { data: MiPiel }) {
             const [y, m, dd] = d.date.split("-").map(Number);
             const full = d.total > 0 && d.done >= d.total;
             return (
-              <View key={d.date} style={{ alignItems: "center", gap: 6 }}>
+              <View key={d.date} style={{ alignItems: "center", gap: 8 }}>
                 <View style={[styles.weekDot, d.done > 0 && { borderColor: colors.brandPrimary }, full && { backgroundColor: colors.brandPrimary }]}>
                   {full ? <Feather name="check" size={12} color={colors.onBrandPrimary} /> : null}
                 </View>

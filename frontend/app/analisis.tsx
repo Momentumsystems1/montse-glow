@@ -101,6 +101,6 @@ export default function Analisis() {
   </View>;
 }
 const useStyles = makeStyles(c => ({ root: { flex: 1 }, header: { paddingHorizontal: spacing.xl, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 12 },
-  steps: { flexDirection: "row", gap: 10, paddingHorizontal: spacing.xl, paddingBottom: 8 }, step: { flex: 1, gap: 7 }, rule: { height: 2, backgroundColor: c.border }, ruleActive: { backgroundColor: c.brand },
-  content: { padding: spacing.xl, gap: 22 }, intro: { gap: 12 }, title: { fontSize: 30, lineHeight: 35, fontWeight: "300", letterSpacing: -0.7 }, photoButtons: { flexDirection: "row", gap: 10 }, flex: { flex: 1 },
+  steps: { flexDirection: "row", gap: 12, paddingHorizontal: spacing.xl, paddingBottom: 8 }, step: { flex: 1, gap: 8 }, rule: { height: 2, backgroundColor: c.border }, ruleActive: { backgroundColor: c.brand },
+  content: { padding: spacing.xl, gap: 24 }, intro: { gap: 12 }, title: { fontSize: 24, lineHeight: 29, fontWeight: "300", letterSpacing: -0.7 }, photoButtons: { flexDirection: "row", gap: 12 }, flex: { flex: 1 },
 }));

@@ -51,5 +51,5 @@ const useStyles = makeStyles((c) => ({
     boxShadow: `0 10px 24px ${c.shadow}`,
   },
   error: { backgroundColor: c.error },
-  text: { color: c.onSurfaceInverse, fontFamily: fonts.text, fontSize: 14 },
+  text: { color: c.onSurfaceInverse, fontFamily: fonts.text, fontSize: 13 },
 }));

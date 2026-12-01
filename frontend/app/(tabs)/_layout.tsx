@@ -122,7 +122,7 @@ const useStyles = makeStyles((c) => ({
   wrap: { position: "absolute", left: 16, right: 16, height: 66, justifyContent: "flex-end" },
   bar: { height: 62, borderRadius: 14, backgroundColor: c.surfaceSecondary, boxShadow: `0 6px 22px ${c.shadow}` },
   row: { flex: 1, flexDirection: "row", alignItems: "center" },
-  item: { flex: 1, alignItems: "center", justifyContent: "center", gap: 3, height: 62 },
+  item: { flex: 1, alignItems: "center", justifyContent: "center", gap: 4, height: 62 },
   pill: { position: "absolute", left: 5, top: 7, height: 48, borderRadius: 9, backgroundColor: c.brandTertiary, borderWidth: 1, borderColor: c.border },
   center: { position: "absolute", left: 0, right: 0, bottom: 5, alignItems: "center", gap: 0 },
   halo: { position: "absolute", top: -22, width: 58, height: 58, borderRadius: 29, backgroundColor: c.brandPrimary },

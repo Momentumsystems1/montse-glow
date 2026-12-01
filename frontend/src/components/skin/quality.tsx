@@ -45,10 +45,10 @@ export function QualityCard({ quality }: { quality: Quality }) {
 const useStyles = makeStyles(c => ({
   preview: { height: 280, backgroundColor: c.surfaceTertiary, borderWidth: 1, borderColor: c.border, borderRadius: radius.lg, overflow: "hidden", position: "relative" },
   image: { width: "100%", height: "100%" }, scan: { position: "absolute", left: 16, right: 16, top: 0, height: 1, backgroundColor: c.brandPrimary },
-  previewLabel: { position: "absolute", bottom: 0, left: 0, right: 0, backgroundColor: c.photoScrim, padding: 9, alignItems: "center" }, inverse: { color: c.onSurfaceInverse, letterSpacing: 0.8 },
-  processing: { flexDirection: "row", gap: 10, alignItems: "center", justifyContent: "center", minHeight: 44 },
-  card: { ...glassCard(c), padding: 18, borderRadius: radius.lg, gap: 14 }, score: { fontSize: 52, lineHeight: 60, fontWeight: "300", color: c.brand },
-  scoreRow: { flexDirection: "row", alignItems: "center", gap: 18 }, flex: { flex: 1 }, criterion: { gap: 5 },
+  previewLabel: { position: "absolute", bottom: 0, left: 0, right: 0, backgroundColor: c.photoScrim, padding: 8, alignItems: "center" }, inverse: { color: c.onSurfaceInverse, letterSpacing: 0.8 },
+  processing: { flexDirection: "row", gap: 12, alignItems: "center", justifyContent: "center", minHeight: 44 },
+  card: { ...glassCard(c), padding: 16, borderRadius: radius.lg, gap: 16 }, score: { fontSize: 28, lineHeight: 60, fontWeight: "300", color: c.brand },
+  scoreRow: { flexDirection: "row", alignItems: "center", gap: 16 }, flex: { flex: 1 }, criterion: { gap: 4 },
   track: { height: 3, backgroundColor: c.surfaceTertiary }, fill: { height: 3, backgroundColor: c.brand },
-  guidance: { backgroundColor: c.brandTertiary, padding: 14, gap: 10, borderRadius: radius.md },
+  guidance: { backgroundColor: c.brandTertiary, padding: 16, gap: 12, borderRadius: radius.md },
 }));

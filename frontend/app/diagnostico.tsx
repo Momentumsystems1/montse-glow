@@ -159,7 +159,7 @@ const useStyles = makeStyles((c) => ({
   resultCard: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.xl, gap: spacing.sm },
   caps: { letterSpacing: 1.4, color: c.muted },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  tag: { backgroundColor: c.surface, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 6, borderWidth: 1, borderColor: c.border },
+  tag: { backgroundColor: c.surface, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 8, borderWidth: 1, borderColor: c.border },
   benefit: { flexDirection: "row", alignItems: "center", gap: spacing.md, ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg },
   footer: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: c.divider, backgroundColor: c.surface },
 }));

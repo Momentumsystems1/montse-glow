@@ -231,7 +231,7 @@ const useStyles = makeStyles((c) => ({
   preview: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   previewImg: { width: 44, height: 56, borderRadius: radius.sm },
   inputRow: { flexDirection: "row", alignItems: "flex-end", gap: spacing.sm },
-  input: { flex: 1, minHeight: 44, maxHeight: 120, borderRadius: radius.md, backgroundColor: c.surfaceSecondary, borderWidth: 1, borderColor: c.border, paddingHorizontal: spacing.lg, paddingTop: 12, paddingBottom: 10, fontFamily: fonts.text, fontSize: 15, color: c.onSurface },
+  input: { flex: 1, minHeight: 44, maxHeight: 120, borderRadius: radius.md, backgroundColor: c.surfaceSecondary, borderWidth: 1, borderColor: c.border, paddingHorizontal: spacing.lg, paddingTop: 12, paddingBottom: 12, fontFamily: fonts.text, fontSize: 15, color: c.onSurface },
   send: { width: 44, height: 44, borderRadius: radius.md, borderWidth: 1, borderColor: c.borderStrong, backgroundColor: c.brandPrimary, alignItems: "center", justifyContent: "center" },
   modalBg: { flex: 1, backgroundColor: c.scrim, justifyContent: "flex-end" },
   sheet: { backgroundColor: c.surface, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: spacing.xl, gap: spacing.md },

@@ -95,7 +95,7 @@ const useStyles = makeStyles((c) => ({
   empty: { alignItems: "center", gap: spacing.sm, padding: spacing.lg, ...glassCard(c), borderRadius: radius.lg },
   card: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
   rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  verified: { flexDirection: "row", alignItems: "center", gap: 6 },
+  verified: { flexDirection: "row", alignItems: "center", gap: 8 },
   new: { backgroundColor: c.brandPrimary, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2 },
   prod: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: c.surface, borderRadius: radius.md, padding: spacing.sm },
   prodImg: { width: 48, height: 56, borderRadius: radius.sm },

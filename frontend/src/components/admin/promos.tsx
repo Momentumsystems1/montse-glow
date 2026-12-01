@@ -172,6 +172,6 @@ const useStyles = makeStyles((c) => ({
   actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, alignItems: "center", marginTop: spacing.xs },
   photo: { height: 150, borderRadius: radius.md, backgroundColor: c.surfaceTertiary },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  audience: { flexDirection: "row", alignItems: "center", gap: 6 },
+  audience: { flexDirection: "row", alignItems: "center", gap: 8 },
   btn: { minHeight: 44, paddingHorizontal: spacing.md },
 }));

@@ -92,7 +92,7 @@ const useStyles = makeStyles((c) => ({
   card: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
   qRow: { flexDirection: "row", gap: spacing.md },
   photo: { width: 90, height: 120, borderRadius: radius.md, backgroundColor: c.surfaceTertiary },
-  aiLabel: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: spacing.sm },
-  input: { minHeight: 180, borderWidth: 1, borderColor: c.border, borderRadius: radius.md, padding: spacing.md, fontFamily: fonts.text, fontSize: 14, color: c.onSurface, textAlignVertical: "top", backgroundColor: c.surface },
+  aiLabel: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: spacing.sm },
+  input: { minHeight: 180, borderWidth: 1, borderColor: c.border, borderRadius: radius.md, padding: spacing.md, fontFamily: fonts.text, fontSize: 13, color: c.onSurface, textAlignVertical: "top", backgroundColor: c.surface },
   actions: { flexDirection: "row", gap: spacing.sm },
 }));

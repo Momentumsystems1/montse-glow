@@ -151,7 +151,7 @@ const useStyles = makeStyles((c) => ({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingBottom: spacing.sm },
   scoreRow: { flexDirection: "row", alignItems: "center", gap: spacing.lg },
   score: { width: 88, height: 88, borderRadius: 44, borderWidth: 4, alignItems: "center", justifyContent: "center" },
-  row: { flexDirection: "row", alignItems: "center", gap: 6 },
+  row: { flexDirection: "row", alignItems: "center", gap: 8 },
   reviewed: { flexDirection: "row", gap: spacing.sm, ...glassCard(c), borderRadius: radius.lg, padding: spacing.md },
   proscons: { ...glassCard(c), borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
   li: { flexDirection: "row", gap: spacing.sm },

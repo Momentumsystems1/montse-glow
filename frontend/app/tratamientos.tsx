@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Feather from "@/src/components/icon";
 import { Service } from "@/src/api";
 import { useApi } from "@/src/use-api";
-import { CATEGORY_PHOTOS } from "@/src/brand";
+import { CATEGORY_PHOTOS, img } from "@/src/brand";
 import { TEAM_PORTRAIT } from "@/src/brand-assets";
 import { Body, Eyebrow, IconButton, Loading, PressableScale, eur } from "@/src/components/ui";
 import { makeStyles, spacing, useTheme } from "@/src/theme";
@@ -48,13 +47,7 @@ export default function Tratamientos() {
       {q.isLoading ? <Loading /> : (
         <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xxl }} stickyHeaderIndices={[2]}>
           <View style={s.hero} testID="treatments-hero">
-            <Image source={{ uri: TEAM_PORTRAIT }} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={300} />
-            <LinearGradient colors={[colors.veil, colors.photoScrim]} locations={[0.3, 1]} style={StyleSheet.absoluteFill} />
-            <View style={s.heroCopy}>
-              <Body style={s.heroEyebrow}>TRATAMIENTOS DE CABINA</Body>
-              <Body style={s.heroTitle}>{"Encuentra tu\ntratamiento"}</Body>
-              <Body size={13} style={{ color: colors.inverseMuted }}>Elige por necesidad o por zona. Montse adapta cada protocolo a tu piel.</Body>
-            </View>
+            <Image source={{ uri: TEAM_PORTRAIT }} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
           </View>
 
           <View style={s.needsBlock}>
@@ -95,7 +88,7 @@ export default function Tratamientos() {
               <Animated.View key={x.id} entering={FadeInDown.delay(k * 50).duration(350)} style={{ width: cardW }}>
                 <PressableScale testID={`treatment-card-${x.id}`} onPress={() => open(x.id)} style={s.card}>
                   <View style={s.imgWrap}>
-                    <Image source={{ uri: x.image || CATEGORY_PHOTOS[x.category] }} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
+                    <Image source={{ uri: img(x.image) || CATEGORY_PHOTOS[x.category] }} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
                     <View style={s.badge}><Feather name="clock" size={10} color={colors.header} /><Body size={10} weight="600" style={{ color: colors.header }}>{x.duration} min</Body></View>
                   </View>
                   <View style={s.cardBody}>
@@ -122,10 +115,7 @@ const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.backgroundPearl },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, backgroundColor: c.backgroundPearl, borderBottomWidth: 1, borderBottomColor: c.border },
   brand: { color: c.header, fontSize: 13, letterSpacing: 5, fontWeight: "500" },
-  hero: { height: 300, justifyContent: "flex-end", backgroundColor: c.surfaceTertiary },
-  heroCopy: { padding: spacing.xl, gap: 8 },
-  heroEyebrow: { color: c.brandSecondary, fontSize: 10, letterSpacing: 2.4 },
-  heroTitle: { color: c.onSurfaceInverse, fontSize: 32, lineHeight: 36, fontWeight: "300", letterSpacing: -0.6 },
+  hero: { width: "100%", aspectRatio: 1, backgroundColor: c.surfaceTertiary },
   needsBlock: { paddingTop: spacing.xl, paddingBottom: spacing.lg, gap: spacing.md, backgroundColor: c.sectionWarm, paddingLeft: spacing.xl },
   needs: { gap: spacing.md, paddingRight: spacing.xl },
   need: { width: 76, alignItems: "center", gap: 8 },
@@ -138,9 +128,9 @@ const useStyles = makeStyles((c) => ({
   resultRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, minHeight: 52 },
   clear: { minHeight: 44, justifyContent: "center" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md, paddingHorizontal: spacing.xl, rowGap: spacing.xl },
-  card: { gap: 10 },
+  card: { gap: 12 },
   imgWrap: { aspectRatio: 0.82, backgroundColor: c.surfaceTertiary, overflow: "hidden" },
   badge: { position: "absolute", top: 8, left: 8, flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: c.glass, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 2 },
-  cardBody: { gap: 3 },
-  bookBtn: { marginTop: 10, minHeight: 44, alignItems: "center", justifyContent: "center", backgroundColor: c.header },
+  cardBody: { gap: 4 },
+  bookBtn: { marginTop: 12, minHeight: 44, alignItems: "center", justifyContent: "center", backgroundColor: c.header },
 }));

@@ -14,4 +14,4 @@ export function CatalogCard({ product: p, width, canAdd, onOpen, onAdd }: { prod
     <Button testID={`add-to-cart-${p.id}`} title={p.stock <= 0 ? "Agotado" : !canAdd ? "Máximo en bolsa" : "Añadir a la bolsa"} variant="secondary" onPress={onAdd} disabled={!canAdd} style={s.buy} />
   </View>;
 }
-const useStyles = makeStyles(c => ({ card: { backgroundColor: c.backgroundPearl, gap: 10 }, info: { borderTopWidth: 1, borderTopColor: c.border, paddingTop: 13, gap: 7 }, name: { minHeight: 60, lineHeight: 19 }, tagline: { minHeight: 34, lineHeight: 16 }, buy: { borderColor: c.onSurface, borderRadius: 2, paddingHorizontal: 5, boxShadow: "none", backgroundColor: c.backgroundPearl } }));
+const useStyles = makeStyles(c => ({ card: { backgroundColor: c.backgroundPearl, gap: 12 }, info: { borderTopWidth: 1, borderTopColor: c.border, paddingTop: 12, gap: 8 }, name: { minHeight: 60, lineHeight: 19 }, tagline: { minHeight: 34, lineHeight: 16 }, buy: { borderColor: c.onSurface, borderRadius: 2, paddingHorizontal: 4, boxShadow: "none", backgroundColor: c.backgroundPearl } }));

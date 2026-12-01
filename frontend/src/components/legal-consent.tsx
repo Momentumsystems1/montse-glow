@@ -53,8 +53,8 @@ export function LegalConsent({ value, onChange }: { value: Consent; onChange: (c
 }
 
 const useStyles = makeStyles(c => ({
-  wrap: { gap: 14 },
-  row: { flexDirection: "row", gap: 14, alignItems: "flex-start", minHeight: 44 },
+  wrap: { gap: 16 },
+  row: { flexDirection: "row", gap: 16, alignItems: "flex-start", minHeight: 44 },
   box: { width: 24, height: 24, borderRadius: 6, borderWidth: 1.5, borderColor: c.borderStrong, alignItems: "center", justifyContent: "center", marginTop: 1, backgroundColor: c.surface },
   boxOn: { backgroundColor: c.header, borderColor: c.header },
   divider: { height: 1, backgroundColor: c.border },

@@ -5,12 +5,16 @@ import { LinearGradient } from "expo-linear-gradient";
 import Feather from "@/src/components/icon";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
-import { fonts, glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { fonts, glassCard, makeStyles, radius, spacing, typeScale, useTheme } from "@/src/theme";
+
+// Ajusta cualquier tamaño al paso más cercano de la escala, con máximo 28 para pantallas de móvil.
+const snap = (n: number) => typeScale.reduce((a, b) => (Math.abs(b - n) < Math.abs(a - n) ? b : a));
 
 export function Display({ children, size = 28, style, italic, testID, numberOfLines }: { children: React.ReactNode; size?: number; style?: StyleProp<TextStyle>; italic?: boolean; testID?: string; numberOfLines?: number }) {
   const { colors } = useTheme();
+  const fs = snap(size * 0.7);
   return (
-    <Text testID={testID} numberOfLines={numberOfLines} style={[{ fontFamily: italic ? fonts.displayItalic : fonts.displaySemi, fontSize: size * (italic ? 0.86 : 0.72), lineHeight: size * 1.02, color: colors.onSurface, letterSpacing: italic ? -0.2 : -0.6 }, style]}>
+    <Text testID={testID} numberOfLines={numberOfLines} style={[{ fontFamily: italic ? fonts.displayItalic : fonts.displaySemi, fontSize: fs, lineHeight: Math.round(fs * 1.2), color: colors.onSurface, letterSpacing: italic ? 0 : -0.3 }, style]}>
       {children}
     </Text>
   );
@@ -19,7 +23,7 @@ export function Display({ children, size = 28, style, italic, testID, numberOfLi
 export function Body({ children, size = 14, style, muted, weight, numberOfLines, testID }: { children: React.ReactNode; size?: number; style?: StyleProp<TextStyle>; muted?: boolean; weight?: TextStyle["fontWeight"]; numberOfLines?: number; testID?: string }) {
   const { colors } = useTheme();
   return (
-    <Text testID={testID} numberOfLines={numberOfLines} style={[{ fontFamily: fonts.text, fontSize: size, lineHeight: size * 1.45, color: muted ? colors.muted : colors.onSurface, fontWeight: weight }, style]}>
+    <Text testID={testID} numberOfLines={numberOfLines} style={[{ fontFamily: fonts.text, fontSize: size, lineHeight: Math.round(size * 1.4), color: muted ? colors.muted : colors.onSurface, fontWeight: weight }, style]}>
       {children}
     </Text>
   );
@@ -177,7 +181,7 @@ export function StatusPill({ status }: { status: string }) {
 export function Logo({ width = 200 }: { width?: number }) {
   const { colors } = useTheme();
   return (
-    <View style={{ alignItems: "center", gap: 6 }} testID="brand-logo">
+    <View style={{ alignItems: "center", gap: 8 }} testID="brand-logo">
       <OnaMascot size={width * 0.42} testID="brand-logo-diamond" />
       <Text style={{ fontFamily: fonts.text, fontSize: width * 0.085, letterSpacing: width * 0.022, color: colors.onSurface }}>MONTSE JIMÉNEZ</Text>
       <Text style={{ fontFamily: fonts.text, fontSize: width * 0.05, letterSpacing: width * 0.03, color: colors.brand }}>ESTÈTICA</Text>
@@ -240,21 +244,21 @@ export function isoLocal(d: Date) {
 export { DAYS, MONTHS };
 
 const useStyles = makeStyles((c) => ({
-  btn: { minHeight: 46, borderRadius: radius.md, borderWidth: 1, borderColor: c.surfaceInverse, overflow: "hidden", paddingHorizontal: spacing.lg, paddingVertical: 9, alignItems: "center", justifyContent: "center" },
+  btn: { minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: c.surfaceInverse, overflow: "hidden", paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, alignItems: "center", justifyContent: "center" },
   btnBorder: { ...glassCard(c), borderColor: c.border, backgroundColor: c.surfaceSecondary },
   btnGhost: { borderColor: c.veil },
   btnShadow: { borderColor: c.sheen, boxShadow: `0 3px 6px ${c.shadow}` },
   btnHighlight: { position: "absolute", top: 0, left: 9, right: 9, height: 1, backgroundColor: c.sheen },
-  btnRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, maxWidth: "100%" },
-  btnText: { flexShrink: 1, fontFamily: fonts.text, fontSize: 14, lineHeight: 18, fontWeight: "600", letterSpacing: 0.4, textAlign: "center" },
-  chip: { minHeight: 44, flexShrink: 0, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, borderRadius: radius.sm, backgroundColor: c.glass, borderWidth: 1, borderColor: c.border },
+  btnRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, maxWidth: "100%" },
+  btnText: { flexShrink: 1, fontFamily: fonts.text, fontSize: 13, lineHeight: 18, fontWeight: "600", letterSpacing: 0.4, textAlign: "center" },
+  chip: { minHeight: 44, flexShrink: 0, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, borderRadius: radius.sm, backgroundColor: c.glass, borderWidth: 1, borderColor: c.border },
   chipSel: { backgroundColor: c.surfaceInverse, borderColor: c.surfaceInverse, boxShadow: `0 2px 4px ${c.shadow}` },
   chipText: { fontFamily: fonts.text, fontSize: 12, color: c.onSurfaceTertiary, fontWeight: "600", letterSpacing: 0.2 },
   label: { fontFamily: fonts.text, fontSize: 11, color: c.onSurfaceTertiary, letterSpacing: 0.9, fontWeight: "600", textTransform: "uppercase" },
-  input: { minHeight: 46, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSecondary, paddingHorizontal: spacing.lg, fontFamily: fonts.text, fontSize: 15, color: c.onSurface },
+  input: { minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSecondary, paddingHorizontal: spacing.lg, fontFamily: fonts.text, fontSize: 15, color: c.onSurface },
   inputFocused: { borderColor: c.inputFocus, backgroundColor: c.glassBorder, boxShadow: `0 0 0 2px ${c.brandTertiary}` },
-  notice: { padding: 14, backgroundColor: c.brandTertiary, borderLeftWidth: 2, borderLeftColor: c.brandPrimary, borderRadius: radius.sm },
+  notice: { padding: spacing.md, backgroundColor: c.brandTertiary, borderLeftWidth: 2, borderLeftColor: c.brandPrimary, borderRadius: radius.sm },
   iconBtn: { width: 44, height: 44, borderRadius: radius.md, alignItems: "center", justifyContent: "center", ...glassCard(c) },
   badge: { position: "absolute", top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: c.brandPrimary, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
-  badgeText: { color: c.onBrandPrimary, fontSize: 10, fontWeight: "700", fontFamily: fonts.text },
+  badgeText: { color: c.onBrandPrimary, fontSize: 11, fontWeight: "700", fontFamily: fonts.text },
 }));

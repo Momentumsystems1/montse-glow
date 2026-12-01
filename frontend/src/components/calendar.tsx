@@ -72,5 +72,5 @@ const useStyles = makeStyles((c) => ({
   daySel: { backgroundColor: c.surfaceInverse },
   dot: { width: 5, height: 5, borderRadius: 3 },
   legend: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: "center", marginTop: spacing.xs },
-  legItem: { flexDirection: "row", alignItems: "center", gap: 6 },
+  legItem: { flexDirection: "row", alignItems: "center", gap: 8 },
 }));

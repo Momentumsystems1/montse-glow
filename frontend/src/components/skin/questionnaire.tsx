@@ -23,4 +23,4 @@ export function Questionnaire({ value, onChange }: { value: Answers; onChange: (
     </View>)}
   </View>;
 }
-const useStyles = makeStyles(c => ({ list: { gap: 16 }, panel: { ...glassCard(c), padding: 16, borderRadius: radius.lg, gap: 14 }, choices: { flexDirection: "row", flexWrap: "wrap", gap: 8 } }));
+const useStyles = makeStyles(c => ({ list: { gap: 16 }, panel: { ...glassCard(c), padding: 16, borderRadius: radius.lg, gap: 16 }, choices: { flexDirection: "row", flexWrap: "wrap", gap: 8 } }));

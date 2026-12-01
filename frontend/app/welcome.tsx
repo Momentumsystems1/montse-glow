@@ -39,11 +39,11 @@ export default function Welcome() {
 
 const useStyles = makeStyles(c => ({
   root: { flex: 1, backgroundColor: c.emblemTone },
-  top: { position: "absolute", top: 0, left: 0, right: 0, alignItems: "center", gap: 6 },
+  top: { position: "absolute", top: 0, left: 0, right: 0, alignItems: "center", gap: 8 },
   wordmark: { color: c.header, fontSize: 15, letterSpacing: 6, fontWeight: "500" },
-  wordSub: { color: c.header, fontSize: 9, letterSpacing: 4, opacity: 0.75 },
+  wordSub: { color: c.header, fontSize: 11, letterSpacing: 4, opacity: 0.75 },
   bottom: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 24, gap: 12 },
-  btn: { minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 22, borderRadius: 2 },
+  btn: { minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 24, borderRadius: 2 },
   btnLight: { backgroundColor: c.backgroundPearl },
   btnGlass: { borderWidth: 1, borderColor: c.onSurfaceInverse, backgroundColor: c.scrim },
   btnText: { letterSpacing: 2.4 },

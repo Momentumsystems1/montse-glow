@@ -31,7 +31,7 @@ export function AnalysisProgress({ captureId }: { captureId?: string }) {
         <Animated.View style={[s.scanLine, line]}><LinearGradient colors={[c.veil, c.sparkleWarm, c.veil]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} /></Animated.View>
         {["frente", "mejilla izq.", "mejilla der.", "barbilla"].map((z, i) => <View key={z} style={[s.zoneTag, [{ top: "14%", left: "38%" }, { top: "48%", left: "8%" }, { top: "48%", right: "8%" }, { bottom: "10%", left: "38%" }][i]]}><Body size={9} weight="600" style={{ color: c.onSurfaceInverse }}>{z.toUpperCase()}</Body></View>)}
       </View> : null}
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: 12 }}>
         {STEPS.map((label, i) => (
           <View key={label} style={s.stepRow} testID={`skin-progress-step-${i}`}>
             <View style={[s.stepDot, i < done && s.stepDone, i === done && s.stepActive]}>{i < done ? <Feather name="check" size={12} color={c.onSurfaceInverse} /> : null}</View>
@@ -54,7 +54,7 @@ export function PreliminaryReport({ a }: { a: SkinReport }) {
   const seen = p.observations.filter(o => o.visibility === "visible").length;
   const date = new Date(a.created_at).toLocaleDateString("es-ES", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
   return (
-    <View style={{ gap: 18 }} testID="skin-preliminary-report">
+    <View style={{ gap: 16 }} testID="skin-preliminary-report">
       <View style={s.stamp} testID="skin-preliminary-stamp">
         <Feather name="clock" size={16} color={c.onWarning} />
         <View style={{ flex: 1 }}><Body size={12} weight="700" style={{ color: c.onWarning, letterSpacing: 1 }}>INFORME PRELIMINAR · PENDIENTE DE MONTSE</Body><Body size={12} style={{ color: c.onWarning }}>Resultados solo informativos hasta que Montse los revise y apruebe.</Body></View>
@@ -78,7 +78,7 @@ export function PreliminaryReport({ a }: { a: SkinReport }) {
         {p.zones_reviewed.length ? <View style={s.chips}>{p.zones_reviewed.map(z => <View key={z} style={s.chip}><Body size={11}>{z}</Body></View>)}</View> : null}
       </Animated.View>
 
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: 12 }}>
         <Eyebrow>Lo que ha observado Ona</Eyebrow>
         {p.observations.map((o, i) => (
           <Animated.View key={o.category} entering={FadeInDown.delay(i * 70).duration(350)} style={[s.obs, o.visibility !== "visible" && s.obsMuted]} testID={`skin-observation-${o.category}`}>
@@ -86,7 +86,7 @@ export function PreliminaryReport({ a }: { a: SkinReport }) {
             <View style={{ flex: 1, gap: 4 }}>
               <View style={s.obsHead}>
                 <Body size={14} weight="600" style={{ flex: 1 }}>{observationLabels[o.category] || o.category}</Body>
-                {o.visibility === "visible" && o.level && LEVEL[o.level] ? <View style={{ alignItems: "flex-end", gap: 3 }}><Meter level={o.level} /><Body size={10} muted>{LEVEL_LABEL[o.level]}</Body></View> : <Body size={11} muted>{VIS_LABEL[o.visibility] || o.visibility}</Body>}
+                {o.visibility === "visible" && o.level && LEVEL[o.level] ? <View style={{ alignItems: "flex-end", gap: 4 }}><Meter level={o.level} /><Body size={10} muted>{LEVEL_LABEL[o.level]}</Body></View> : <Body size={11} muted>{VIS_LABEL[o.visibility] || o.visibility}</Body>}
               </View>
               {o.area ? <Body size={11} weight="600" style={{ color: c.brand }}>{o.area}</Body> : null}
               <Body size={13} muted>{o.evidence}</Body>
@@ -95,7 +95,7 @@ export function PreliminaryReport({ a }: { a: SkinReport }) {
         ))}
       </View>
 
-      {a.quality ? <View style={{ gap: 10 }} testID="skin-report-quality">
+      {a.quality ? <View style={{ gap: 12 }} testID="skin-report-quality">
         <Eyebrow>Calidad de la captura</Eyebrow>
         {Object.entries(a.quality.criteria).map(([k, v]) => (
           <View key={k} style={s.qRow}><Body size={12} style={{ width: 92 }}>{qualityLabels[k] || k}</Body><View style={s.qTrack}><View style={[s.qFill, { width: `${(v.score / 4) * 100}%` }]} /></View><Body size={11} muted>{v.score}/4</Body></View>
@@ -111,38 +111,38 @@ export function PreliminaryReport({ a }: { a: SkinReport }) {
         ))}
       </View>
 
-      {p.limitations.length ? <View style={{ gap: 6 }}><Eyebrow>Límites de este análisis</Eyebrow>{p.limitations.map(l => <Body key={l} size={12} muted>· {l}</Body>)}</View> : null}
+      {p.limitations.length ? <View style={{ gap: 8 }}><Eyebrow>Límites de este análisis</Eyebrow>{p.limitations.map(l => <Body key={l} size={12} muted>· {l}</Body>)}</View> : null}
     </View>
   );
 }
 
 const useStyles = makeStyles(c => ({
-  card: { gap: 18, padding: 16, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 4 },
+  card: { gap: 16, padding: 16, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 4 },
   scanBox: { height: 260, overflow: "hidden", backgroundColor: c.surfaceInverse, borderRadius: 2 },
   scanTint: { ...StyleSheet.absoluteFillObject, backgroundColor: c.scrim, opacity: 0.35 },
   scanLine: { position: "absolute", left: 0, right: 0, height: 3 },
-  zoneTag: { position: "absolute", paddingHorizontal: 6, paddingVertical: 3, borderWidth: 1, borderColor: c.sparkleWarm, backgroundColor: c.scrim },
+  zoneTag: { position: "absolute", paddingHorizontal: 8, paddingVertical: 4, borderWidth: 1, borderColor: c.sparkleWarm, backgroundColor: c.scrim },
   stepRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 24 },
   stepDot: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: c.border, alignItems: "center", justifyContent: "center" },
   stepDone: { backgroundColor: c.success, borderColor: c.success },
   stepActive: { borderColor: c.brand, borderWidth: 3 },
-  stamp: { flexDirection: "row", gap: 12, alignItems: "center", padding: 14, backgroundColor: c.warning, borderRadius: 4 },
-  headCard: { flexDirection: "row", gap: 14, alignItems: "center" },
+  stamp: { flexDirection: "row", gap: 12, alignItems: "center", padding: 16, backgroundColor: c.warning, borderRadius: 4 },
+  headCard: { flexDirection: "row", gap: 16, alignItems: "center" },
   thumb: { width: 92, height: 112, borderRadius: 4, backgroundColor: c.surfaceTertiary },
-  stats: { flexDirection: "row", gap: 16, marginTop: 6 },
+  stats: { flexDirection: "row", gap: 16, marginTop: 8 },
   stat: { gap: 0 },
   statNum: { fontSize: 22, fontWeight: "300", color: c.header },
-  summary: { padding: 18, backgroundColor: c.sectionWarm, gap: 12, borderRadius: 4 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  chip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: c.backgroundPearl, borderWidth: 1, borderColor: c.border },
-  obs: { flexDirection: "row", gap: 12, padding: 14, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 4 },
+  summary: { padding: 16, backgroundColor: c.sectionWarm, gap: 12, borderRadius: 4 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chip: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, backgroundColor: c.backgroundPearl, borderWidth: 1, borderColor: c.border },
+  obs: { flexDirection: "row", gap: 12, padding: 16, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 4 },
   obsMuted: { opacity: 0.7 },
   obsIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: c.brandTertiary, alignItems: "center", justifyContent: "center" },
   obsHead: { flexDirection: "row", alignItems: "center", gap: 8 },
-  meter: { flexDirection: "row", gap: 3 },
+  meter: { flexDirection: "row", gap: 4 },
   meterBar: { width: 14, height: 5, borderRadius: 2, backgroundColor: c.border },
   meterOn: { backgroundColor: c.header },
-  qRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  qRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   qTrack: { flex: 1, height: 6, borderRadius: 3, backgroundColor: c.border, overflow: "hidden" },
   qFill: { height: 6, backgroundColor: c.brand },
   timeline: { gap: 12, paddingVertical: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.border },

@@ -46,7 +46,7 @@ export function ClubPanel() {
         </View>
         <View style={{ flexDirection: "row", alignItems: "flex-end", gap: spacing.sm }}>
           <Counter size={40} value={pts} style={{ color: colors.brandSecondary }} testID="loyalty-points" />
-          <Body style={{ color: colors.inverseMuted, marginBottom: 14 }}>puntos</Body>
+          <Body style={{ color: colors.inverseMuted, marginBottom: 16 }}>puntos</Body>
         </View>
         <Progress value={pts / goal} track={colors.sheen} />
         <Body size={12} style={{ color: colors.inverseMuted }}>{L?.next_tier ? `Te faltan ${L.points_to_next} puntos para el nivel ${L.next_tier}` : "Has alcanzado el nivel más alto"}</Body>

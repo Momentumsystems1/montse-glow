@@ -78,7 +78,7 @@ const useStyles = makeStyles((c) => ({
   card: { ...glassCard(c), borderRadius: radius.lg, overflow: "hidden" },
   pad: { padding: spacing.lg, gap: spacing.sm },
   photo: { height: 96, backgroundColor: c.surfaceTertiary },
-  code: { alignSelf: "flex-start", borderWidth: 1, borderStyle: "dashed", borderColor: c.onBrandTertiary, borderRadius: radius.sm, paddingHorizontal: 10, paddingVertical: 3 },
+  code: { alignSelf: "flex-start", borderWidth: 1, borderStyle: "dashed", borderColor: c.onBrandTertiary, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 4 },
   svc: { flexDirection: "row", alignItems: "center", gap: spacing.md, borderTopWidth: 1, borderTopColor: c.divider, paddingTop: spacing.sm, minHeight: 48 },
   svcImg: { width: 48, height: 48, borderRadius: 10, backgroundColor: c.surfaceTertiary },
 }));

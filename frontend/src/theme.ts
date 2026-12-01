@@ -107,8 +107,11 @@ export const fonts = {
   text: "DMSans",
 };
 
-export const spacing = { xs: 4, sm: 8, md: 10, lg: 14, xl: 16, xxl: 24, xxxl: 32 };
-export const radius = { sm: 6, md: 9, lg: 12, pill: 999 };
+// Rejilla de 4/8 pt: todos los márgenes, rellenos y huecos salen de aquí.
+export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 16, xxl: 24, xxxl: 32 };
+export const radius = { sm: 4, md: 8, lg: 12, pill: 999 };
+// Escala tipográfica (proporción ~1,125): 11 · 12 · 13 · 15 · 17 · 20 · 22 · 24 · 28
+export const typeScale = [11, 12, 13, 15, 17, 20, 22, 24, 28];
 // Espacio que ocupa la barra inferior flotante (sin contar el margen seguro)
 export const TAB_SPACE = 84;
 // Superficie técnica: borde definido, blanco frío y dos niveles de sombra contenida.

@@ -34,6 +34,6 @@ const useStyles = makeStyles(c => ({
   checkRow: { flexDirection: "row", alignItems: "flex-start", gap: 12, minHeight: 48, paddingVertical: 8 },
   check: { width: 22, height: 22, borderRadius: 4, borderWidth: 1, borderColor: c.borderStrong, alignItems: "center", justifyContent: "center", marginTop: 2 },
   checked: { backgroundColor: c.surfaceInverse, borderColor: c.surfaceInverse }, flex: { flex: 1 },
-  point: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
+  point: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
   links: { flexDirection: "row", gap: 20 }, link: { minHeight: 44, justifyContent: "center" }, underline: { textDecorationLine: "underline" },
 }));

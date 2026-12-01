@@ -108,7 +108,7 @@ const useStyles = makeStyles((c) => ({
   p: { lineHeight: 23, fontSize: 15 },
   li: { flexDirection: "row", gap: spacing.sm, alignItems: "flex-start" },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  tag: { borderWidth: 1, borderColor: c.border, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 6 },
+  tag: { borderWidth: 1, borderColor: c.border, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 8 },
   stats: { flexDirection: "row", gap: spacing.sm },
   stat: { flex: 1, ...glassCard(c), borderRadius: radius.lg, padding: spacing.md, gap: 4 },
   caps: { letterSpacing: 1 },

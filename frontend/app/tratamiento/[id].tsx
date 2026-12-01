@@ -27,7 +27,7 @@ export default function Tratamiento() {
         <Eyebrow style={tone ? { color: colors.error } : undefined}>{title}</Eyebrow>
         {items.map((t, i) => (
           <View key={t} style={styles.li}>
-            {icon === "n" ? <View style={styles.num}><Body size={12} weight="700">{i + 1}</Body></View> : <Feather name={icon} size={16} color={tone ? colors.error : colors.brand} style={{ marginTop: 3 }} />}
+            {icon === "n" ? <View style={styles.num}><Body size={12} weight="700">{i + 1}</Body></View> : <Feather name={icon} size={16} color={tone ? colors.error : colors.brand} style={{ marginTop: 4 }} />}
             <Body style={{ flex: 1 }}>{t}</Body>
           </View>
         ))}
