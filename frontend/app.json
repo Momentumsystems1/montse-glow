@@ -14,7 +14,8 @@
         "NSCameraUsageDescription": "Prepara tu expediente de piel y escanea productos",
         "NSPhotoLibraryUsageDescription": "Comparte una foto de tu piel con tu asesora",
         "NSLocationWhenInUseUsageDescription": "Calcula a qué hora salir hacia tu cita",
-        "NSCalendarsFullAccessUsageDescription": "Guarda tus citas en tu calendario"
+        "NSCalendarsFullAccessUsageDescription": "Guarda tus citas en tu calendario",
+        "NSMotionUsageDescription": "Da movimiento a la luz del emblema"
       }
     },
     "android": {

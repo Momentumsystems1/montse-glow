@@ -123,3 +123,5 @@ App móvil (Expo + FastAPI + MongoDB) para el centro Montse Jiménez Estética: 
 - POST /api/auth/register exige accepted_terms, accepted_privacy y adult_confirmed; guarda legal_consents con versión y fecha.
 - /tratamientos al estilo editorial: filtro por necesidad, pestañas por zona, cuadrícula de 2 columnas con botón Reservar.
 - Consentimiento de piel inmediato: un solo botón «Acepto y hago mi foto» registra el consentimiento (POST /api/skin/consents) y abre la cámara. Privacidad con valores demo activos por defecto (ready=true).
+- Welcome v3: foto del emblema a pantalla completa con luz viva (LivingEmblem: destellos sobre vértices, ondas en el reflejo, barrido, zoom lento y paralaje por inclinación con expo-sensors en móvil). Solo 2 botones: Centro de estética / Tienda inteligente.
+- Onboarding común (Montse, tienda, Ona, acuerdos). Saltar -> /descubre (tratamientos, tienda y trayectoria de Montse, 35 años) con Crear mi espacio (-> paso legal) y Entrar.

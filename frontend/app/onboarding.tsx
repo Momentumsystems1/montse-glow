@@ -6,7 +6,6 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CAMPAIGN_ASSETS, TEAM_PORTRAIT, WELCOME_EMBLEM } from "@/src/brand-assets";
-import { CATEGORY_PHOTOS } from "@/src/brand";
 import { Consent, LegalConsent, consentDraft, consentReady } from "@/src/components/legal-consent";
 import Feather from "@/src/components/icon";
 import { Body, Button, Display, Eyebrow } from "@/src/components/ui";
@@ -14,22 +13,17 @@ import { makeStyles, spacing, useTheme } from "@/src/theme";
 
 type Slide = { img: string; eyebrow: string; title: string; accent: string; body: string };
 const ONA: Slide = { img: WELCOME_EMBLEM, eyebrow: "Ona, la aprendiz de Montse", title: "Siempre a mano,", accent: "nunca sin Montse", body: "Ona te guía por la app y prepara tus consultas. Cualquier sugerencia sobre tu piel la revisa Montse antes de recomendarte nada." };
-const PATHS: Record<string, Slide[]> = {
-  centro: [
-    { img: TEAM_PORTRAIT, eyebrow: "01 · El centro", title: "Un equipo que", accent: "conoce tu piel", body: "Montse y su equipo en Nou Barris, Barcelona. Eliges tratamiento y profesional, y lo mantenemos durante toda la reserva." },
-    { img: CATEGORY_PHOTOS.Faciales, eyebrow: "02 · Tu agenda", title: "Tu cita,", accent: "en tres toques", body: "Te proponemos los mejores huecos, avisos antes de tu visita y el tiempo real para llegar al centro." },
-  ],
-  tienda: [
-    { img: CAMPAIGN_ASSETS.hyaluronic, eyebrow: "01 · La tienda inteligente", title: "La cosmética", accent: "de cabina, en casa", body: "La línea Montse Jiménez, con ingredientes explicados y compatibilidad con tu tipo de piel." },
-    { img: CAMPAIGN_ASSETS.tone, eyebrow: "02 · El Club", title: "Cada compra", accent: "suma luz", body: "Puntos en cada pedido y visita, tarjetas Marfil, Plata, Oro y Platino, y un regalo en tu cumpleaños." },
-  ],
-};
+const SLIDES: Slide[] = [
+  { img: TEAM_PORTRAIT, eyebrow: "01 · Montse Jiménez", title: "35 años de oficio,", accent: "una sola dedicación", body: "Montse y su equipo en Nou Barris, Barcelona. Eliges tratamiento y profesional, y lo mantenemos durante toda la reserva." },
+  { img: CAMPAIGN_ASSETS.hyaluronic, eyebrow: "02 · La tienda inteligente", title: "La cosmética", accent: "de cabina, en casa", body: "La línea Montse Jiménez, con ingredientes explicados, compatibilidad con tu piel y puntos del Club en cada compra." },
+  ONA,
+];
 
 export default function Onboarding() {
   const router = useRouter(); const insets = useSafeAreaInsets(); const s = useStyles(); const { colors } = useTheme();
-  const { path = "centro" } = useLocalSearchParams<{ path?: string }>();
-  const slides = [...(PATHS[path] || PATHS.centro), ONA];
-  const [i, setI] = useState(0);
+  const { path = "centro", step } = useLocalSearchParams<{ path?: string; step?: string }>();
+  const slides = SLIDES;
+  const [i, setI] = useState(step === "legal" ? SLIDES.length : 0);
   const [consent, setConsent] = useState<Consent>(consentDraft.value);
   const legal = i === slides.length;
   const total = slides.length + 1;
@@ -53,7 +47,8 @@ export default function Onboarding() {
         </Animated.View>
         <View style={s.legalCard}><LegalConsent value={consent} onChange={setConsent} /></View>
         <Button testID="onboarding-accept-button" title="Aceptar y crear mi cuenta" icon="arrow-right" disabled={!consentReady(consent)} onPress={next} />
-        <Pressable testID="onboarding-guest" onPress={() => router.replace(path === "tienda" ? "/tienda-publica" : "/tratamientos")} style={s.guest}><Body size={13} muted>Seguir explorando sin cuenta</Body></Pressable>
+        <Pressable testID="onboarding-guest" onPress={() => router.push({ pathname: "/descubre", params: { path } })} style={s.guest}><Body size={13} muted>Seguir explorando sin cuenta</Body></Pressable>
+        <Pressable testID="onboarding-login" onPress={() => router.push("/login")} style={s.guest}><Body size={13}>¿Ya tienes cuenta? <Body size={13} weight="600" style={{ textDecorationLine: "underline" }}>Entrar</Body></Body></Pressable>
       </ScrollView>
     </View>
   );
@@ -68,7 +63,7 @@ export default function Onboarding() {
       <View style={[s.topRow, s.topAbs, { paddingTop: insets.top + spacing.sm }]}>
         <Pressable testID="onboarding-back" onPress={back} hitSlop={12} style={[s.icon, s.iconBg]}><Feather name="arrow-left" size={20} color={colors.onSurface} /></Pressable>
         {progress}
-        <Pressable testID="onboarding-skip-button" onPress={() => setI(slides.length)} hitSlop={12} style={[s.icon, s.iconBg]}><Body size={12} weight="600">Saltar</Body></Pressable>
+        <Pressable testID="onboarding-skip-button" onPress={() => router.push({ pathname: "/descubre", params: { path } })} hitSlop={12} style={[s.icon, s.iconBg]}><Body size={12} weight="600">Saltar</Body></Pressable>
       </View>
       <View style={[s.content, { paddingBottom: insets.bottom + spacing.xl }]}>
         <Animated.View key={`txt-${i}`} entering={FadeInDown.duration(450)} style={{ gap: spacing.sm }}>
