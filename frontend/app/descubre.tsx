@@ -72,6 +72,7 @@ export default function Descubre() {
         <View style={s.access}>
           <Button testID="discover-create-account" title="Crear mi espacio" icon="arrow-right" onPress={() => router.push({ pathname: "/onboarding", params: { step: "legal", path: path || "centro" } })} />
           <PressableScale testID="discover-login" onPress={() => router.push("/login")} style={s.login}><Body size={14}>¿Ya tienes cuenta? <Body size={14} weight="600" style={{ textDecorationLine: "underline" }}>Entrar</Body></Body></PressableScale>
+          <Body size={11} muted style={{ textAlign: "center", marginTop: spacing.md }} testID="discover-credits">Demo desarrollada por Momentum Systems</Body>
         </View>
       </ScrollView>
     </View>

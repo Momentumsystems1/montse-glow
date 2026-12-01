@@ -68,6 +68,7 @@ export default function Cuenta() {
         </View>
 
         <Button testID="logout-button" title="Cerrar sesión" variant="secondary" icon="log-out" onPress={async () => { await logout(); router.replace("/welcome"); }} />
+        <Body size={11} muted style={{ textAlign: "center" }} testID="account-credits">Versión demo · desarrollada por Momentum Systems</Body>
       </ScrollView>
     </View>
   );

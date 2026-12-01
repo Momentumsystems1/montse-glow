@@ -9,7 +9,7 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.montsejimenez.estetica",
+      "bundleIdentifier": "com.momentumsystems.montsejimenez",
       "infoPlist": {
         "NSCameraUsageDescription": "Prepara tu expediente de piel y escanea productos",
         "NSPhotoLibraryUsageDescription": "Comparte una foto de tu piel con tu asesora",
@@ -23,7 +23,7 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#B6825F"
       },
-      "package": "com.montsejimenez.estetica",
+      "package": "com.momentumsystems.montsejimenez",
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.ACCESS_COARSE_LOCATION",
