@@ -102,7 +102,9 @@ export default function RootLayout() {
                 <ToastProvider>
                   <StatusBar style="dark" />
                   <PushManager />
-                  {loaded ? (
+                  {/* En Safari/WebKit el evento de useFonts puede quedarse pendiente aunque las fuentes ya estén disponibles.
+                      No bloquear la navegación web: las fuentes se intercambian cuando cargan. */}
+                  {Platform.OS === "web" || loaded ? (
                     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surface } }}>
                       <Stack.Screen name="reservar" options={{ presentation: "modal" }} />
                       <Stack.Screen name="carrito" options={{ presentation: "modal" }} />
