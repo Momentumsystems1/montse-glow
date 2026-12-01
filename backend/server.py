@@ -151,6 +151,11 @@ class RegisterIn(BaseModel):
     concerns: Optional[List[str]] = None
     goals: Optional[List[str]] = None
     sensitivity: Optional[str] = None
+    accepted_terms: bool = False
+    accepted_privacy: bool = False
+    adult_confirmed: bool = False
+    marketing_opt_in: bool = False
+    legal_version: str = "demo-2026-12"
 
 
 class LoginIn(BaseModel):
@@ -173,11 +178,15 @@ async def register(body: RegisterIn):
     email = body.email.lower()
     if await db.users.find_one({"email": email}):
         raise HTTPException(409, "Este email ya está registrado")
+    if not (body.accepted_terms and body.accepted_privacy and body.adult_confirmed):
+        raise HTTPException(400, "Acepta las condiciones, la privacidad y confirma tu mayoría de edad")
     user = {
         "id": new_id(), "email": email, "name": body.name.strip(), "phone": body.phone, "birthday": body.birthday,
         "skin_type": body.skin_type, "concerns": body.concerns or [], "goals": body.goals or [], "sensitivity": body.sensitivity,
         "role": "client", "points": 50, "password_hash": hash_pw(body.password),
         "created_at": now_utc().isoformat(),
+        "legal_consents": {"terms": True, "privacy": True, "adult": True, "marketing": body.marketing_opt_in,
+                           "version": body.legal_version, "accepted_at": now_utc().isoformat()},
     }
     await db.users.insert_one(user)
     await db.points_log.insert_one({"id": new_id(), "user_id": user["id"], "points": 50, "reason": "Regalo de bienvenida", "created_at": now_utc().isoformat()})

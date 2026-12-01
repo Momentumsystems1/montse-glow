@@ -116,3 +116,9 @@ App móvil (Expo + FastAPI + MongoDB) para el centro Montse Jiménez Estética: 
 - Emblema y 4 imágenes nuevas de usuaria publicadas explícitamente para usarse en app; `src/brand-assets.ts` contiene solo URLs públicas estables. No se ha publicado el presupuesto PDF ni fotografías personales. Las cuatro escenas se asocian a sus productos conservando precios y originales.
 - `/condiciones`, `src/demo-legal.ts`: datos jurídicos y correos .example claramente demo, condiciones de uso/comercio pendientes, cláusula de cesión código y base acuerdo de encargo sin fingir firma ni adecuación legal. Privacidad muestra placeholders cuando falta configuración. Captura local al aceptar permanece disponible; tratamiento real sigue condicionado a datos legales completos.
 - Verificación principal: screenshots 390x844 de welcome, tienda pública, Inicio/header, herramientas, guía de Ona y tarjetas correctos. Lint limpio; los 5 errores TS antiguos permanecen fuera de esta tarea. P0: prueba final acotada frontend/reserva/bolsa/captura local sin pagos, LLM ni datos reales nuevos. P1: feedback clienta; validación nativa/contratos/datos legales antes de uso real.
+
+## Dic 2026 · Welcome, onboarding y tratamientos
+- Welcome con emblema de cristal animado (destellos y barrido de luz) y elección Centro / Tienda.
+- Onboarding por recorrido (centro|tienda) + Ona + paso legal (condiciones, privacidad y +18 obligatorios; marketing opcional).
+- POST /api/auth/register exige accepted_terms, accepted_privacy y adult_confirmed; guarda legal_consents con versión y fecha.
+- /tratamientos al estilo editorial: filtro por necesidad, pestañas por zona, cuadrícula de 2 columnas con botón Reservar.

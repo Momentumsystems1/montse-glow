@@ -75,6 +75,11 @@ const light = {
   orbBottom: "#582333",
   orbPulse: "#FF8FB0",
   orbViolet: "#B58AE0",
+
+  // Welcome: destellos del emblema
+  sparkle: "#FFF6E2",
+  sparkleWarm: "#F6CF8A",
+  emblemTone: "#C99B6E",
 };
 
 export type ThemeColors = typeof light;
