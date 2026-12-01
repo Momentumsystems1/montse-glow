@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 import pytest
 import requests
 
-BASE_URL = os.environ.get("EXPO_PUBLIC_BACKEND_URL", "https://montse-glow--5ro51s0z.preview.emergentagent.com").rstrip("/")
+BASE_URL = os.environ.get("EXPO_PUBLIC_BACKEND_URL", "https://ona-piel-studio--3u3sp8p6.preview.emergentagent.com").rstrip("/")
 
 ADMIN_EMAIL = "admin@montsejimenez.com"
 ADMIN_PASSWORD = "Montse2026!"

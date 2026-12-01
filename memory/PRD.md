@@ -129,3 +129,6 @@ App móvil (Expo + FastAPI + MongoDB) para el centro Montse Jiménez Estética: 
 - Identidad: bundle/package com.montsejimenez.estetica, scheme montsejimenez (slug "frontend" se mantiene por el enlace del proyecto de builds), icono/splash/favicon con el emblema.
 - Marca del desarrollador: Momentum Systems (bundle com.momentumsystems.montsejimenez, créditos en Descubre y Cuenta, textos legales como encargado/proveedor). Sin menciones a Emergent en la app.
 - Sistema de medidas: rejilla 4/8 (spacing md12 lg16), radios 4/8/12, escala tipográfica 11-28 aplicada a toda la app; Display ajusta al paso más cercano (máx. 28). Fotos con caras sin texto encima (tratamientos a pantalla completa 1:1, categorías de inicio y Descubre con texto debajo).
+
+## Dic 2026
+- Welcome: imagen 'Anuncio dorado' a pantalla completa (src/brand-assets WELCOME_HERO), sin texto superpuesto ni destellos; botones abajo sobre la seda.
