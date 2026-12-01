@@ -10,6 +10,7 @@ const links = [
 ] as const;
 export function PreviewNav(){
  const router=useRouter(); const path=usePathname();const insets=useSafeAreaInsets();
+ if(path==="/welcome") return null;
  return <View style={[s.root,{top:insets.top+8}]} pointerEvents="box-none" testID="demo-global-navigation">
   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.list}>
    <Image source={require("../../assets/montse-v1/crystal-emblem.jpg")} style={s.emblem}/>

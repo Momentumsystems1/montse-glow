@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { RefreshControl, ScrollView, View } from "react-native";
+import { ImageBackground, RefreshControl, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import Feather from "@react-native-vector-icons/feather";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -62,6 +62,7 @@ export default function Citas() {
 
   return (
     <View style={styles.root}>
+      <ImageBackground pointerEvents="none" source={require("../../assets/montse-v1/background-champagne.jpg")} style={{position:"absolute",top:0,bottom:0,left:0,right:0}} imageStyle={{opacity:.18}} />
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <View>
           <Eyebrow>Agenda inteligente</Eyebrow>

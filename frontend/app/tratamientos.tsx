@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ImageBackground, ScrollView, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
@@ -22,6 +22,7 @@ export default function Tratamientos() {
 
   return (
     <View style={styles.root} testID="treatments-screen">
+      <ImageBackground pointerEvents="none" source={require("../assets/montse-v1/background-green.jpg")} style={{position:"absolute",top:0,bottom:0,left:0,right:0}} imageStyle={{opacity:.18}} />
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <IconButton name="arrow-left" testID="treatments-back" onPress={() => router.back()} />
         <Body weight="600" size={15}>Tratamientos</Body>

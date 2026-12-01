@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ImageBackground, ScrollView, StyleSheet, View } from "react-native";
 import { CameraView } from "expo-camera";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -98,6 +98,7 @@ export default function Analisis() {
 
   return (
     <View style={styles.root} testID="skin-analysis-screen">
+      <ImageBackground pointerEvents="none" source={require("../assets/montse-v1/welcome-blue.jpg")} style={{position:"absolute",top:0,bottom:0,left:0,right:0}} imageStyle={{opacity:.18}} />
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <IconButton name={step === "intro" ? "x" : "arrow-left"} testID="skin-analysis-back" onPress={() => (step === "intro" ? router.back() : setStep("intro"))} />
         <Body weight="600" size={15}>Pre-diagnóstico de piel</Body>

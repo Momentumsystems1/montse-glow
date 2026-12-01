@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { RefreshControl, ScrollView, View } from "react-native";
+import { ImageBackground, RefreshControl, ScrollView, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Feather from "@react-native-vector-icons/feather";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -36,6 +36,7 @@ export default function MiPielScreen() {
 
   return (
     <View style={styles.root} testID="mi-piel-screen">
+      <ImageBackground pointerEvents="none" source={require("../../assets/montse-v1/background-aqua.jpg")} style={{position:"absolute",top:0,bottom:0,left:0,right:0}} imageStyle={{opacity:.18}} />
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <View style={{ flex: 1 }}>
           <Eyebrow>El espacio de {user?.name?.split(" ")[0]}</Eyebrow>
