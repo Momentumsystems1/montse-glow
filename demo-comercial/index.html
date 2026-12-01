@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fcf7f1">
+  <meta name="description" content="Montse Jiménez Estética. Experiencia de demostración: centro, agenda inteligente y cuidado en casa.">
+  <meta name="color-scheme" content="light">
+  <title>Montse Jiménez · Tu experiencia de cuidado</title>
+  <link rel="icon" href="/assets/emblem.webp" type="image/webp">
+  <link rel="preload" href="/assets/emblem.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body class="screen-welcome">
+  <div id="shell">
+    <header class="topbar" id="topbar">
+      <button class="brand-home" data-go="choice" aria-label="Ir al inicio">
+        <img src="/assets/emblem.webp" alt="" width="34" height="34">
+        <span><strong>MONTSE JIMÉNEZ</strong><small>ESTÉTICA · BARCELONA</small></span>
+      </button>
+      <button class="topbar-menu" data-go="choice" aria-label="Menú principal"><span class="menu-lines">☰</span><span class="menu-caption">MENÚ</span></button>
+    </header>
+
+    <main id="screens">
+      <!-- The welcome is real HTML, so it remains visible if application JavaScript fails -->
+      <section class="screen screen-active" data-screen="welcome" aria-label="Bienvenida">
+        <div class="welcome-grid">
+          <div class="welcome-art">
+            <div class="welcome-halo" aria-hidden="true"></div>
+            <img class="welcome-emblem" src="/assets/emblem.webp" alt="Emblema de cristal dorado de Montse Jiménez" width="960" height="1057">
+          </div>
+          <div class="welcome-copy">
+            <p class="eyebrow eyebrow-on-gold">ESTÉTICA · BARCELONA</p>
+            <h1>MONTSE<br>JIMÉNEZ</h1>
+            <p class="welcome-statement">La belleza de sentirte tú.</p>
+            <p class="welcome-description">Una experiencia de cuidado que comienza escuchándote.</p>
+            <button type="button" class="btn btn-cream btn-hero" data-go="onboarding"><span>Comenzar</span><span aria-hidden="true">→</span></button>
+            <p class="welcome-caption">35 años de dedicación · La Prosperitat, Barcelona</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen page-surface" data-screen="onboarding" hidden aria-label="Introducción">
+        <div class="page-width">
+          <div class="section-topline"><span>UNA EXPERIENCIA PERSONAL</span><button class="inline-link" data-go="choice">Saltar presentación ↗</button></div>
+          <div class="onboarding-header">
+            <p class="eyebrow" id="step-label">01 / 03 — TU PIEL</p>
+            <div class="progress-track"><div id="tour-progress"></div></div>
+          </div>
+          <article class="tour-slide" data-slide="0">
+            <img class="tour-portrait" src="/assets/need-glow.webp" alt="Retrato de belleza natural con textura de piel realista">
+            <div class="tour-text"><p class="eyebrow">01 / UN CUIDADO PERSONAL</p><h2>Tu piel es única.<br><em>Tu cuidado también.</em></h2><p>Un comienzo sencillo para entender qué te interesa y preparar tu visita con una profesional.</p></div>
+          </article>
+          <article class="tour-slide" data-slide="1" hidden>
+            <img class="tour-portrait" src="/assets/team-2.webp" alt="Montse, profesional del centro">
+            <div class="tour-text"><p class="eyebrow">02 / TU TIEMPO IMPORTA</p><h2>Más tiempo para <em>cuidarte.</em></h2><p>La agenda puede proponer huecos más convenientes, sin imponer una cita ni modificar una reserva confirmada.</p></div>
+          </article>
+          <article class="tour-slide" data-slide="2" hidden>
+            <img class="tour-portrait" src="/assets/product-aqua.jpg" alt="Concepto visual de cosmética Montse Jiménez">
+            <div class="tour-text"><p class="eyebrow">03 / UNA FIRMA PERSONAL</p><h2>En el centro.<br><em>También en casa.</em></h2><p>Explora tratamientos y cosmética en una misma experiencia. Las decisiones importantes las confirma siempre una persona del centro.</p></div>
+          </article>
+          <div class="tour-controls">
+            <div class="tour-dots" aria-label="Progreso"><i class="on" data-dot="0"></i><i data-dot="1"></i><i data-dot="2"></i></div>
+            <button class="btn btn-dark" id="tour-next" data-action="tour-next">Siguiente <span>→</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen page-surface" data-screen="choice" hidden aria-label="Elegir experiencia">
+        <div class="page-width">
+          <div class="choice-intro">
+            <img class="small-emblem" src="/assets/emblem.webp" alt="">
+            <p class="eyebrow">MONTSÉ JIMÉNEZ · UNA EXPERIENCIA A TU MEDIDA</p>
+            <h2>¿Qué te gustaría hacer <em>hoy?</em></h2>
+            <p>Dos caminos. La misma forma de cuidar de ti.</p>
+          </div>
+          <div class="choice-grid">
+            <button class="choice-card" type="button" data-go="centro">
+              <img src="/assets/team-2.webp" alt="Profesional del centro Montse Jiménez">
+              <span class="choice-overlay"></span>
+              <span class="choice-content"><small>01 / EL CENTRO</small><strong>Ven a cuidarte</strong><span>Tratamientos, profesionales y propuestas de cita.</span><b>Entrar al centro <span>↗</span></b></span>
+            </button>
+            <button class="choice-card" type="button" data-go="tienda">
+              <img src="/assets/product-green.jpg" alt="Cosmética de cuidado en casa">
+              <span class="choice-overlay"></span>
+              <span class="choice-content"><small>02 / LA TIENDA INTELIGENTE</small><strong>Tu ritual en casa</strong><span>Cosmética y asesoramiento a tu medida.</span><b>Explorar productos <span>↗</span></b></span>
+            </button>
+          </div>
+          <button class="subtle-wide-link" data-go="piel">También puedes empezar por <strong>conocer las necesidades de tu piel →</strong></button>
+          <div class="signature-line"><span>ESTÉTICA CON CRITERIO</span><span>BARCELONA · NOU BARRIS</span></div>
+        </div>
+      </section>
+
+      <section class="screen page-surface" data-screen="centro" hidden aria-label="Centro de estética">
+        <div class="page-width">
+          <div class="section-heading center-heading"><p class="eyebrow">01 / EL CENTRO</p><h2>Tu piel, <em>en buenas manos.</em></h2><p>35 años escuchando tu piel. Cuidamos cada visita con criterio y atención personal.</p></div>
+          <div class="team-gallery" aria-label="Equipo de Montse Jiménez">
+            <img src="/assets/team-1.webp" alt="Profesional del equipo de Montse Jiménez" loading="lazy">
+            <img src="/assets/team-2.webp" alt="Montse Jiménez" loading="lazy">
+            <img src="/assets/team-3.webp" alt="Profesional del equipo de Montse Jiménez" loading="lazy">
+          </div>
+          <div class="team-caption"><div><p class="eyebrow">PERSONAS QUE CUIDAN DE PERSONAS</p><h3>Montse · Tamara · Raquel</h3></div><p>Experiencia, dedicación y atención a cada detalle. Los retratos proceden de la web del centro.</p></div>
+          <div class="section-divider"></div>
+          <div class="section-heading"><p class="eyebrow">ENCUENTRA TU MOMENTO</p><h2>Cuidados para <em>cada etapa.</em></h2><p>Conoce una selección de tratamientos de la carta del centro.</p></div>
+          <div class="service-grid">
+            <button class="service-card" data-book="valoracion"><span class="service-index">01</span><strong>Valoración inicial de la piel</strong><span>Un primer encuentro para conocer tu piel.</span><small>30 min · Precio a confirmar</small><b>Solicitar valoración →</b></button>
+            <button class="service-card" data-book="facial"><span class="service-index">02</span><strong>Higiene facial profunda</strong><span>Limpieza adaptada a las necesidades de tu piel.</span><small>60 min · 45 €</small><b>Ver propuesta de cita →</b></button>
+            <button class="service-card" data-book="hidratacion"><span class="service-index">03</span><strong>Facial hidratación intensa</strong><span>Cuidado para aportar confort a la piel.</span><small>45 min · 40 €</small><b>Ver propuesta de cita →</b></button>
+            <button class="service-card" data-book="manchas"><span class="service-index">04</span><strong>Tratamiento antimanchas</strong><span>Protocolo específico según valoración profesional.</span><small>75 min · 65 €</small><b>Ver propuesta de cita →</b></button>
+          </div>
+          <div class="care-callout"><span class="callout-ornament">✧</span><div><h3>Una agenda que respeta tu tiempo.</h3><p>La aplicación propone. El equipo revisa. Tú confirmas.</p></div><button class="btn btn-dark" data-go="cita">Probar agenda <span>→</span></button></div>
+          <p class="location-line">Joaquim Valls, 85 · La Prosperitat · 08016 Barcelona</p>
+        </div>
+      </section>
+
+      <section class="screen page-surface" data-screen="cita" hidden aria-label="Propuesta de cita">
+        <div class="page-width narrow-width">
+          <div class="section-topline"><span>AGENDA INTELIGENTE · DEMOSTRACIÓN</span><button class="inline-link" data-go="centro">Volver al centro ↗</button></div>
+          <div class="section-heading"><p class="eyebrow">PROPUESTA DE CITA</p><h2>Elige tu <em>momento.</em></h2><p>Te mostramos cómo funcionará la solicitud sin crear ninguna cita real.</p></div>
+          <div class="booking-card">
+            <div class="form-step"><p class="form-label">01 · ¿Qué tratamiento deseas?</p><div id="service-options" class="pill-group" role="group" aria-label="Tratamiento">
+              <button data-service="valoracion" class="pill selected" aria-pressed="true">Valoración de piel</button>
+              <button data-service="facial" class="pill" aria-pressed="false">Higiene facial</button>
+              <button data-service="hidratacion" class="pill" aria-pressed="false">Hidratación intensa</button>
+              <button data-service="manchas" class="pill" aria-pressed="false">Antimanchas</button>
+            </div></div>
+            <div class="form-step"><p class="form-label">02 · ¿Qué día te vendría bien?</p><div id="date-options" class="pill-group date-options" role="group" aria-label="Día de cita"></div></div>
+            <div class="form-step"><p class="form-label">03 · ¿Qué horario prefieres?</p><div class="pill-group" id="time-options" role="group" aria-label="Hora">
+              <button class="pill" data-time="10:30">10:30</button><button class="pill selected" data-time="12:00" aria-pressed="true">12:00</button><button class="pill" data-time="17:00">17:00</button>
+            </div></div>
+            <div class="proposal-summary"><span>PROPUESTA ACTUAL</span><strong id="proposal-line">Valoración inicial de la piel · 12:00</strong><small>Horarios de ejemplo, no disponibilidad real</small></div>
+            <button class="btn btn-dark btn-full" data-action="submit-booking">Enviar propuesta para revisión <span>→</span></button>
+            <p class="fineprint">SIMULACIÓN · No se envían datos personales ni se realizan reservas.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen page-surface" data-screen="pendiente" hidden aria-label="Solicitud pendiente">
+        <div class="page-width narrow-width centered-view">
+          <div class="status-symbol">◇</div>
+          <p class="eyebrow">AGENDA INTELIGENTE · EJEMPLO</p>
+          <h2>La propuesta está <em>pendiente de revisión.</em></h2>
+          <p>La aplicación ha encontrado una opción, pero todavía no está confirmada. Montse o una persona autorizada debe tomar la decisión.</p>
+          <div class="status-card"><small>PROPUESTA DE CITA</small><strong id="pending-line">Valoración inicial · 12:00</strong><span><i class="status-dot"></i> Pendiente de aprobación humana</span></div>
+          <button class="btn btn-dark btn-full" data-go="panel">Ver cómo lo recibe Montse <span>→</span></button>
+          <button class="btn btn-ghost btn-full" data-go="choice">Volver a las experiencias</button>
+          <p class="fineprint">Todo este recorrido es una simulación local. No se ha contactado al centro.</p>
+        </div>
+      </section>
+
+      <section class="screen page-surface" data-screen="panel" hidden aria-label="Panel del centro">
+        <div class="page-width narrow-width">
+          <div class="section-topline"><span>VISIÓN DE LA PROFESIONAL</span><button class="inline-link" data-go="pendiente">Ver propuesta ↗</button></div>
+          <div class="section-heading"><p class="eyebrow">PANEL DE MONTSE · SIMULACIÓN</p><h2>El control <em>siempre es tuyo.</em></h2><p>La aplicación optimiza y propone. La aceptación de la cita depende de una persona autorizada.</p></div>
+          <div class="review-card"><div class="review-head"><span class="badge-neutral">NUEVA SOLICITUD</span><span class="review-icon">✓</span></div><p class="eyebrow">PROPUESTA AUTOMÁTICA</p><h3 id="review-line">Valoración inicial · 12:00</h3><p>La clienta recibirá una notificación únicamente después de la revisión del centro.</p><div class="review-metrics"><span><strong>Alternativas</strong>2 opciones</span><span><strong>Decisión</strong>Humana</span></div></div>
+          <div class="review-actions"><button class="btn btn-outline" data-action="reject-booking">Rechazar propuesta</button><button class="btn btn-dark" data-action="approve-booking">Aprobar propuesta <span>→</span></button></div>
+          <p class="fineprint">Panel ilustrativo. No guarda decisiones ni altera ninguna agenda real.</p>
+        </div>
+      </section>
+
+      <section class="screen page-surface" data-screen="confirmacion" hidden aria-label="Confirmación de la clienta">
+        <div class="page-width narrow-width centered-view">
+          <div class="status-symbol status-success" id="confirm-symbol">✓</div>
+          <p class="eyebrow">CLIENTA · ÚLTIMO PASO</p>
+          <h2 id="confirm-title">Montse ha aprobado <em>tu propuesta.</em></h2>
+          <p id="confirm-description">Ahora la clienta puede confirmar la cita. Nada se ha bloqueado automáticamente en la agenda.</p>
+          <div class="status-card"><small>PROPUESTA REVISADA</small><strong id="confirm-line">Valoración inicial · 12:00</strong><span id="confirm-status">Aprobada por el centro · pendiente de clienta</span></div>
+          <button class="btn btn-dark btn-full" id="client-accept" data-action="client-confirm">Confirmar como clienta <span>→</span></button>
+          <button class="btn btn-ghost btn-full" data-go="choice">Volver a la experiencia</button>
+        </div>
+      </section>
+
+      <section class="screen page-surface" data-screen="tienda" hidden aria-label="Tienda inteligente">
+        <div class="page-width">
+          <div class="shop-header"><div><p class="eyebrow">02 / COSMÉTICA DE AUTOR</p><h2>El cuidado lleva <em>su firma.</em></h2><p>Productos del catálogo de demostración, con imágenes conceptuales.</p></div><button class="bag-button" data-go="bolsa" aria-label="Ver bolsa"><span>Mi selección</span><b id="bag-counter">0</b></button></div>
+          <div class="shop-editorial"><img src="/assets/product-gold.jpg" alt="Sérum de concepto Montse Jiménez" loading="lazy"><div><p class="eyebrow light-eyebrow">UNA RUTINA QUE HABLA DE TI</p><h3>Un pequeño ritual,<br><em>cada día.</em></h3><p>Descubre nuestra selección. El criterio profesional acompaña la elección.</p><button class="btn btn-cream" data-go="piel">¿Qué necesita tu piel? <span>→</span></button></div></div>
+          <div class="section-divider"></div>
+          <div class="shop-list-top"><div><p class="eyebrow">LA COLECCIÓN</p><h3>Encuentra tu cuidado.</h3></div><p>6 propuestas · Imágenes provisionales</p></div>
+          <div class="filter-row" role="group" aria-label="Filtrar cosmética">
+            <button class="filter active" data-filter="Todo" aria-pressed="true">Todo</button><button class="filter" data-filter="Facial" aria-pressed="false">Facial</button><button class="filter" data-filter="Corporal" aria-pressed="false">Corporal</button>
+          </div>
+          <div class="product-grid">
+            <article class="product-card" data-category="Facial"><button class="product-image" data-product="serum" aria-label="Ver sérum luminosidad"><img src="/assets/product-gold.jpg" alt="Composición conceptual de sérum luminosidad"></button><p class="product-type">LUMINOSIDAD · FACIAL</p><h4>Sérum Luminosidad Vitamina C</h4><div class="product-footer"><strong>39 €</strong><button data-add="serum">Añadir +</button></div></article>
+            <article class="product-card" data-category="Facial"><button class="product-image" data-product="crema" aria-label="Ver crema hidratante"><img src="/assets/product-cream.jpg" alt="Composición conceptual de crema hidratante"></button><p class="product-type">HIDRATACIÓN · FACIAL</p><h4>Crema Hidratante Hialurónica</h4><div class="product-footer"><strong>34 €</strong><button data-add="crema">Añadir +</button></div></article>
+            <article class="product-card" data-category="Facial"><button class="product-image" data-product="antimanchas" aria-label="Ver crema antimanchas"><img src="/assets/product-rose.jpg" alt="Composición conceptual de tratamiento antimanchas"></button><p class="product-type">TONO · FACIAL</p><h4>Crema Despigmentante Anti-manchas</h4><div class="product-footer"><strong>42 €</strong><button data-add="antimanchas">Añadir +</button></div></article>
+            <article class="product-card" data-category="Facial"><button class="product-image" data-product="limpiador" aria-label="Ver gel limpiador"><img src="/assets/product-aqua.jpg" alt="Composición conceptual de gel limpiador"></button><p class="product-type">LIMPIEZA · FACIAL</p><h4>Gel Limpiador Suave</h4><div class="product-footer"><strong>22 €</strong><button data-add="limpiador">Añadir +</button></div></article>
+            <article class="product-card" data-category="Facial"><button class="product-image" data-product="ojos" aria-label="Ver contorno de ojos"><img src="/assets/product-blue.jpg" alt="Composición conceptual de contorno de ojos"></button><p class="product-type">MIRADA · FACIAL</p><h4>Contorno de Ojos Péptidos</h4><div class="product-footer"><strong>29 €</strong><button data-add="ojos">Añadir +</button></div></article>
+            <article class="product-card" data-category="Corporal"><button class="product-image" data-product="aceite" aria-label="Ver aceite corporal"><img src="/assets/product-green.jpg" alt="Composición conceptual de aceite corporal"></button><p class="product-type">RITUAL · CORPORAL</p><h4>Aceite Corporal Reafirmante</h4><div class="product-footer"><strong>31 €</strong><button data-add="aceite">Añadir +</button></div></article>
+          </div>
+          <div class="disclaimer-band"><strong>Visualización conceptual.</strong> Las fotografías de producto son propuestas artísticas. La disponibilidad, el etiquetado y la compra real no están activados.</div>
+        </div>
+      </section>
+
+      <section class="screen page-surface" data-screen="producto" hidden aria-label="Ficha de producto">
+        <div class="page-width product-detail">
+          <button class="inline-link detail-back" data-go="tienda">← Volver a la colección</button>
+          <img id="detail-image" src="/assets/product-gold.jpg" alt="Producto conceptual">
+          <div class="detail-body">
+            <p class="eyebrow" id="detail-type">COSMÉTICA MONTSE JIMÉNEZ</p>
+            <h2 id="detail-title">Sérum Luminosidad</h2>
+            <p id="detail-desc">Propuesta de cuidado para tu rutina.</p>
+            <div class="detail-price"><strong id="detail-price">39 €</strong><small id="detail-size">30 ml</small></div>
+            <button class="btn btn-dark btn-full" id="detail-add" data-add="serum">Añadir a mi selección <span>＋</span></button>
+            <button class="btn btn-outline btn-full" data-go="piel">¿Es para mí? Explorar necesidades</button>
+            <p class="fineprint">Imagen conceptual. Orientación cosmética, no diagnóstico profesional ni prescripción.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen page-surface" data-screen="bolsa" hidden aria-label="Mi selección">
+        <div class="page-width narrow-width">
+          <div class="section-topline"><span>TIENDA INTELIGENTE</span><button class="inline-link" data-go="tienda">Seguir explorando ↗</button></div>
+          <div class="section-heading"><p class="eyebrow">MI SELECCIÓN</p><h2>Tu ritual, <em>a tu manera.</em></h2><p>Una bolsa de prueba para descubrir cómo funcionaría la compra y el asesoramiento.</p></div>
+          <div id="cart-items" class="cart-items"><p class="empty-note">Todavía no has añadido productos.</p></div>
+          <div class="cart-total"><span>Total orientativo</span><strong id="cart-total">0 €</strong></div>
+          <button class="btn btn-dark btn-full" data-action="cart-checkout">Continuar con mi selección <span>→</span></button>
+          <p class="fineprint">DEMO · No hay cobro, pedido ni registro de datos.</p>
+        </div>
+      </section>
+
+      <section class="screen page-surface" data-screen="piel" hidden aria-label="Por necesidad">
+        <div class="page-width">
+          <div class="section-heading"><p class="eyebrow">CONOCE TU PIEL · POR NECESIDAD</p><h2>¿Qué te gustaría <em>cuidar?</em></h2><p>Elige la característica que más te interesa. Es una orientación estética inicial, no un diagnóstico.</p></div>
+          <div class="need-grid" role="group" aria-label="Necesidades de cuidado">
+            <button class="need-card" data-need="Luminosidad"><img src="/assets/need-glow.webp" alt="Retrato frontal de una mujer" loading="lazy"><span><small>01</small><strong>Luminosidad</strong></span></button>
+            <button class="need-card" data-need="Hidratación"><img src="/assets/need-water.webp" alt="Retrato frontal de una mujer" loading="lazy"><span><small>02</small><strong>Hidratación</strong></span></button>
+            <button class="need-card" data-need="Manchas"><img src="/assets/need-tone.webp" alt="Retrato frontal de una mujer" loading="lazy"><span><small>03</small><strong>Manchas y tono</strong></span></button>
+            <button class="need-card" data-need="Arrugas"><img src="/assets/need-lines.webp" alt="Retrato frontal de una mujer" loading="lazy"><span><small>04</small><strong>Arrugas y firmeza</strong></span></button>
+            <button class="need-card" data-need="Poros"><img src="/assets/need-pores.webp" alt="Retrato frontal de una mujer" loading="lazy"><span><small>05</small><strong>Poros e imperfecciones</strong></span></button>
+          </div>
+          <div class="skin-footer"><p id="skin-selection">Selecciona una necesidad para preparar tu primera visita.</p><button class="btn btn-dark" data-action="skin-booking">Solicitar valoración profesional <span>→</span></button></div>
+          <div class="disclaimer-band">Estas fotografías son recursos visuales de demostración. La elección no diagnostica el estado de la piel ni sustituye la revisión de Montse.</div>
+        </div>
+      </section>
+
+      <footer class="global-footer">
+        <div><strong>MONTSÉ JIMÉNEZ</strong><small>ESTÉTICA · BARCELONA</small></div>
+        <p>Presentación de diseño y experiencia · Sin compras, reservas ni diagnósticos reales.</p>
+      </footer>
+    </main>
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Navegación principal">
+      <button class="nav-item" data-go="choice"><span aria-hidden="true">⌂</span><small>Inicio</small></button>
+      <button class="nav-item" data-go="centro"><span aria-hidden="true">◇</span><small>Centro</small></button>
+      <button class="nav-item" data-go="piel"><span aria-hidden="true">✧</span><small>Mi piel</small></button>
+      <button class="nav-item" data-go="tienda"><span aria-hidden="true">▢</span><small>Tienda</small></button>
+      <button class="nav-item" data-go="bolsa"><span aria-hidden="true">＋</span><small>Bolsa <b id="nav-cart">0</b></small></button>
+    </nav>
+    <div role="status" aria-live="polite" class="toast" id="toast" hidden></div>
+  </div>
+  <noscript><div class="noscript">Activa JavaScript para navegar por la experiencia. Puedes consultar el centro directamente en <a href="https://esteticamontsejimenez.com/">su web oficial</a>.</div></noscript>
+</body>
+</html>
