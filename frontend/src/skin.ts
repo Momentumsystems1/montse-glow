@@ -12,6 +12,7 @@ export type SkinReport = {
   id: string; status: string; stage: string; schema_version: number; created_at: string; expires_at: string;
   capture_id?: string; client_name?: string; answers?: Record<string, string | string[]>; quality?: Quality;
   report?: { summary: string; observations: { category: string; visibility: string; area: string; evidence: string; limitation: string }[]; limitations: string[]; questions_for_montse: string[] };
+  preliminary?: { summary: string; zones_reviewed: string[]; limitations: string[]; observations: { category: string; visibility: string; level?: string; area: string; evidence: string }[] } | null;
   final?: { skin_type: string; concerns: string[]; sensitivity?: string; note: string; validated_by: string; validated_at: string };
 };
 export const qualityLabels: Record<string, string> = { lighting: "Iluminación", sharpness: "Nitidez", framing: "Encuadre", visibility: "Piel visible" };

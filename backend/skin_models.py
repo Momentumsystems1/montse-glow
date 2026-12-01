@@ -53,6 +53,7 @@ def quality_result(v: QualityVision) -> QualityResult:
 class Observation(StrictModel):
     category: Literal["imperfecciones", "rojeces", "manchas_tono", "lineas", "textura", "brillos"]
     visibility: Literal["visible", "no_evidente", "no_valorable"]
+    level: Literal["leve", "moderado", "marcado", "no_aplica"] = "no_aplica"
     area: str = Field(max_length=100)
     evidence: str = Field(max_length=400)
     limitation: str = Field(max_length=300)
@@ -62,6 +63,8 @@ class VisualReport(StrictModel):
     observations: list[Observation] = Field(min_length=6, max_length=6)
     limitations: list[str] = Field(min_length=1, max_length=8)
     questions_for_montse: list[str] = Field(max_length=5)
+    client_summary: str = Field(default="", max_length=700)
+    zones_reviewed: list[str] = Field(default_factory=list, max_length=8)
 
 class SkinAnswers(StrictModel):
     after_cleanse: Literal["Tirante", "Confortable", "Brillos en zona T", "Brillos generales"]
@@ -116,5 +119,10 @@ El cuestionario es autodeclarado: consérvalo separado, NO lo conviertas en evid
 No recomiendes tratamientos, productos ni medicamentos. Montse debe verificar y puede recomendar consulta dermatológica si procede.
 Devuelve JSON con summary, observations (exactamente una por cada category: imperfecciones, rojeces, manchas_tono, lineas, textura, brillos),
 limitations (incluye que fotografía no permite diagnóstico ni evaluar hidratación/firmeza), questions_for_montse.
-Cada observation: {"category":"...","visibility":"visible|no_evidente|no_valorable","area":"...","evidence":"...","limitation":"..."}.
+Cada observation: {"category":"...","visibility":"visible|no_evidente|no_valorable","level":"leve|moderado|marcado|no_aplica","area":"...","evidence":"...","limitation":"..."}.
+level = cuánto destaca visualmente en ESTA foto (no gravedad clínica); usa no_aplica si no es visible o no valorable. area: zonas concretas (frente, mejillas, nariz, barbilla, contorno de ojos...).
+evidence: 1-2 frases concretas y específicas de lo que se ve (ubicación, distribución, aspecto), nunca genéricas.
+zones_reviewed: lista de zonas del rostro que se han podido observar.
+client_summary: 3-4 frases cálidas en segunda persona para la clienta, con los hallazgos visuales más relevantes de forma concreta y respetuosa,
+indicando que es un resultado preliminar e informativo hasta que Montse lo revise y apruebe. Sin recomendar productos ni tratamientos.
 Texto en español, descriptivo y respetuoso. Ningún porcentaje clínico."""

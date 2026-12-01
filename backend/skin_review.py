@@ -2,6 +2,7 @@
 import asyncio
 import base64
 import json
+import logging
 import re
 from datetime import timedelta
 from fastapi import Depends, File, Form, HTTPException, Response, UploadFile
@@ -89,7 +90,14 @@ async def discard_photo(cid: str, user: dict = Depends(S.current_user)):
 def client_report(rec: dict | None):
     if not rec:
         return None
-    return {k: rec.get(k) for k in ["id", "status", "created_at", "expires_at", "quality", "stage", "schema_version"]} | {"final": rec.get("final") if rec.get("status") == "validated" else None}
+    rep = rec.get("report") or None
+    preliminary = None
+    if rep:
+        preliminary = {"summary": rep.get("client_summary") or rep.get("summary"), "zones_reviewed": rep.get("zones_reviewed") or [],
+                       "limitations": rep.get("limitations") or [],
+                       "observations": [{k: o.get(k) for k in ["category", "visibility", "level", "area", "evidence"]} for o in rep.get("observations") or []]}
+    return {k: rec.get(k) for k in ["id", "status", "created_at", "expires_at", "quality", "stage", "schema_version", "capture_id", "answers"]} | {
+        "final": rec.get("final") if rec.get("status") == "validated" else None, "preliminary": preliminary}
 
 async def generate_report(aid: str, capture: dict, answers: dict):
     try:
@@ -102,8 +110,9 @@ async def generate_report(aid: str, capture: dict, answers: dict):
         async with locks[capture["user_id"]]:
             await active_capture(capture["id"], capture["user_id"])
             await db.skin_analyses.update_one({"id": aid, "status": "generating"}, {"$set": {"report": report.model_dump(), "status": "pending_review", "stage": "ready"}})
-    except Exception:
+    except Exception as exc:
         # Never expose provider errors or fabricate observations on failure.
+        logging.getLogger("skin").warning("skin report generation failed: %s: %s", type(exc).__name__, str(exc)[:300])
         await db.skin_analyses.update_one({"id": aid, "status": "generating"}, {"$set": {"status": "generation_failed", "stage": "failed"}})
 
 @api.post("/skin-analysis")
