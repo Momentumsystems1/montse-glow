@@ -22,7 +22,7 @@ export function ProductPhoto({ product, campaign = false, style, testID }: { pro
   const s = useStyles(); const { colors } = useTheme();
   const key = product.image?.split("?")[0].split("/").pop() || "";
   const curated = CAMPAIGN_IMAGES[key];
-  const initial = campaign && curated ? curated : { uri: campaign ? productArt(product).campaign : img(product.image) };
+  const initial = curated || { uri: campaign ? productArt(product).campaign : img(product.image) };
   const [fallback, setFallback] = useState(false);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => { setFallback(false); setLoaded(false); }, [key, campaign, product.image]);
