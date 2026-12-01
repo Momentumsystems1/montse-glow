@@ -3,23 +3,23 @@ import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
-import Animated, { Extrapolation, interpolate, useAnimatedStyle } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/src/auth";
 import { LinearGradient } from "expo-linear-gradient";
 import { Appointment, Product, Promotion, Service, api } from "@/src/api";
 import { useApi } from "@/src/use-api";
-import { useCart } from "@/src/cart";
 import { storage } from "@/src/utils/storage";
-import { CATEGORY_PHOTOS, SKIN_TYPES, STOCK, img, labelOf, photo, todayIso } from "@/src/brand";
+import { CATEGORY_PHOTOS, SKIN_TYPES, img, labelOf, photo, todayIso } from "@/src/brand";
 import { setChosenStaff, useChosenStaff } from "@/src/chosen-staff";
-import { Celebration, Counter, FlipCard, Progress, Rise, scrollY, useScrollDepth } from "@/src/components/fx";
+import { Celebration, Counter, Progress, Rise, useScrollDepth } from "@/src/components/fx";
 import { MemberCard } from "@/src/components/member-card";
 import { ProductPhoto } from "@/src/components/shop/product-photo";
-import { Avatar, Body, Button, Display, Eyebrow, IconButton, PressableScale, StatusPill, Wordmark, eur, fmtDate, fmtLong } from "@/src/components/ui";
+import { BrandHeader } from "@/src/components/brand-header";
+import { HomeTools } from "@/src/components/home-tools";
+import { notificationCopy } from "@/src/notification-copy";
+import { Body, Button, Display, Eyebrow, PressableScale, StatusPill, eur, fmtDate, fmtLong } from "@/src/components/ui";
 import { TAB_SPACE, glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
-
-const SLIDE_W = 216;
 
 type HomeData = {
   name: string; points: number; tier: string; tier_index: number; tiers: string[]; next_tier: string | null; points_to_next: number; tier_progress: number;
@@ -36,7 +36,6 @@ export default function Home() {
   const insets = useSafeAreaInsets();
   const styles = useStyles();
   const { colors } = useTheme();
-  const cart = useCart();
   const home = useApi<HomeData>(`/home?date=${todayIso()}`);
   const appts = useApi<Appointment[]>("/appointments/mine");
   const promos = useApi<Promotion[]>("/promotions");
@@ -68,29 +67,11 @@ export default function Home() {
     const key = `points-seen-${user.id}`;
     (async () => {
       const seen = await storage.getItem(key, null);
-      if (points > Number(seen ?? 0)) setFire((f) => f + 1);
+      if (seen !== null && points > Number(seen)) setFire((f) => f + 1);
       await storage.setItem(key, String(points));
     })().catch(() => {});
   }, [points, user]);
 
-  // Profundidad al deslizar: la tarjeta principal se aleja suavemente
-  const heroDepth = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.value, [0, 260], [1, 0.35], Extrapolation.CLAMP),
-    transform: [{ translateY: interpolate(scrollY.value, [0, 260], [0, 50], Extrapolation.CLAMP) }, { scale: interpolate(scrollY.value, [-120, 0, 260], [1.06, 1, 0.92], Extrapolation.CLAMP) }],
-  }));
-
-  const quick = [
-    { id: "scan", photo: STOCK.scan, label: "Escanear", go: () => router.push("/escaner") },
-    { id: "skin", photo: STOCK.skin, label: "Tu piel", go: () => router.push("/analisis") },
-    { id: "treatments", photo: STOCK.treatments, label: "Tratamientos", go: () => router.push("/tratamientos") },
-    { id: "shelf", photo: STOCK.shelf, label: "Mi neceser", go: () => router.push("/neceser") },
-  ];
-  const features = [
-    { id: "skin", photo: STOCK.skin, icon: "aperture", title: "Tu piel, con criterio", text: "Una foto guiada y la revisión personal de Montse.", cta: "Preparar mi expediente", go: () => router.push("/analisis") },
-    { id: "scan", photo: STOCK.scan, icon: "maximize", title: "Escanea cualquier producto", text: "Descubre qué ingredientes lleva y si son adecuados para tu piel.", cta: "Escanear", go: () => router.push("/escaner") },
-    { id: "citas", photo: STOCK.traffic, icon: "navigation", title: "Citas sin pensar en el tráfico", text: "Gestiona tus citas: te avisamos de cuándo salir según tu trayecto.", cta: "Mis citas", go: () => router.push("/(tabs)/citas") },
-    { id: "promos", photo: STOCK.promos, icon: "gift", title: "Promociones para ti", text: "Consulta tus cupones, regalos y ofertas del club.", cta: "Ver promociones", go: () => router.push({ pathname: "/(tabs)/mi-piel", params: { tab: "club" } }) },
-  ];
   const Head = ({ title, action, onPress, testID }: { title: string; action?: string; onPress?: () => void; testID?: string }) => (
     <View style={styles.sectionHead}>
       <Body testID={`home-heading-${title.replace(/\s/g, "-").toLowerCase()}`} size={16} weight="600">{title}</Body>
@@ -106,19 +87,15 @@ export default function Home() {
 
   return (
     <View style={styles.root}>
-      <View style={[styles.header, { paddingTop: insets.top + spacing.xs }]}>
-        <PressableScale testID="home-account-button" onPress={() => router.push("/cuenta")}><Avatar name={user?.name || "M"} size={36} /></PressableScale>
-        <Wordmark size={11} />
-        <IconButton testID="home-cart-button" name="shopping-bag" badge={cart.count} onPress={() => router.push("/carrito")} />
-      </View>
-      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: spacing.xs, paddingBottom: insets.bottom + TAB_SPACE, gap: spacing.lg }} refreshControl={<RefreshControl refreshing={home.isRefetching} onRefresh={refetchAll} tintColor={colors.brand} />} showsVerticalScrollIndicator={false}>
+      <BrandHeader prefix="home" />
+      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: 20, paddingBottom: insets.bottom + TAB_SPACE + 20, gap: 24 }} refreshControl={<RefreshControl refreshing={home.isRefetching} onRefresh={refetchAll} tintColor={colors.brand} />} showsVerticalScrollIndicator={false}>
         {alert ? (
           <Rise>
             <PressableScale testID="home-alert" onPress={() => { dismiss(); if (alert.action_url) router.push(alert.action_url); }} style={styles.alert}>
               <Feather name="bell" size={16} color={colors.brand} />
               <View style={{ flex: 1 }}>
-                <Body size={13} weight="700">{alert.title}</Body>
-                <Body size={12} muted numberOfLines={2}>{alert.message}</Body>
+                <Body size={13} weight="700">{notificationCopy(alert).title}</Body>
+                <Body size={12} muted numberOfLines={2}>{notificationCopy(alert).message}</Body>
               </View>
               <PressableScale testID="home-alert-dismiss" onPress={dismiss} style={styles.alertX}><Feather name="x" size={16} color={colors.muted} /></PressableScale>
             </PressableScale>
@@ -143,43 +120,15 @@ export default function Home() {
           </View>
         </Rise>
 
-        <Rise style={styles.pad}>
+        <Rise style={[styles.pad, styles.memberSection]}>
           <Body testID="home-section-membership" style={styles.sectionLabel}>01 / TU ESPACIO</Body>
-          <Animated.View style={heroDepth} testID="home-profile-card">
+          <View testID="home-profile-card">
             <Body size={13} muted style={{ marginBottom: spacing.sm }}>{greet}, {(h?.name || user?.name || "").split(" ")[0]}{user?.skin_type && user.skin_validated ? ` · piel ${labelOf(SKIN_TYPES, user.skin_type).toLowerCase()}` : ""}</Body>
             <MemberCard testID="member-card" name={h?.name || user?.name || ""} points={points ?? user?.points ?? 0} tier={h?.tier || "Marfil"} since={h?.stats.member_since} treatments={h?.history || []} promos={promos.data?.length ?? 0} onPromos={() => router.push({ pathname: "/(tabs)/mi-piel", params: { tab: "espacio" } })} />
-          </Animated.View>
+          </View>
         </Rise>
 
-        <Rise index={1}>
-          <View style={styles.pad}><Body testID="home-section-care" style={styles.sectionLabel}>02 / CUIDADO CON CRITERIO</Body></View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={SLIDE_W + spacing.md} decelerationRate="fast" contentContainerStyle={styles.hList} testID="home-features">
-            {features.map((f) => (
-              <FlipCard
-                key={f.id}
-                testID={`home-feature-${f.id}`}
-                style={styles.slide}
-                front={
-                  <>
-                    <Image source={{ uri: f.photo }} style={styles.slidePhoto} contentFit="cover" transition={300} />
-                    <View style={styles.slideText}>
-                      <Body size={14} weight="700" numberOfLines={1}>{f.title}</Body>
-                      <Body size={11} muted>Toca para girar</Body>
-                    </View>
-                  </>
-                }
-                back={
-                  <View style={styles.slideBack}>
-                    <Feather name={f.icon} size={20} color={colors.brand} />
-                    <Body size={14} weight="700">{f.title}</Body>
-                    <Body size={12} muted numberOfLines={3}>{f.text}</Body>
-                    <Button testID={`home-feature-go-${f.id}`} title={f.cta} icon="arrow-right" onPress={f.go} style={{ minHeight: 44 }} />
-                  </View>
-                }
-              />
-            ))}
-          </ScrollView>
-        </Rise>
+        <HomeTools />
 
         <Rise index={1} style={styles.pad}>
           <View style={styles.panel} testID="home-tier-progress">
@@ -190,6 +139,7 @@ export default function Home() {
             </View>
             <Progress value={((h?.tier_index ?? 0) + (h?.tier_progress ?? 0)) / 3} height={6} delay={450} />
             <Body size={12} muted>{h?.next_tier ? `Te faltan ${h.points_to_next} puntos para el nivel ${h.next_tier}` : "Has alcanzado el nivel más alto"}</Body>
+            <PressableScale testID="home-card-collection" onPress={() => router.push("/club-tarjetas")} style={styles.link}><Body size={12} weight="600" style={{ color: colors.brand }}>Descubrir la colección de tarjetas →</Body></PressableScale>
           </View>
         </Rise>
 
@@ -248,7 +198,7 @@ export default function Home() {
           )}
         </Rise>
 
-        <Rise index={4} style={[styles.pad, styles.section]}>
+        <Rise index={4} style={[styles.pad, styles.section, styles.warmSection]}>
           <Head title="Mis rutinas de hoy" action="Abrir" testID="home-routine-link" onPress={() => router.push("/(tabs)/mi-piel")} />
           <PressableScale testID="home-routine-card" onPress={() => router.push("/(tabs)/mi-piel")} style={styles.routines}>
             <Routine icon="sunrise" label="Mañana" r={h?.routine.am || { total: 0, done: 0 }} />
@@ -274,17 +224,6 @@ export default function Home() {
             </ScrollView>
           </Rise>
         ) : null}
-
-        <View style={[styles.pad, styles.quick]}>
-          {quick.map((q, i) => (
-            <Rise key={q.id} index={5 + i} style={{ flex: 1 }}>
-              <PressableScale testID={`home-quick-${q.id}`} onPress={q.go} style={styles.quickItem}>
-                <Image source={{ uri: q.photo }} style={styles.quickIcon} contentFit="cover" transition={300} />
-                <Body size={11} weight="500" style={{ textAlign: "center" }} numberOfLines={1}>{q.label}</Body>
-              </PressableScale>
-            </Rise>
-          ))}
-        </View>
 
         <Rise index={7} style={styles.pad} testID="home-activity">
           <View style={styles.panel}>
@@ -358,10 +297,12 @@ export default function Home() {
 }
 
 const useStyles = makeStyles((c) => ({
-  root: { flex: 1 },
+  root: { flex: 1, backgroundColor: c.backgroundPearl },
+  memberSection: { backgroundColor: c.surface, paddingVertical: 20 },
+  warmSection: { backgroundColor: c.sectionWarm, paddingBottom: 24 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingBottom: spacing.sm },
   pad: { paddingHorizontal: spacing.xl },
-  section: { gap: 14, paddingTop: 16, borderTopWidth: 1, borderTopColor: c.divider },
+  section: { gap: 18, paddingTop: 24, borderTopWidth: 1, borderTopColor: c.divider },
   sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", minHeight: 36, gap: 8 },
   sectionLabel: { fontSize: 10, fontWeight: "600", color: c.brand, letterSpacing: 1.8, marginBottom: 12, marginTop: 6 },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
@@ -381,14 +322,6 @@ const useStyles = makeStyles((c) => ({
   plus: { width: 40, height: 40, borderRadius: radius.sm, backgroundColor: c.brandPrimary, alignItems: "center", justifyContent: "center" },
   routines: { flexDirection: "row", gap: spacing.sm },
   routine: { flex: 1, ...glassCard(c), borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
-  quick: { flexDirection: "row", gap: 6 },
-  quickItem: { alignItems: "center", gap: 6, paddingVertical: 8, ...glassCard(c), borderRadius: radius.md },
-  quickIcon: { width: 48, height: 48, borderRadius: radius.sm, backgroundColor: c.surfaceTertiary },
-  slide: { width: SLIDE_W, minHeight: 190, ...glassCard(c), borderRadius: radius.md, overflow: "hidden" },
-  slidePhoto: { width: SLIDE_W, height: 122, backgroundColor: c.surfaceTertiary },
-  slideIcon: { position: "absolute", left: spacing.md, bottom: -16, width: 36, height: 36, borderRadius: 10, backgroundColor: c.surface, borderWidth: 1, borderColor: c.borderStrong, alignItems: "center", justifyContent: "center" },
-  slideText: { padding: spacing.md, gap: 2 },
-  slideBack: { flex: 1, padding: spacing.md, gap: spacing.sm, justifyContent: "center" },
   team: { flexDirection: "row", gap: spacing.sm },
   teamBtn: { flex: 1, minHeight: 52, borderRadius: radius.md, ...glassCard(c), justifyContent: "center", paddingHorizontal: 10, gap: 2 },
   teamOn: { borderColor: c.surfaceInverse, backgroundColor: c.surfaceInverse, boxShadow: `0 3px 8px ${c.shadow}` },

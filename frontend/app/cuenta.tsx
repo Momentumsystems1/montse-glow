@@ -47,6 +47,7 @@ export default function Cuenta() {
         <View>
           <Row testID="account-skin-row" icon="droplet" label="Valoración de mi piel" value={user.skin_type ? `Piel ${labelOf(SKIN_TYPES, user.skin_type).toLowerCase()}` : "Pendiente"} onPress={() => router.push("/prediagnostico")} />
           <Row testID="account-privacy-row" icon="shield" label="Privacidad y mis datos" onPress={() => router.push("/privacidad")} />
+          <Row testID="account-terms-row" icon="file-text" label="Condiciones de la demo" onPress={() => router.push("/condiciones")} />
           <Row testID="account-advisor-row" icon="message-circle" label="Mi asesora de piel" onPress={() => router.push("/asesora")} />
           <Row testID="account-phone-row" icon="phone" label="Teléfono" value={user.phone || "—"} />
           <Row testID="account-birthday-row" icon="gift" label="Cumpleaños" value={user.birthday ? user.birthday.split("-").reverse().join("/") : "—"} />

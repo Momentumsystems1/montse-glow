@@ -3,6 +3,7 @@ import { RefreshControl, ScrollView, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BrandHeader } from "@/src/components/brand-header";
 import { MiPiel } from "@/src/api";
 import { useAuth } from "@/src/auth";
 import { useApi } from "@/src/use-api";
@@ -37,12 +38,12 @@ export default function MiPielScreen() {
 
   return (
     <View style={styles.root} testID="mi-piel-screen">
-      <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
+      <BrandHeader prefix="skin" />
+      <View style={[styles.header, { paddingTop: spacing.lg }]}>
         <View style={{ flex: 1 }}>
           <Eyebrow>El espacio de {user?.name?.split(" ")[0]}</Eyebrow>
           <Display size={28}>Mi piel</Display>
         </View>
-        <IconButton testID="mi-piel-account-button" name="user" onPress={() => router.push("/cuenta")} />
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow} contentContainerStyle={styles.chipContent}>
         {TABS.map(([k, label]) => (

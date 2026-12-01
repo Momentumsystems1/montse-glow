@@ -1,6 +1,7 @@
 import { Product } from "@/src/api";
 import { img, media } from "@/src/brand";
 import { ThemeColors } from "@/src/theme";
+import { CAMPAIGN_ASSETS } from "@/src/brand-assets";
 
 type Art = { asset: string; chapter: string; title: string; accent: keyof ThemeColors };
 const SCENES: Record<string, Art> = {
@@ -16,7 +17,7 @@ export function productArt(product: Product) {
   const key = product.image?.split("?")[0].split("/").pop() || "";
   const scene = SCENES[key];
   return { chapter: scene?.chapter || product.category, title: scene?.title || product.tagline,
-    accent: scene?.accent || "brand", campaign: scene ? media(`campaign-v1-${scene.asset}`) : img(product.image), hasCampaign: !!scene };
+    accent: scene?.accent || "brand", campaign: scene ? CAMPAIGN_ASSETS[scene.asset] || media(`campaign-v1-${scene.asset}`) : img(product.image), hasCampaign: !!scene };
 }
 
 export function availableToAdd(product: Product, quantityInBag: number) {

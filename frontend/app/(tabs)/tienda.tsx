@@ -6,7 +6,8 @@ import { Product } from "@/src/api";
 import { useApi } from "@/src/use-api";
 import { useCart } from "@/src/cart";
 import { availableToAdd } from "@/src/product-art";
-import { Body, Button, Chip, ErrorState, Eyebrow, IconButton, Loading, eur } from "@/src/components/ui";
+import { Body, Button, Chip, ErrorState, Eyebrow, Loading, eur } from "@/src/components/ui";
+import { BrandHeader } from "@/src/components/brand-header";
 import { useToast } from "@/src/components/toast";
 import { CampaignDeck } from "@/src/components/shop/campaign-deck";
 import { CatalogCard } from "@/src/components/shop/catalog-card";
@@ -21,7 +22,7 @@ export default function Tienda() {
   const remaining = (p: Product) => availableToAdd(p, cart.lines.find(l => l.product.id === p.id)?.quantity || 0);
   const add = (p: Product) => { if (!remaining(p)) return; cart.add(p); toast(`${p.name} · añadido a tu bolsa`); };
   return <View style={s.root} testID="shop-screen">
-    <View style={[s.header, { paddingTop: insets.top + 8 }]}><View style={s.flex}><Eyebrow>MONTSE JIMÉNEZ</Eyebrow><Body testID="shop-title" style={s.headerTitle}>La colección</Body></View><IconButton testID="open-cart-button" name="shopping-bag" badge={cart.count} onPress={() => router.push("/carrito")} /></View>
+    <BrandHeader prefix="shop" cartTestID="open-cart-button" />
     {q.isLoading ? <Loading label="Preparando la colección…" /> : q.isError ? <ErrorState onRetry={() => q.refetch()} label="No pudimos cargar el catálogo." /> : <FlatList
       testID="shop-product-list" data={data} numColumns={2} keyExtractor={p => p.id} showsVerticalScrollIndicator={false}
       style={s.list} columnWrapperStyle={{ gap: 16, paddingHorizontal: spacing.xl, marginBottom: 30 }} contentContainerStyle={{ paddingBottom: bottomChrome + (cart.count ? 64 : 10) }}

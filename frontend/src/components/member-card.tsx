@@ -1,103 +1,27 @@
-// Tarjeta de socia: plástico brillante por nivel. Al tocarla gira 180° y muestra puntos, tratamientos y promociones.
 import React, { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import Feather from "@/src/components/icon";
+import Svg, { Circle, Path, Line } from "react-native-svg";
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { fonts, materials } from "@/src/theme";
 
-const RATIO = 2.05;
 type Props = { name: string; points: number; tier: string; since?: string; testID?: string; treatments?: { id: string; service_name: string; date: string }[]; promos?: number; onPromos?: () => void };
-
-export function MemberCard({ name, points, tier, since, testID, treatments = [], promos = 0, onPromos }: Props) {
-  const m = materials[tier as keyof typeof materials] || materials.Marfil;
-  const [w, setW] = useState(0);
-  const h = w / RATIO;
-  const [back, setBack] = useState(false);
-  const rot = useSharedValue(0);
-  const shine = useSharedValue(0);
-  useEffect(() => {
-    shine.set(withDelay(500, withTiming(1, { duration: 1300, easing: Easing.inOut(Easing.quad) }))); // brillo al abrir
-  }, [shine]);
-  const flip = () => {
-    setBack(!back);
-    rot.set(withTiming(back ? 0 : 180, { duration: 650, easing: Easing.inOut(Easing.cubic) }));
-  };
-  const front = useAnimatedStyle(() => ({ transform: [{ perspective: 1000 }, { rotateY: `${rot.value}deg` }], opacity: rot.value < 90 ? 1 : 0 }));
-  const rear = useAnimatedStyle(() => ({ transform: [{ perspective: 1000 }, { rotateY: `${rot.value + 180}deg` }], opacity: rot.value >= 90 ? 1 : 0 }));
-  const glare = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(shine.value, [0, 1], [-w, w * 1.2]) }, { rotate: "20deg" }] }));
-  const emboss = { textShadowColor: m.emboss, textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 0.5 };
-  const face = [styles.face, { width: w, height: h, borderColor: m.edgeLight, boxShadow: `0 8px 16px ${m.shadow}, 0 2px 5px ${m.shadow}` }];
-  const base = (
-    <>
-      <LinearGradient colors={m.base as any} locations={[0, 0.28, 0.5, 0.76, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      <LinearGradient colors={[m.sheen, m.sheenSoft, m.clear]} locations={[0, 0.35, 1]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={[StyleSheet.absoluteFill, { height: "48%" }]} />
-    </>
-  );
-  return (
-    <Pressable onLayout={(e) => setW(e.nativeEvent.layout.width)} onPress={flip} style={{ height: h || 170 }} testID={testID} accessibilityLabel="Tarjeta de socia. Toca para girarla">
-      {w ? (
-        <>
-          <Animated.View style={[face, front]} pointerEvents={back ? "none" : "auto"}>
-            {base}
-            <Animated.View pointerEvents="none" style={[{ position: "absolute", top: -h * 0.5, bottom: -h * 0.5, left: 0, width: w * 0.35 }, glare]}>
-              <LinearGradient colors={[m.clear, m.sheen, m.clear]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
-            </Animated.View>
-            <View style={styles.content}>
-              <View style={styles.rowBetween}>
-                <View>
-                  <Text style={[styles.brand, { color: m.ink }, emboss]}>MONTSE JIMÉNEZ</Text>
-                  <Text style={[styles.sub, { color: m.inkSoft }]}>CLUB DE ESTÉTICA</Text>
-                </View>
-                <View style={styles.tier} testID="home-tier">
-                  <Feather name="award" size={15} color={m.ink} />
-                  <Text style={[styles.tierText, { color: m.ink }, emboss]}>{tier}</Text>
-                </View>
-              </View>
-              <View>
-                <Text style={[styles.sub, { color: m.inkSoft, marginBottom: 2 }]}>SOCIA{since ? ` DESDE ${since.slice(5, 7)}/${since.slice(2, 4)}` : ""}</Text>
-                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[styles.name, { color: m.ink }, emboss]} testID="home-greeting">{name}</Text>
-              </View>
-              <View style={styles.rowBetween}>
-                <Text style={[styles.points, { color: m.ink }, emboss]} testID="home-points">{points} <Text style={[styles.sub, { color: m.inkSoft }]}>PUNTOS</Text></Text>
-                <View style={styles.tier}><Feather name="refresh-cw" size={12} color={m.inkSoft} /><Text style={[styles.sub, { color: m.inkSoft, marginTop: 0 }]}>TOCA PARA GIRAR</Text></View>
-              </View>
-            </View>
-          </Animated.View>
-          <Animated.View style={[face, styles.rear, rear]} pointerEvents={back ? "auto" : "none"} testID="member-card-back">
-            {base}
-            <View style={styles.content}>
-              <View style={styles.rowBetween}>
-                <Text style={[styles.points, { color: m.ink }]}>{points} <Text style={[styles.sub, { color: m.inkSoft }]}>PUNTOS</Text></Text>
-                <Text style={[styles.sub, { color: m.inkSoft }]}>{treatments.length} TRATAMIENTOS</Text>
-              </View>
-              <View style={{ gap: 2 }}>
-                {treatments.length === 0 ? <Text style={[styles.line, { color: m.inkSoft }]}>Aún no has realizado tratamientos.</Text> : null}
-                {treatments.slice(0, 3).map((t) => <Text key={t.id} numberOfLines={1} style={[styles.line, { color: m.ink }]}>{t.date.slice(8, 10)}/{t.date.slice(5, 7)} · {t.service_name}</Text>)}
-              </View>
-              <Pressable testID="member-card-promos" onPress={onPromos} hitSlop={8} style={[styles.promo, { borderColor: m.ink }]}>
-                <Feather name="gift" size={14} color={m.ink} />
-                <Text style={[styles.line, { color: m.ink, fontWeight: "600" }]}>{promos ? `Ver mis ${promos} promociones` : "Ver mis promociones"}</Text>
-              </Pressable>
-            </View>
-          </Animated.View>
-        </>
-      ) : null}
-    </Pressable>
-  );
+function Seal({ color, size = 44 }: { color: string; size?: number }) {
+  return <Svg width={size} height={size} viewBox="0 0 100 100"><Circle cx="50" cy="50" r="46" stroke={color} strokeWidth="0.8" fill="none" /><Path d="M50 4L83 17 96 50 83 83 50 96 17 83 4 50 17 17Z M50 4L83 83 4 50 83 17 50 96 17 17 96 50 17 83Z" stroke={color} strokeWidth="0.7" fill="none" /><Circle cx="50" cy="50" r="24" stroke={color} strokeWidth="0.6" fill="none" /><Path d="M37 62V38L50 54 63 38V62" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" /></Svg>;
 }
-
-const styles = StyleSheet.create({
-  face: { borderRadius: 18, overflow: "hidden", borderWidth: 1.5 },
-  rear: { position: "absolute", left: 0, top: 0 },
-  content: { flex: 1, padding: 14, justifyContent: "space-between" },
-  rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 },
-  brand: { fontFamily: fonts.text, fontSize: 11, letterSpacing: 3.2, fontWeight: "600" },
-  sub: { fontFamily: fonts.text, fontSize: 8.5, letterSpacing: 1.8, marginTop: 2 },
-  tier: { flexDirection: "row", alignItems: "center", gap: 5 },
-  tierText: { fontFamily: fonts.displayItalic, fontSize: 20, lineHeight: 22 },
-  points: { fontFamily: fonts.displaySemi, fontSize: 18, letterSpacing: -0.4 },
-  name: { fontFamily: fonts.displaySemi, fontSize: 26, lineHeight: 30, letterSpacing: -0.6 },
-  line: { fontFamily: fonts.text, fontSize: 13, lineHeight: 18 },
-  promo: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, minHeight: 32 },
-});
+export function MemberCard({ name, points, tier, since, testID = "member-card", treatments = [], promos = 0, onPromos }: Props) {
+  const m = materials[tier as keyof typeof materials] || materials.Marfil;
+  const [w, setW] = useState(0); const h = Math.max(182, w / 1.78); const [back, setBack] = useState(false); const rot = useSharedValue(0); const shine = useSharedValue(0);
+  useEffect(() => { shine.set(withDelay(300, withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.quad) }))); }, [shine]);
+  const flip = () => { setBack(!back); rot.set(withTiming(back ? 0 : 180, { duration: 600, easing: Easing.inOut(Easing.cubic) })); };
+  const front = useAnimatedStyle(() => ({ transform: [{ perspective: 1200 }, { rotateY: `${rot.value}deg` }], opacity: rot.value < 90 ? 1 : 0 }));
+  const rear = useAnimatedStyle(() => ({ transform: [{ perspective: 1200 }, { rotateY: `${rot.value + 180}deg` }], opacity: rot.value >= 90 ? 1 : 0 }));
+  const glare = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(shine.value, [0, 1], [-w, w * 1.3]) }, { rotate: "25deg" }] }));
+  const face = [s.face, { width: w, height: h, borderColor: m.edgeLight, boxShadow: `0 12px 24px ${m.shadow}` }];
+  const material = <><LinearGradient colors={m.base as any} locations={[0, 0.24, 0.5, 0.77, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.7 }} style={StyleSheet.absoluteFill} /><Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>{Array.from({ length: 32 }, (_, i) => <Line key={i} x1="0" y1={i * 8} x2={w} y2={i * 8 - 14} stroke={m.edgeDark} strokeWidth="0.5" opacity={m.grain * 0.3} />)}</Svg><View pointerEvents="none" style={[s.innerEdge, { borderColor: m.sheen }]} /></>;
+  return <Pressable testID={testID} onLayout={e => setW(e.nativeEvent.layout.width)} onPress={flip} accessibilityLabel={`Tarjeta ${tier} de ${name}. ${points} puntos. Toca para girarla.`} style={{ height: h }}>
+    {!!w && <><Animated.View pointerEvents={back ? "none" : "auto"} accessibilityElementsHidden={back} importantForAccessibility={back ? "no-hide-descendants" : "auto"} style={[face, front]}>{material}<View style={s.watermark}><Seal color={m.ink} size={200} /></View><Animated.View pointerEvents="none" style={[s.glare, { width: w * 0.4 }, glare]}><LinearGradient colors={[m.clear, m.sheen, m.clear]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} /></Animated.View><View style={s.content}><View style={s.row}><View style={s.flex}><Text style={[s.brand, { color: m.ink }]}>MONTSE JIMÉNEZ</Text><Text style={[s.micro, { color: m.inkSoft }]}>BARCELONA · CLUB PRIVÉ</Text></View><Seal color={m.ink} size={38} /></View><View style={s.identity}><Text testID={`${testID}-tier`} style={[s.tier, { color: m.ink }]}>{tier.toUpperCase()}</Text><Text testID={testID === "member-card" ? "home-greeting" : `${testID}-name`} style={[s.name, { color: m.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{name}</Text></View><View style={[s.footer, { borderTopColor: m.inkSoft }]}><Text testID={testID === "member-card" ? "home-points" : `${testID}-points`} style={[s.points, { color: m.ink }]}>{points.toLocaleString("es-ES")} <Text style={s.micro}>PUNTOS</Text></Text><Text style={[s.micro, { color: m.inkSoft }]}>{since ? `DESDE ${since.slice(5, 7)} / ${since.slice(0, 4)}` : "TU ESPACIO PERSONAL"}</Text></View></View></Animated.View>
+    <Animated.View testID={`${testID}-back`} pointerEvents={back ? "auto" : "none"} accessibilityElementsHidden={!back} importantForAccessibility={!back ? "no-hide-descendants" : "auto"} style={[face, s.rear, rear]}>{material}<View style={s.content}><View style={s.row}><Text style={[s.brand, { color: m.ink }]}>TU EXPERIENCIA MONTSE</Text><Text style={[s.micro, { color: m.inkSoft }]}>{tier.toUpperCase()}</Text></View><View><Text testID={`${testID}-back-points`} style={[s.balance, { color: m.ink }]}>{points.toLocaleString("es-ES")} <Text style={s.micro}>PUNTOS</Text></Text>{treatments.length ? treatments.slice(0, 2).map(t => <Text key={t.id} style={[s.history, { color: m.inkSoft }]} numberOfLines={1}>{t.date.slice(8, 10)}/{t.date.slice(5, 7)} · {t.service_name}</Text>) : <Text style={[s.history, { color: m.inkSoft }]}>Tu historia con nosotras empieza aquí.</Text>}</View><Pressable testID={testID === "member-card" ? "member-card-promos" : `${testID}-promos`} onPress={e => { e.stopPropagation(); onPromos?.(); }} style={[s.promo, { borderColor: m.inkSoft }]}><Text style={[s.promoText, { color: m.ink }]}>{promos ? `MIS ${promos} PROMOCIONES` : "EXPLORAR MIS VENTAJAS"}</Text><Text style={{ color: m.ink }}>→</Text></Pressable></View></Animated.View></>}
+  </Pressable>;
+}
+const s = StyleSheet.create({ face: { borderRadius: 13, overflow: "hidden", borderWidth: 1 }, innerEdge: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 9, borderWidth: 0.6 }, rear: { position: "absolute", left: 0, top: 0 }, content: { flex: 1, padding: 19, justifyContent: "space-between" }, row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }, flex: { flex: 1, gap: 4 }, brand: { fontFamily: fonts.text, fontSize: 10, fontWeight: "500", letterSpacing: 2.5 }, micro: { fontFamily: fonts.text, fontSize: 8, letterSpacing: 1.4 }, identity: { gap: 7, marginTop: 5 }, tier: { fontFamily: fonts.text, fontSize: 10, letterSpacing: 4.5, fontWeight: "600" }, name: { fontFamily: fonts.display, fontSize: 25, lineHeight: 29, fontWeight: "400", letterSpacing: -0.5 }, footer: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", borderTopWidth: 0.5, paddingTop: 10, gap: 8 }, points: { fontFamily: fonts.text, fontSize: 15, fontWeight: "500" }, watermark: { position: "absolute", right: -40, top: 30, opacity: 0.07 }, glare: { position: "absolute", top: -100, bottom: -100 }, balance: { fontFamily: fonts.display, fontSize: 29, lineHeight: 35 }, history: { fontFamily: fonts.text, fontSize: 11, lineHeight: 17 }, promo: { minHeight: 44, borderTopWidth: 0.6, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 5 }, promoText: { fontFamily: fonts.text, fontSize: 9, fontWeight: "600", letterSpacing: 1.3 } });

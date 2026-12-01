@@ -4,6 +4,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BrandHeader } from "@/src/components/brand-header";
 import { Appointment, Service, api } from "@/src/api";
 import { useApi } from "@/src/use-api";
 import { photo, todayIso } from "@/src/brand";
@@ -65,7 +66,8 @@ export default function Citas() {
 
   return (
     <View style={styles.root}>
-      <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
+      <BrandHeader prefix="appointments" />
+      <View style={[styles.header, { paddingTop: spacing.lg }]}>
         <View>
           <Eyebrow>Agenda inteligente</Eyebrow>
           <Display size={28}>Mis citas</Display>

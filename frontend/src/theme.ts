@@ -15,6 +15,8 @@ const light = {
   surfaceTertiary: "#F0E9DF",
   onSurfaceTertiary: "#655249",
   surfaceInverse: "#632B38",
+  header: "#45212C",
+  sectionWarm: "#EDE2D3",
   onSurfaceInverse: "#FFFFFF",
   inverseMuted: "rgba(255,247,237,0.84)",
   muted: "#7C6B60",
@@ -81,7 +83,7 @@ export type ThemeColors = typeof light;
 export const materials = {
   Marfil: { base: ["#FFFBF1", "#EFE2C6", "#FBF4E2", "#E2D0AC", "#F4EAD2"], ink: "#5B4A2C", inkSoft: "rgba(91,74,44,0.72)", emboss: "rgba(255,255,255,0.9)", edgeLight: "#FFFFFF", edgeDark: "#CBB88F", sheen: "rgba(255,255,255,0.7)", sheenSoft: "rgba(255,255,255,0.35)", clear: "rgba(255,255,255,0)", grain: 0.1, shadow: "rgba(120,95,45,0.28)" },
   Plata: { base: ["#F4F5F7", "#B9BEC6", "#EEF0F3", "#9DA3AC", "#D9DCE1"], ink: "#2E333A", inkSoft: "rgba(46,51,58,0.72)", emboss: "rgba(255,255,255,0.85)", edgeLight: "#FFFFFF", edgeDark: "#7E848D", sheen: "rgba(255,255,255,0.85)", sheenSoft: "rgba(255,255,255,0.3)", clear: "rgba(255,255,255,0)", grain: 0.22, shadow: "rgba(60,66,76,0.34)" },
-  Oro: { base: ["#FBEBB0", "#CFA332", "#FCF0C4", "#AE8220", "#E8C760"], ink: "#4A3608", inkSoft: "rgba(74,54,8,0.74)", emboss: "rgba(255,246,205,0.9)", edgeLight: "#FFF6CF", edgeDark: "#8E6A14", sheen: "rgba(255,252,230,0.85)", sheenSoft: "rgba(255,250,220,0.3)", clear: "rgba(255,255,255,0)", grain: 0.2, shadow: "rgba(130,95,15,0.38)" },
+  Oro: { base: ["#EEDDB0", "#BA914A", "#F2E1B9", "#B98E42", "#DFC38C"], ink: "#4A3608", inkSoft: "rgba(74,54,8,0.74)", emboss: "rgba(255,246,205,0.9)", edgeLight: "#FFF6CF", edgeDark: "#8E6A14", sheen: "rgba(255,252,230,0.85)", sheenSoft: "rgba(255,250,220,0.3)", clear: "rgba(255,255,255,0)", grain: 0.2, shadow: "rgba(130,95,15,0.38)" },
   Platino: { base: ["#6B7078", "#2A2D32", "#8C929B", "#1D1F23", "#555A62"], ink: "#F3F4F6", inkSoft: "rgba(243,244,246,0.72)", emboss: "rgba(0,0,0,0.65)", edgeLight: "#B9BEC6", edgeDark: "#0E0F11", sheen: "rgba(255,255,255,0.42)", sheenSoft: "rgba(255,255,255,0.12)", clear: "rgba(255,255,255,0)", grain: 0.26, shadow: "rgba(15,16,18,0.5)" },
 };
 

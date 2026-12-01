@@ -1,49 +1,25 @@
-import { Modal, Pressable, View } from "react-native";
+import { useState } from "react";
+import { Modal, Pressable, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
-import Feather from "@/src/components/icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useAuth } from "@/src/auth";
+import Feather from "@/src/components/icon";
 import { OnaMascot } from "@/src/components/ona";
-import { Body, Button, Display, PressableScale } from "@/src/components/ui";
-import { glassCard, makeStyles, radius, spacing, useTheme } from "@/src/theme";
+import { Body, Button, Eyebrow, IconButton, PressableScale } from "@/src/components/ui";
+import { makeStyles, useTheme } from "@/src/theme";
 
 const OPTIONS = [
-  { id: "book", icon: "calendar", title: "Reservar una cita", desc: "Te propongo los mejores huecos de la agenda", path: "/reservar" },
-  { id: "ask", icon: "message-circle", title: "Tengo una duda", desc: "Sobre tu piel, un producto o un tratamiento", path: "/asesora" },
+  { id: "book", icon: "calendar", title: "Reservar mi momento", desc: "Elige profesional, tratamiento y horario. El centro confirma tu solicitud.", path: "/reservar", guest: "/tratamientos", cta: "Ver tratamientos y reservar" },
+  { id: "shop", icon: "shopping-bag", title: "Elegir un producto", desc: "Explora cada fórmula, sus componentes y su formato. Puedes añadirla a la bolsa y recogerla en el centro.", path: "/(tabs)/tienda", guest: "/tienda-publica", cta: "Explorar la colección" },
+  { id: "skin", icon: "aperture", title: "Preparar mi expediente de piel", desc: "Primero aceptas la información de privacidad y haces tu foto. Comprobamos su calidad y Montse revisa el expediente; no es un diagnóstico automático.", path: "/analisis", guest: "/login", cta: "Empezar con mi foto" },
+  { id: "club", icon: "award", title: "Entender mi tarjeta y ventajas", desc: "Tu tarjeta muestra tu nivel y puntos. Al girarla puedes consultar tu actividad. Las ventajas disponibles están en Mi piel, sección Club.", path: "/mi-piel?tab=club", guest: "/club-tarjetas", cta: "Ver mi club" },
 ] as const;
-
-// Panel de Ona: ayuda a reservar o a resolver una duda.
 export function OnaSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const router = useRouter();
-  const insets = useSafeAreaInsets();
-  const styles = useStyles();
-  const { colors } = useTheme();
-  return (
-    <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.bg} onPress={onClose} testID="ona-sheet-backdrop" />
-      <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.lg }]} testID="ona-sheet">
-        <View style={styles.sheetOna}><OnaMascot size={96} onPress={() => {}} testID="ona-sheet-mascot" /></View>
-        <Display size={26} style={{ textAlign: "center" }}>Hola, soy Ona. ¿En qué te ayudo?</Display>
-        {OPTIONS.map((o) => (
-          <PressableScale key={o.id} testID={`ona-option-${o.id}`} onPress={() => { onClose(); router.push(o.path); }} style={styles.option}>
-            <View style={styles.icon}><Feather name={o.icon} size={18} color={colors.brand} /></View>
-            <View style={{ flex: 1 }}>
-              <Body weight="600" size={15}>{o.title}</Body>
-              <Body size={12} muted>{o.desc}</Body>
-            </View>
-            <Feather name="chevron-right" size={18} color={colors.muted} />
-          </PressableScale>
-        ))}
-        <Body size={12} style={{ textAlign: "center", color: colors.brand }} weight="600" testID="ona-sheet-disclaimer">Mis respuestas son orientativas: no son definitivas hasta que Montse las apruebe.</Body>
-        <Button testID="ona-sheet-close" title="Ahora no" variant="ghost" onPress={onClose} />
-      </View>
-    </Modal>
-  );
+  const router = useRouter(); const { user } = useAuth(); const inset = useSafeAreaInsets(); const s = useStyles(); const { colors: c } = useTheme(); const [selected, setSelected] = useState<string | null>(null);
+  const active = OPTIONS.find(o => o.id === selected); const close = () => { setSelected(null); onClose(); };
+  return <Modal visible={open} transparent animationType="slide" onRequestClose={close}><View style={s.modal}><Pressable testID="ona-sheet-backdrop" style={s.backdrop} onPress={close} /><View style={[s.sheet, { paddingBottom: inset.bottom + 16 }]} testID="ona-sheet"><View style={s.handle} /><View style={s.head}><OnaMascot size={52} testID="ona-sheet-mascot" /><View style={s.flex}><Eyebrow>ONA</Eyebrow><Body testID="ona-apprentice-label" size={12} muted>La aprendiz de Montse · asistente digital</Body></View><IconButton testID="ona-sheet-close" name="x" onPress={close} /></View><ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+    {active ? <><Body testID="ona-guide-title" style={s.title}>{active.title}</Body><Body testID="ona-guide-description" size={15} style={s.description}>{active.desc}</Body><Button testID="ona-guide-continue" title={active.cta} icon="arrow-right" onPress={() => { close(); router.push((user ? active.path : active.guest) as any); }} /><Button testID="ona-guide-back" title="Quiero hacer otra cosa" variant="ghost" onPress={() => setSelected(null)} /></> : <><Body testID="ona-guide-intro" style={s.title}>¿Qué te gustaría hacer?</Body>{OPTIONS.map(o => <PressableScale key={o.id} testID={`ona-option-${o.id}`} onPress={() => setSelected(o.id)} style={s.option}><Feather name={o.icon} size={20} color={c.brand} /><Body size={14} style={s.flex}>{o.title}</Body><Feather name="chevron-right" size={15} color={c.muted} /></PressableScale>)}<Button testID="ona-option-ask" title="Tengo otra pregunta" variant="secondary" icon="message-circle" onPress={() => { close(); router.push(user ? "/asesora" : "/login"); }} /></>}
+    <Body testID="ona-sheet-disclaimer" size={11} muted>Te guío por la app. Las observaciones sobre tu piel pueden equivocarse y requieren revisión de Montse.</Body>
+    </ScrollView></View></View></Modal>;
 }
-
-const useStyles = makeStyles((c) => ({
-  bg: { flex: 1, backgroundColor: c.scrim },
-  sheet: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingHorizontal: spacing.xl, paddingTop: 56, gap: spacing.md, marginTop: -12 },
-  sheetOna: { position: "absolute", top: -56, left: 0, right: 0, alignItems: "center" },
-  option: { flexDirection: "row", alignItems: "center", gap: spacing.md, ...glassCard(c), borderRadius: radius.lg, padding: spacing.md, minHeight: 60 },
-  icon: { width: 40, height: 40, borderRadius: radius.sm, backgroundColor: c.brandTertiary, borderWidth: 1, borderColor: c.border, alignItems: "center", justifyContent: "center" },
-}));
+const useStyles = makeStyles(c => ({ modal: { flex: 1, justifyContent: "flex-end", backgroundColor: c.scrim }, backdrop: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }, sheet: { backgroundColor: c.backgroundPearl, maxHeight: "85%", paddingHorizontal: 22, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderTopWidth: 1, borderColor: c.borderStrong }, handle: { width: 34, height: 3, backgroundColor: c.border, alignSelf: "center", marginTop: 10, marginBottom: 14, borderRadius: 2 }, head: { flexDirection: "row", alignItems: "center", gap: 12, paddingBottom: 12 }, flex: { flex: 1 }, content: { gap: 16, paddingBottom: 12 }, title: { fontSize: 25, lineHeight: 30, letterSpacing: -0.6, fontWeight: "400" }, description: { lineHeight: 24 }, option: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 16, minHeight: 58, borderBottomWidth: 1, borderBottomColor: c.border } }));
