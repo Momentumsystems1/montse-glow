@@ -21,11 +21,10 @@ export function SkinConsent({ policy, consent, adult, setConsent, setAdult }: { 
     <Body testID="skin-consent-retention" size={12} muted>Foto e informe: 30 días tras el envío. Puedes retirar tu consentimiento y eliminar el expediente activo desde Privacidad. Servicio opcional; reservar no requiere una foto.</Body>
     <Body testID="skin-consent-provider" size={12} muted>La foto se procesa con OpenAI a través de Emergent. No se comparte tu nombre con el modelo. Consulta destinatarios, transferencias y conservación de proveedores.</Body>
     <Button testID="skin-open-privacy" title="Leer la información de privacidad" variant="secondary" icon="shield" onPress={() => router.push("/privacidad")} />
-    {!policy.ready ? <Body testID="skin-privacy-not-ready" size={13} muted>Estamos preparando este servicio. El centro debe completar su información de privacidad antes de recibir fotos. Mientras tanto, puedes reservar una valoración presencial.</Body> : <>
-      <Body testID="skin-controller" size={12} muted>Responsable: {policy.legal_name} · {policy.contact_email}</Body>
+    <Body testID="skin-local-photo-notice" size={12} muted>Puedes hacer tu foto al aceptar. Se mantiene en tu dispositivo hasta que decidas enviarla para comprobar su calidad.</Body>
+    {!!policy.legal_name && <Body testID="skin-controller" size={12} muted>Responsable: {policy.legal_name} · {policy.contact_email}</Body>}
       <ConsentCheck id="skin-adult-consent" checked={adult} onPress={() => setAdult(!adult)}>Tengo 18 años o más y la fotografía será de mi propio rostro.</ConsentCheck>
       <ConsentCheck id="skin-explicit-consent" checked={consent} onPress={() => setConsent(!consent)}>He leído la información y consiento expresamente el tratamiento de mi foto, respuestas y datos que puedan revelar información sobre mi piel, con la finalidad de revisión estética por Montse.</ConsentCheck>
-    </>}
   </View>;
 }
 const useStyles = makeStyles(c => ({

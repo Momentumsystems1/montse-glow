@@ -99,3 +99,9 @@ App móvil (Expo + FastAPI + MongoDB) para el centro Montse Jiménez Estética: 
 - Fichas: galería Campaña/Producto, imagen ampliada, descripción/componentes existentes, CTA de bolsa fijo y control de cantidad/stock. Inicio usa escenas en escaparate.
 - Nuevos archivos `src/product-art.ts`, `components/shop/{product-photo,campaign-deck,catalog-card,product-gallery}.tsx`; `cart.tsx` limita cantidad a stock real y10.
 - Comprobación inicial: carga de escenas y cambio de carrusel correctos. Un selector de prueba falló buscando el texto hijo «02», pero captura mostró posición02 y producto cambiado. Salto de línea literal corregido. Lint limpio. P0 pendiente: pruebas de catálogo/galería/bolsa responsive y flujo de piel/privacidad en base aislada.
+
+## Corrección prioritaria solicitada por la usuaria
+- «al aceptar acuerdo de privacidad ya puede hacer la foto»: eliminado bloqueo administrativo antes de captura. Se muestran siempre las dos casillas; al aceptarlas, «Aceptar y hacer mi foto» abre cámara/permiso inmediatamente, sin solicitud de consentimiento al servidor ni subida automática.
+- Captura local separada del envío: consentimiento servidor y comprobación de información jurídica solo al pulsar «Comprobar calidad». Si faltan datos legales, la foto no sale del dispositivo. No fingir que esos datos se han completado.
+- Usuaria pide limitar el trabajo y evitar ampliaciones. Prioridad actual: verificar esta corrección puntual; no generar más imágenes ni nuevas funcionalidades.
+- Corrección verificada en preview: botón deshabilitado antes de aceptar; ambas casillas habilitan captura; pulsar abre el selector/cámara y muestra la imagen local; comprobadas cero peticiones a /skin/consents y /skin/captures durante captura. Lint de archivos corregidos limpio. Prueba de integración completa de productos y expedientes sigue pendiente; no afirmar que está validada.

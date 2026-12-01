@@ -33,11 +33,12 @@ export default function Analisis() {
   if (!user) return <Redirect href="/login" />;
 
   const start = async () => {
-    setBusy(true); setError("");
+    if (!consent || !adult) return;
+    setError("");
+    setStep(1);
     try {
-      const c = await api<{ id: string }>("/skin/consents", { body: { version: policy.data?.version, explicit_consent: consent, adult_and_own_photo: adult } });
-      setConsentId(c.id); setStep(1);
-    } catch (e: any) { setError(e.message); } finally { setBusy(false); }
+      await picker.ask("camera");
+    } catch (e: any) { setError(e.message); }
   };
   const pick = async (kind: "camera" | "library") => {
     setError("");
@@ -47,8 +48,16 @@ export default function Analisis() {
     if (!photo || busy) return;
     setBusy(true); setError("");
     try {
+      let approvedConsentId = consentId;
+      if (!approvedConsentId) {
+        const currentPolicy = await api<PrivacyPolicy>("/skin/privacy");
+        if (!currentPolicy.ready) throw new Error("Tu foto permanece en tu dispositivo. Para enviarla y analizarla, el centro debe completar primero su información de privacidad.");
+        const approval = await api<{ id: string }>("/skin/consents", { body: { version: currentPolicy.version, explicit_consent: consent, adult_and_own_photo: adult } });
+        approvedConsentId = approval.id;
+        setConsentId(approvedConsentId);
+      }
       const token = await getToken();
-      const response = await uploadForm(`${API}/skin/captures`, { headers: { Authorization: `Bearer ${token}` }, fields: { consent_id: consentId }, files: { photo: { uri: photo.uri, name: "captura.jpg", mimeType: photo.mimeType } } });
+      const response = await uploadForm(`${API}/skin/captures`, { headers: { Authorization: `Bearer ${token}` }, fields: { consent_id: approvedConsentId }, files: { photo: { uri: photo.uri, name: "captura.jpg", mimeType: photo.mimeType } } });
       const result = await response.json();
       if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : "No se ha podido comprobar la foto.");
       setQuality(result.quality); setCaptureId(result.capture_id || "");
@@ -70,8 +79,7 @@ export default function Analisis() {
         <View style={s.intro}><Eyebrow>{step === 0 ? "UNA MIRADA PERSONAL" : step === 1 ? "LA BASE ES UNA BUENA FOTO" : "MÁS ALLÁ DE LA IMAGEN"}</Eyebrow><Body testID="skin-stage-title" style={s.title}>{step === 0 ? "Tu piel merece\nuna mirada experta." : step === 1 ? "Vamos a verte\ncon buena luz." : "Cuéntanos cómo\nsientes tu piel."}</Body><Body testID="skin-stage-description" size={14} muted>{step === 0 ? "Una foto. Tu experiencia. Y la valoración personal de Montse, nunca un diagnóstico automático." : step === 1 ? "Rostro de frente, luz suave y sin filtros. Comprobaremos la captura antes de continuar." : "Montse recibirá tus respuestas separadas de las observaciones de la fotografía."}</Body></View>
         {step === 0 && <>
           {policy.isLoading ? <Loading /> : policy.data ? <SkinConsent policy={policy.data} consent={consent} adult={adult} setConsent={setConsent} setAdult={setAdult} /> : <Notice testID="skin-policy-error">No se ha podido cargar la información de privacidad.</Notice>}
-          <Button testID="skin-consent-continue" title="Comenzar mi captura" icon="arrow-right" disabled={!policy.data?.ready || !consent || !adult} loading={busy} onPress={start} />
-          {!policy.data?.ready && <Button testID="skin-in-person-booking" title="Reservar una valoración presencial" variant="secondary" onPress={() => router.push("/reservar")} />}
+          <Button testID="skin-consent-continue" title="Aceptar y hacer mi foto" icon="camera" disabled={!policy.data || !consent || !adult} loading={busy} onPress={start} />
         </>}
         {step === 1 && <>
           <CapturePreview uri={photo?.uri} busy={busy} />

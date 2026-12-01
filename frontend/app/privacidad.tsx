@@ -33,7 +33,7 @@ export default function Privacidad() {
       <Body testID="privacy-scope" size={14} muted>Información del servicio opcional de expediente estético con fotografía. Para ejercer derechos sobre el resto de tu cuenta, utiliza también la solicitud de derechos.</Body>
       {q.isLoading ? <Loading /> : q.data ? <>
         <View style={s.panel}><Eyebrow>RESPONSABLE DEL TRATAMIENTO</Eyebrow><Body testID="privacy-controller">{q.data.legal_name || "Pendiente de completar por el centro"}</Body><Body testID="privacy-contact" size={13}>{q.data.contact_email || "Contacto jurídico pendiente"}</Body><Body testID="privacy-address" size={13} muted>{q.data.postal_address}</Body>{!!q.data.dpo_contact && <Body testID="privacy-dpo" size={13}>DPD: {q.data.dpo_contact}</Body>}<Body testID="privacy-version" size={11} muted>Versión {q.data.version}</Body></View>
-        {!q.data.ready && <Notice testID="privacy-not-activated">El servicio de fotos está desactivado hasta que el centro complete su información y revise sus obligaciones. No se aceptan capturas mientras tanto.</Notice>}
+        {!q.data.ready && <Notice testID="privacy-not-activated">Puedes hacer tu foto en tu dispositivo tras aceptar. Su envío y análisis permanecen pendientes de que el centro complete su información de privacidad.</Notice>}
         {sections.map(([key, title]) => <View style={s.section} key={key}><Body testID={`privacy-title-${key}`} weight="600" size={15}>{title}</Body><Body testID={`privacy-text-${key}`} size={13} muted>{String(q.data?.[key] || "Pendiente de confirmar por el responsable antes de activar el servicio.")}</Body></View>)}
       </> : <Notice testID="privacy-load-error">No se ha podido cargar la información. Inténtalo más tarde.</Notice>}
       {!!user && <>
