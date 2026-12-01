@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FlatList, RefreshControl, ScrollView, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Product } from "@/src/api";
@@ -33,8 +34,8 @@ export default function Tienda() {
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <View style={styles.rowBetween}>
           <View>
-            <Eyebrow>Cosmética de autor</Eyebrow>
-            <Display size={36}>Tienda</Display>
+            <Eyebrow>MONTSE JIMÉNEZ · COSMÉTICA DE AUTOR</Eyebrow>
+            <Display size={39}>El arte de cuidarte</Display>
           </View>
           <IconButton testID="open-cart-button" name="shopping-bag" badge={cart.count} onPress={() => router.push("/carrito")} />
         </View>
@@ -58,11 +59,11 @@ export default function Tienda() {
           refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} tintColor={colors.brand} />}
           ListHeaderComponent={
             <View style={styles.banner}>
-              <Image source={{ uri: media("onb-productos") }} style={styles.bannerImg} contentFit="cover" />
-              <View style={{ flex: 1, gap: 4, padding: spacing.lg }}>
-                <Display size={20} italic>Tu piel. También en casa.</Display>
-                <Body size={13} muted>Formulada con 35 años de experiencia en cabina. Recoge en el centro o paga con tarjeta.</Body>
-              </View>
+              <LinearGradient colors={["#0B2631","#195570","#4D83A0"]} style={styles.bannerFill}>
+                <Eyebrow>COLECCIÓN EXCLUSIVA</Eyebrow>
+                <Display size={29} italic style={{color:"#FFF8EB"}}>Belleza con intención.</Display>
+                <Body size={13} style={{color:"#E5F1F4",lineHeight:20}}>Un ritual propio, inspirado por el cuidado profesional.</Body>
+              </LinearGradient>
             </View>
           }
           ListEmptyComponent={<Body muted>No hay productos en esta categoría.</Body>}
@@ -105,10 +106,11 @@ const useStyles = makeStyles((c) => ({
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   chipRow: { height: 56, flexGrow: 0, flexShrink: 0, marginHorizontal: -spacing.xl },
   chipContent: { gap: spacing.sm, paddingHorizontal: spacing.xl, alignItems: "center" },
-  banner: { flexDirection: "row", backgroundColor: c.surfaceTertiary, borderRadius: radius.lg, overflow: "hidden", marginBottom: spacing.sm },
+  banner: { borderRadius: radius.lg, overflow: "hidden", marginBottom: spacing.sm, minHeight: 195 },
+  bannerFill: { flex: 1, minHeight: 195, justifyContent: "flex-end", padding: spacing.xl, gap: 7 },
   bannerImg: { width: 110 },
-  card: { backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, overflow: "hidden" },
+  card: { backgroundColor: "#FFFFFF", borderRadius: radius.lg, overflow: "hidden", borderWidth: 1, borderColor: "#EEE5DB" },
   img: { width: "100%", backgroundColor: c.surfaceTertiary },
-  add: { width: 32, height: 32, borderRadius: 16, backgroundColor: c.surfaceInverse, alignItems: "center", justifyContent: "center" },
+  add: { width: 32, height: 32, borderRadius: 16, backgroundColor: "#A57948", alignItems: "center", justifyContent: "center" },
   cartBar: { position: "absolute", left: spacing.xl, right: spacing.xl },
 }));

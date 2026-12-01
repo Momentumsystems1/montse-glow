@@ -20,10 +20,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout Montse editorial experience (original Emergent preserved)
+      - name: Checkout latest Montse Glow source
         uses: actions/checkout@v4
-        with:
-          ref: 5425cbcda644db4a54916d80c263b6c05ce45385
       - name: Node.js
         uses: actions/setup-node@v4
         with:

@@ -44,7 +44,7 @@ export default function Register() {
       quizDraft.value = null;
       toast("¡Bienvenida! Te regalamos 50 puntos");
       // First meeting with Ona is optional and keeps the desired next action.
-      router.replace(next === "diagnostico" ? "/ona-bienvenida?next=diagnostico" : next === "laser" ? "/ona-bienvenida?next=laser" : "/ona-bienvenida");
+      router.replace(next === "diagnostico" ? "/ona-bienvenida?next=diagnostico" : next === "laser" ? "/ona-bienvenida?next=laser" : next === "tienda" ? "/(tabs)/tienda" : "/ona-bienvenida");
     } catch (e: any) {
       toast(e.message, "error");
     } finally {

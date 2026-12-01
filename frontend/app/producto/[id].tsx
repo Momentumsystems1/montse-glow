@@ -33,7 +33,8 @@ export default function ProductDetail() {
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 110 }} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
           <Image source={{ uri: img(p.image) }} style={styles.fill} contentFit="cover" transition={300} />
-          <LinearGradient colors={[colors.scrim, "transparent"]} style={[styles.fill, { height: 140 }]} />
+          <LinearGradient colors={["rgba(31,20,27,.56)", "transparent"]} style={[styles.fill, { height: 140 }]} />
+          <View style={styles.heroLabel}><Body size={10} weight="700" style={{color:"#FFF1D8",letterSpacing:2}}>MONTSE JIMÉNEZ · COLLECTION</Body></View>
         </View>
         <View style={styles.body}>
           <Eyebrow>Montse Jiménez · {p.category}</Eyebrow>
@@ -76,7 +77,8 @@ export default function ProductDetail() {
 
 const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.surface },
-  hero: { height: 440, backgroundColor: c.surfaceTertiary },
+  hero: { height: 470, backgroundColor: c.surfaceTertiary },
+  heroLabel: { position: "absolute", bottom: 20, left: spacing.xl, paddingVertical: 8, paddingHorizontal: 12, borderWidth: 1, borderColor: "rgba(255,230,197,.8)", backgroundColor: "rgba(25,21,30,.32)", borderRadius: 4 },
   fill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   body: { padding: spacing.xl, gap: spacing.md },
   meta: { flexDirection: "row", alignItems: "baseline", gap: spacing.md },
