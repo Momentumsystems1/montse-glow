@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { ImageBackground, ScrollView, View } from "react-native";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Feather from "@react-native-vector-icons/feather";
@@ -97,6 +97,7 @@ export default function Reservar() {
       setDay(null);
       return setStep(1);
     }
+    if (process.env.EXPO_PUBLIC_UI_PREVIEW === "true") return router.replace("/onboarding");
     router.back();
   };
 
@@ -188,6 +189,7 @@ export default function Reservar() {
 
   return (
     <View style={styles.root} testID="booking-screen">
+      <ImageBackground pointerEvents="none" source={require("../assets/montse-v1/background-aqua.jpg")} style={{position:"absolute",top:0,bottom:0,left:0,right:0}} imageStyle={{opacity:.25}} />
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <IconButton name={step === 1 ? "x" : "arrow-left"} testID="booking-back-button" onPress={back} />
         <View style={{ flex: 1, alignItems: "center" }}>

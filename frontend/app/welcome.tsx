@@ -45,7 +45,7 @@ export default function Welcome() {
   }));
 
   if (loading) return <Loading />;
-  if (user) return <Redirect href={user.role === "admin" ? "/admin" : "/(tabs)"} />;
+  if (user && process.env.EXPO_PUBLIC_UI_PREVIEW !== "true") return <Redirect href={user.role === "admin" ? "/admin" : "/(tabs)"} />;
 
   return (
     <View style={styles.root} testID="welcome-screen">
@@ -83,7 +83,7 @@ export default function Welcome() {
             testID="welcome-start-button"
             accessibilityRole="button"
             accessibilityLabel="Comenzar"
-            onPress={() => router.push("/legal")}
+            onPress={() => router.push(process.env.EXPO_PUBLIC_UI_PREVIEW === "true" ? "/onboarding" : "/legal")}
             style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
           >
             <Text style={styles.ctaText}>Comenzar</Text>

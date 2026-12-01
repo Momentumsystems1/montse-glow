@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { ImageBackground, ScrollView, View } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -13,6 +13,7 @@ import { useToast } from "@/src/components/toast";
 import { img } from "@/src/brand";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
+const ART = [require("../../assets/montse-v1/product-gold.jpg"),require("../../assets/montse-v1/product-cream.jpg"),require("../../assets/montse-v1/product-rose.jpg"),require("../../assets/montse-v1/product-aqua.jpg"),require("../../assets/montse-v1/product-blue.jpg"),require("../../assets/montse-v1/product-green.jpg")];
 export default function ProductDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -32,7 +33,7 @@ export default function ProductDetail() {
     <View style={styles.root}>
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 110 }} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
-          <Image source={{ uri: img(p.image) }} style={styles.fill} contentFit="cover" transition={300} />
+          <Image source={p.id.startsWith("concept-") ? ART[(Number(p.id.split("-")[1]) - 1) % ART.length] : { uri: img(p.image) }} style={styles.fill} contentFit="cover" transition={300} />
           <LinearGradient colors={["rgba(31,20,27,.56)", "transparent"]} style={[styles.fill, { height: 140 }]} />
           <View style={styles.heroLabel}><Body size={10} weight="700" style={{color:"#FFF1D8",letterSpacing:2}}>MONTSE JIMÉNEZ · COLLECTION</Body></View>
         </View>
@@ -41,7 +42,7 @@ export default function ProductDetail() {
           <Display size={32} testID="product-name">{p.name}</Display>
           <Display size={18} italic style={{ color: colors.brand }}>{p.tagline}</Display>
           <View style={styles.meta}>
-            <Body size={22} weight="600" testID="product-price">{eur(p.price)}</Body>
+            <Body size={22} weight="600" testID="product-price">{p.id.startsWith("concept-") ? "Precio a confirmar" : eur(p.price)}</Body>
             <Body muted>{p.size}</Body>
           </View>
           <Body style={{ lineHeight: 22 }}>{p.description}</Body>
@@ -73,7 +74,7 @@ export default function ProductDetail() {
           <Body weight="600" testID="product-qty">{qty}</Body>
           <PressableScale testID="product-qty-plus" onPress={() => setQty(Math.min(10, qty + 1))} style={styles.qtyBtn}><Feather name="plus" size={16} color={colors.onSurface} /></PressableScale>
         </View>
-        <Button testID="product-add-to-cart" title="Añadir a la bolsa" style={{ flex: 1 }} onPress={() => { cart.add(p, qty); toast("Añadido a tu bolsa"); }} />
+        <Button testID="product-add-to-cart" title={p.id.startsWith("concept-") ? "Guardar en bolsa · demo" : "Añadir a la bolsa"} style={{ flex: 1 }} onPress={() => { cart.add(p, qty); toast("Añadido a tu bolsa"); }} />
       </View>
     </View>
   );

@@ -18,6 +18,7 @@ import { OnaAssistant } from "@/src/components/ona-assistant";
 import { storage } from "@/src/utils/storage";
 import { Body, Button, Display } from "@/src/components/ui";
 import { CartProvider } from "@/src/cart";
+import { PreviewNav } from "@/src/components/preview-nav";
 import { colors } from "@/src/theme";
 
 LogBox.ignoreAllLogs(true);
@@ -113,6 +114,7 @@ export default function RootLayout() {
                       <Stack.Screen name="analisis" options={{ presentation: "modal" }} />
                     </Stack>
                     <OnaAssistant />
+                    {process.env.EXPO_PUBLIC_UI_PREVIEW === "true" ? <PreviewNav /> : null}
                     {process.env.EXPO_PUBLIC_UI_PREVIEW === "true" ? <View pointerEvents="none" style={styles.previewLabel}><Text style={styles.previewText}>VISTA DE DISEÑO · SIN CUENTAS NI CITAS REALES</Text></View> : null}
                     </View>
                   ) : (
@@ -130,7 +132,7 @@ export default function RootLayout() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  previewLabel: { position: "absolute", bottom: 8, left: 8, zIndex: 100, backgroundColor: "rgba(54,24,30,0.86)", borderRadius: 9, paddingHorizontal: 10, paddingVertical: 6 },
+  previewLabel: { position: "absolute", bottom: 90, left: 8, zIndex: 100, backgroundColor: "rgba(54,24,30,0.86)", borderRadius: 9, paddingHorizontal: 10, paddingVertical: 6 },
   previewText: { color: "#FFE9BE", fontSize: 9, fontWeight: "700", letterSpacing: 0.6 },
   nudgeBg: { flex: 1, backgroundColor: colors.scrim, justifyContent: "center", padding: 24 },
   nudge: { backgroundColor: colors.surface, borderRadius: 20, padding: 24, gap: 12 },

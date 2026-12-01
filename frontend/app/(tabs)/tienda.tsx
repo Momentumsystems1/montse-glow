@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FlatList, RefreshControl, ScrollView, View, useWindowDimensions } from "react-native";
+import { FlatList, ImageBackground, RefreshControl, ScrollView, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
@@ -14,6 +14,9 @@ import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 import { usesNativeTabs } from "@/src/navigation";
 
 const CATS = ["Todo", "Facial", "Corporal"];
+const DEMO = process.env.EXPO_PUBLIC_UI_PREVIEW === "true";
+const ART = [require("../../assets/montse-v1/product-gold.jpg"),require("../../assets/montse-v1/product-cream.jpg"),require("../../assets/montse-v1/product-rose.jpg"),require("../../assets/montse-v1/product-aqua.jpg"),require("../../assets/montse-v1/product-blue.jpg"),require("../../assets/montse-v1/product-green.jpg")];
+const imageFor = (p:Product) => DEMO && p.id.startsWith("concept-") ? ART[(Number(p.id.split("-")[1]) - 1) % ART.length] : {uri:img(p.image)};
 
 export default function Tienda() {
   const insets = useSafeAreaInsets();
@@ -31,6 +34,7 @@ export default function Tienda() {
 
   return (
     <View style={styles.root}>
+      <ImageBackground pointerEvents="none" source={require("../../assets/montse-v1/background-champagne.jpg")} style={{position:"absolute",top:0,bottom:0,left:0,right:0}} imageStyle={{opacity:.21}}/>
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <View style={styles.rowBetween}>
           <View>
@@ -75,12 +79,12 @@ export default function Tienda() {
           ListEmptyComponent={<Body muted>No hay productos en esta categoría.</Body>}
           renderItem={({ item: p }) => (
             <PressableScale testID={`product-card-${p.id}`} onPress={() => router.push(`/producto/${p.id}`)} style={[styles.card, { width: colW }]}>
-              <Image source={{ uri: img(p.image) }} style={[styles.img, { height: colW * 1.25 }]} contentFit="cover" transition={300} />
+              <Image source={imageFor(p)} style={[styles.img, { height: colW * 1.25 }]} contentFit="cover" transition={300} />
               <View style={{ padding: spacing.md, gap: 2 }}>
                 <Body size={11} muted>{p.size}</Body>
                 <Body size={14} weight="600" numberOfLines={2}>{p.name}</Body>
                 <View style={styles.rowBetween}>
-                  <Body size={14}>{eur(p.price)}</Body>
+                  <Body size={14}>{p.id.startsWith("concept-") ? "Precio a confirmar" : eur(p.price)}</Body>
                   <PressableScale
                     testID={`add-to-cart-${p.id}`}
                     onPress={() => {
@@ -108,7 +112,7 @@ export default function Tienda() {
 
 const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.surface },
-  header: { paddingHorizontal: spacing.xl, backgroundColor: c.surface },
+  header: { paddingHorizontal: spacing.xl, backgroundColor: "rgba(255,251,246,.88)", paddingTop:30 },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   chipRow: { height: 56, flexGrow: 0, flexShrink: 0, marginHorizontal: -spacing.xl },
   chipContent: { gap: spacing.sm, paddingHorizontal: spacing.xl, alignItems: "center" },

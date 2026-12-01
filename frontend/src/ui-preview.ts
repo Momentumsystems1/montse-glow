@@ -1,5 +1,115 @@
 // UI-only sample data for the GitHub Pages design review.
 // Never returns a real appointment or invokes an external API.
+const conceptProducts = [
+  {
+    "id": "concept-1",
+    "name": "Concepto Luminosidad",
+    "category": "Facial",
+    "tagline": "Sérum luminosidad",
+    "description": "Fórmula ilustrativa para presentar la futura colección.",
+    "size": "30 ml",
+    "image": "",
+    "price": 0,
+    "featured": true,
+    "stock": 0,
+    "skin_types": [
+      "normal",
+      "seca",
+      "mixta"
+    ],
+    "active": true
+  },
+  {
+    "id": "concept-2",
+    "name": "Concepto Hidratación",
+    "category": "Facial",
+    "tagline": "Crema hidratación",
+    "description": "Propuesta visual de crema para el cuidado diario.",
+    "size": "50 ml",
+    "image": "",
+    "price": 0,
+    "featured": true,
+    "stock": 0,
+    "skin_types": [
+      "normal",
+      "seca",
+      "mixta"
+    ],
+    "active": true
+  },
+  {
+    "id": "concept-3",
+    "name": "Concepto Regeneración",
+    "category": "Facial",
+    "tagline": "Tratamiento renovación",
+    "description": "Concepto de tratamiento cosmético en desarrollo.",
+    "size": "30 ml",
+    "image": "",
+    "price": 0,
+    "featured": true,
+    "stock": 0,
+    "skin_types": [
+      "normal",
+      "seca",
+      "mixta"
+    ],
+    "active": true
+  },
+  {
+    "id": "concept-4",
+    "name": "Concepto Frescura",
+    "category": "Facial",
+    "tagline": "Sérum aqua",
+    "description": "Composición conceptual de sérum hidratante.",
+    "size": "30 ml",
+    "image": "",
+    "price": 0,
+    "featured": true,
+    "stock": 0,
+    "skin_types": [
+      "normal",
+      "seca",
+      "mixta"
+    ],
+    "active": true
+  },
+  {
+    "id": "concept-5",
+    "name": "Concepto Noche",
+    "category": "Facial",
+    "tagline": "Sérum nocturno",
+    "description": "Propuesta ilustrativa de cuidado de noche.",
+    "size": "30 ml",
+    "image": "",
+    "price": 0,
+    "featured": true,
+    "stock": 0,
+    "skin_types": [
+      "normal",
+      "seca",
+      "mixta"
+    ],
+    "active": true
+  },
+  {
+    "id": "concept-6",
+    "name": "Concepto Premium",
+    "category": "Corporal",
+    "tagline": "Aceite de cuidado",
+    "description": "Concepto de aceite cosmético con estética premium.",
+    "size": "50 ml",
+    "image": "",
+    "price": 0,
+    "featured": true,
+    "stock": 0,
+    "skin_types": [
+      "normal",
+      "seca",
+      "mixta"
+    ],
+    "active": true
+  }
+];
 const sampleServices = [
   {id:"preview-skin",name:"Valoración inicial de la piel",category:"Faciales",duration:30,price:0,description:"Valoración presencial con Montse. Precio y disponibilidad sujetos a confirmación.",image:""},
   {id:"preview-facial",name:"Higiene facial profunda",category:"Faciales",duration:60,price:45,description:"Limpieza estética según valoración profesional.",image:""},
@@ -59,7 +169,7 @@ export async function previewApi(path:string,opts:{method?:string;body?:any}={})
         if(res.ok) return await res.json();
       }
     } catch { /* sin conexión: mostrar el estado vacío, no inventar productos */ }
-    return path==="/products" ? [] : null;
+    return path==="/products" ? conceptProducts : conceptProducts.find(p=>p.id === path.split("/").pop()) || null;
   }
   if(path==="/tips"||path==="/promotions"||path==="/appointments/mine"||path==="/staff")return [];
   if(opts.method||opts.body)throw new Error("Vista de diseño: operación no disponible sin backend.");

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { ImageBackground, Pressable, ScrollView, View } from "react-native";
 import { SkinTexture } from "@/src/components/skin-texture";
 import { useRouter } from "expo-router";
 import Feather from "@react-native-vector-icons/feather";
@@ -84,15 +84,16 @@ export default function Diagnostico() {
 
   return (
     <View style={styles.root} testID="skin-quiz-screen">
+      <ImageBackground pointerEvents="none" source={require("../assets/montse-v1/background-champagne.jpg")} style={{position:"absolute",top:0,bottom:0,left:0,right:0}} imageStyle={{opacity:.24}}/>
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
-        <IconButton name={step === 0 ? "x" : "arrow-left"} testID="quiz-back-button" onPress={() => (step === 0 ? (router.canGoBack() ? router.back() : router.replace("/")) : setStep(step - 1))} />
+        <IconButton name={step === 0 ? "x" : "arrow-left"} testID="quiz-back-button" onPress={() => (step === 0 ? (process.env.EXPO_PUBLIC_UI_PREVIEW === "true" ? router.replace("/onboarding") : (router.canGoBack() ? router.back() : router.replace("/"))) : setStep(step - 1))} />
         <View style={styles.progress}>
           <View style={[styles.progressFill, { width: `${(Math.min(step + 1, STEPS.length) / STEPS.length) * 100}%` }]} />
         </View>
         <View style={{ width: 44 }} />
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: spacing.xl, paddingBottom: spacing.xxl }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ padding: spacing.xl, paddingTop: spacing.xxl + 20, paddingBottom: spacing.xxl, maxWidth: 850, width:"100%", alignSelf:"center" }} showsVerticalScrollIndicator={false}>
         {!done ? (
           <Animated.View key={step} entering={FadeInRight.duration(350)} style={{ gap: spacing.lg }}>
             <View style={{ gap: spacing.xs }}>
@@ -234,7 +235,7 @@ const useStyles = makeStyles((c) => ({
   progressFill: { height: 3, backgroundColor: c.brandPrimary },
   col: { gap: spacing.md },
   photoGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: spacing.md },
-  photoCard: { width: "48%", borderWidth: 1.5, borderColor: "#EADCD1", borderRadius: radius.lg, overflow: "hidden", backgroundColor: c.surfaceSecondary },
+  photoCard: { width: "48%", maxWidth: 360, borderWidth: 1.5, borderColor: "#EADCD1", borderRadius: radius.lg, overflow: "hidden", backgroundColor: c.surfaceSecondary },
   photoSelected: { borderColor: c.brand, borderWidth: 2, backgroundColor: c.brandTertiary },
   photoDesc: { paddingHorizontal: 10, paddingBottom: 13, minHeight: 49 },
   guide: {flexDirection:"row",alignItems:"flex-start",gap:spacing.sm,padding:spacing.md,backgroundColor:c.brandTertiary,borderRadius:radius.lg},

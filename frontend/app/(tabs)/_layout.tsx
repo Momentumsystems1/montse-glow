@@ -61,7 +61,7 @@ function BrandTabBar({ state }: any) {
 
 export default function TabsLayout() {
   const { user, loading } = useAuth();
-  if (!loading && !user) return <Redirect href="/welcome" />;
+  if (!loading && !user && process.env.EXPO_PUBLIC_UI_PREVIEW !== "true") return <Redirect href="/welcome" />;
   return (
     <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <BrandTabBar {...props} />}>
       <Tabs.Screen name="index" />
