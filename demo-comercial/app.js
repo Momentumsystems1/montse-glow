@@ -170,6 +170,8 @@
   }
   function show(screen, setHash) {
     if (!validScreens.has(screen)) screen = "welcome";
+    clearTimeout(toastTimer);
+    el("toast").hidden = true;
     if (screen === "onboarding" && state.screen !== "onboarding") state.tour = 0;
     state.screen = screen;
     document.querySelectorAll(".screen[data-screen]").forEach(function (s) {
