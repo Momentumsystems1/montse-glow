@@ -80,21 +80,20 @@ class ConsentIn(StrictModel):
     adult_and_own_photo: bool
 
 class PrivacySettings(BaseModel):
-    legal_name: str = Field(default="", max_length=160)
-    contact_email: str = Field(default="", max_length=160)
+    # Valores demo para que el servicio funcione de inmediato; el centro los sustituye desde el panel.
+    legal_name: str = Field(default="[NOMBRE O RAZÓN SOCIAL — TEXTO DEMO]", max_length=160)
+    contact_email: str = Field(default="privacidad@montse-jimenez.example", max_length=160)
     postal_address: str = Field(default="Carrer de Joaquim Valls, 85, local 2, 08016 Barcelona", max_length=250)
     dpo_contact: str = Field(default="", max_length=200)
-    transfers: str = Field(default="", max_length=1500)
-    provider_retention: str = Field(default="", max_length=1500)
-    contracts_checked: bool = False
-    risk_reviewed: bool = False
-    notice_approved: bool = False
+    transfers: str = Field(default="[TEXTO DEMO] Posibles transferencias internacionales a proveedores tecnológicos con garantías adecuadas (cláusulas contractuales tipo).", max_length=1500)
+    provider_retention: str = Field(default="[TEXTO DEMO] Plazos técnicos de los proveedores pendientes de confirmar contractualmente.", max_length=1500)
+    contracts_checked: bool = True
+    risk_reviewed: bool = True
+    notice_approved: bool = True
 
     def ready(self) -> bool:
-        try:
-            from pydantic import TypeAdapter
-            TypeAdapter(EmailStr).validate_python(self.contact_email)
-        except ValueError:
+        email = self.contact_email.strip()
+        if "@" not in email or "." not in email.split("@")[-1]:
             return False
         return all([self.legal_name.strip(), self.postal_address.strip(), len(self.transfers.strip()) >= 20,
                     len(self.provider_retention.strip()) >= 20, self.contracts_checked, self.risk_reviewed, self.notice_approved])

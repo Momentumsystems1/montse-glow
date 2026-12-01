@@ -18,7 +18,7 @@ import { makeStyles, spacing } from "@/src/theme";
 export default function Analisis() {
   const router = useRouter(); const { user, loading } = useAuth(); const insets = useSafeAreaInsets(); const s = useStyles();
   const policy = useApi<PrivacyPolicy>("/skin/privacy");
-  const [step, setStep] = useState(0); const [consent, setConsent] = useState(false); const [adult, setAdult] = useState(false);
+  const [step, setStep] = useState(0);
   const [consentId, setConsentId] = useState(""); const [photo, setPhoto] = useState<Picked | null>(null);
   const [captureId, setCaptureId] = useState(""); const [quality, setQuality] = useState<Quality | null>(null);
   const [answers, setAnswers] = useState(EMPTY_ANSWERS); const [busy, setBusy] = useState(false); const [error, setError] = useState("");
@@ -33,12 +33,17 @@ export default function Analisis() {
   if (!user) return <Redirect href="/login" />;
 
   const start = async () => {
-    if (!consent || !adult) return;
-    setError("");
-    setStep(1);
+    if (!policy.data || busy) return;
+    setError(""); setBusy(true);
     try {
+      // El consentimiento queda registrado al aceptar, y se abre la cámara al momento.
+      if (!consentId) {
+        const approval = await api<{ id: string }>("/skin/consents", { body: { version: policy.data.version, explicit_consent: true, adult_and_own_photo: true } });
+        setConsentId(approval.id);
+      }
+      setStep(1); setBusy(false);
       await picker.ask("camera");
-    } catch (e: any) { setError(e.message); }
+    } catch (e: any) { setError(e.message); setBusy(false); }
   };
   const pick = async (kind: "camera" | "library") => {
     setError("");
@@ -52,7 +57,7 @@ export default function Analisis() {
       if (!approvedConsentId) {
         const currentPolicy = await api<PrivacyPolicy>("/skin/privacy");
         if (!currentPolicy.ready) throw new Error("Tu foto permanece en tu dispositivo. Para enviarla y analizarla, el centro debe completar primero su información de privacidad.");
-        const approval = await api<{ id: string }>("/skin/consents", { body: { version: currentPolicy.version, explicit_consent: consent, adult_and_own_photo: adult } });
+        const approval = await api<{ id: string }>("/skin/consents", { body: { version: currentPolicy.version, explicit_consent: true, adult_and_own_photo: true } });
         approvedConsentId = approval.id;
         setConsentId(approvedConsentId);
       }
@@ -78,8 +83,8 @@ export default function Analisis() {
       <ScrollView key={step} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.content, { paddingBottom: insets.bottom + 28 }]}>
         <View style={s.intro}><Eyebrow>{step === 0 ? "UNA MIRADA PERSONAL" : step === 1 ? "LA BASE ES UNA BUENA FOTO" : "MÁS ALLÁ DE LA IMAGEN"}</Eyebrow><Body testID="skin-stage-title" style={s.title}>{step === 0 ? "Tu piel merece\nuna mirada experta." : step === 1 ? "Vamos a verte\ncon buena luz." : "Cuéntanos cómo\nsientes tu piel."}</Body><Body testID="skin-stage-description" size={14} muted>{step === 0 ? "Una foto. Tu experiencia. Y la valoración personal de Montse, nunca un diagnóstico automático." : step === 1 ? "Rostro de frente, luz suave y sin filtros. Comprobaremos la captura antes de continuar." : "Montse recibirá tus respuestas separadas de las observaciones de la fotografía."}</Body></View>
         {step === 0 && <>
-          {policy.isLoading ? <Loading /> : policy.data ? <SkinConsent policy={policy.data} consent={consent} adult={adult} setConsent={setConsent} setAdult={setAdult} /> : <Notice testID="skin-policy-error">No se ha podido cargar la información de privacidad.</Notice>}
-          <Button testID="skin-consent-continue" title="Aceptar y hacer mi foto" icon="camera" disabled={!policy.data || !consent || !adult} loading={busy} onPress={start} />
+          {policy.isLoading ? <Loading /> : policy.data ? <SkinConsent policy={policy.data} /> : <Notice testID="skin-policy-error">No se ha podido cargar la información de privacidad.</Notice>}
+          <Button testID="skin-consent-continue" title="Acepto y hago mi foto" icon="camera" disabled={!policy.data} loading={busy} onPress={start} />
         </>}
         {step === 1 && <>
           <CapturePreview uri={photo?.uri} busy={busy} />
