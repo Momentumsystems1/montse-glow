@@ -45,6 +45,10 @@ export default function ProductDetail() {
             <Body muted>{p.size}</Body>
           </View>
           <Body style={{ lineHeight: 22 }}>{p.description}</Body>
+          <View style={styles.editorialPanel}>
+            <Image source={require("../../assets/montse-v1/background-aqua.jpg")} style={styles.editorialImage} contentFit="cover" />
+            <View style={styles.editorialText}><Eyebrow>EL RITUAL MONTSE</Eyebrow><Display size={23} italic>Tu cuidado, a tu manera.</Display><Body size={12} muted>Consulta a Ona para integrar el producto en tu rutina personal.</Body></View>
+          </View>
           <View style={styles.skin}>
             <Feather name="droplet" size={14} color={colors.brand} />
             <Body size={13} muted>Ideal para piel {p.skin_types.join(", ")}</Body>
@@ -82,6 +86,9 @@ const useStyles = makeStyles((c) => ({
   fill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   body: { padding: spacing.xl, gap: spacing.md },
   meta: { flexDirection: "row", alignItems: "baseline", gap: spacing.md },
+  editorialPanel: { position:"relative",overflow:"hidden",minHeight:145,borderRadius:radius.lg,justifyContent:"center" },
+  editorialImage: { position:"absolute",top:0,bottom:0,left:0,right:0,width:"100%",height:"100%" },
+  editorialText: { padding:spacing.lg,gap:8 },
   skin: { flexDirection: "row", gap: spacing.sm, alignItems: "center" },
   ask: { flexDirection: "row", gap: spacing.md, alignItems: "center", backgroundColor: c.brandTertiary, borderRadius: radius.lg, padding: spacing.lg, marginTop: spacing.sm },
   pickup: { flexDirection: "row", gap: spacing.sm, alignItems: "flex-start" },

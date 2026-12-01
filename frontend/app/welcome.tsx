@@ -10,6 +10,7 @@ import { Loading } from "@/src/components/ui";
 
 // Welcome aprobado: imagen fija y brillo sutil únicamente sobre el diamante integrado.
 const HERO_ART = require("../assets/welcome-hero.png");
+// La fotografía aprobada permanece intacta. Las piezas adicionales viven en la experiencia interior.
 const ART_W = 941;
 const ART_H = 1672;
 

@@ -9,7 +9,7 @@ import { useApi } from "@/src/use-api";
 import { useCart } from "@/src/cart";
 import { Body, Button, Chip, Display, ErrorState, Eyebrow, IconButton, Loading, PressableScale, eur } from "@/src/components/ui";
 import { useToast } from "@/src/components/toast";
-import { img, media } from "@/src/brand";
+import { img } from "@/src/brand";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 import { usesNativeTabs } from "@/src/navigation";
 
@@ -59,11 +59,17 @@ export default function Tienda() {
           refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} tintColor={colors.brand} />}
           ListHeaderComponent={
             <View style={styles.banner}>
-              <LinearGradient colors={["#0B2631","#195570","#4D83A0"]} style={styles.bannerFill}>
-                <Eyebrow>COLECCIÓN EXCLUSIVA</Eyebrow>
+              <Image source={require("../../assets/montse-v1/product-blue.jpg")} style={styles.bannerImage} contentFit="cover" />
+              <LinearGradient colors={["rgba(6,23,37,0.12)","rgba(7,25,41,0.91)"]} style={styles.bannerFill}>
+                <Eyebrow>UNIVERSO MONTSE · VISUALIZACIÓN EDITORIAL</Eyebrow>
                 <Display size={29} italic style={{color:"#FFF8EB"}}>Belleza con intención.</Display>
                 <Body size={13} style={{color:"#E5F1F4",lineHeight:20}}>Un ritual propio, inspirado por el cuidado profesional.</Body>
               </LinearGradient>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:10,paddingTop:14}}>
+                {[require("../../assets/montse-v1/product-gold.jpg"),require("../../assets/montse-v1/product-rose.jpg"),require("../../assets/montse-v1/product-aqua.jpg"),require("../../assets/montse-v1/product-cream.jpg")].map((src,i)=>(
+                  <Image key={i} source={src} style={{width:95,height:124,borderRadius:11}} contentFit="cover" accessibilityLabel="Imagen editorial de cosmética Montse Jiménez"/>
+                ))}
+              </ScrollView>
             </View>
           }
           ListEmptyComponent={<Body muted>No hay productos en esta categoría.</Body>}
@@ -107,7 +113,8 @@ const useStyles = makeStyles((c) => ({
   chipRow: { height: 56, flexGrow: 0, flexShrink: 0, marginHorizontal: -spacing.xl },
   chipContent: { gap: spacing.sm, paddingHorizontal: spacing.xl, alignItems: "center" },
   banner: { borderRadius: radius.lg, overflow: "hidden", marginBottom: spacing.sm, minHeight: 195 },
-  bannerFill: { flex: 1, minHeight: 195, justifyContent: "flex-end", padding: spacing.xl, gap: 7 },
+  bannerFill: { minHeight: 195, justifyContent: "flex-end", padding: spacing.xl, gap: 7 },
+  bannerImage: { position: "absolute", top: 0, bottom: 0, left: 0, right: 0, width: "100%", height: "100%" },
   bannerImg: { width: 110 },
   card: { backgroundColor: "#FFFFFF", borderRadius: radius.lg, overflow: "hidden", borderWidth: 1, borderColor: "#EEE5DB" },
   img: { width: "100%", backgroundColor: c.surfaceTertiary },
