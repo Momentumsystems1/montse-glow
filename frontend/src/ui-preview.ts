@@ -49,7 +49,19 @@ export async function previewApi(path:string,opts:{method?:string;body?:any}={})
   if(path==="/auth/me")return null;
   if(path==="/plan")return {};
   if(path==="/skin-analysis/latest")return null;
-  if(path==="/products"||path==="/tips"||path==="/promotions"||path==="/appointments/mine"||path==="/staff")return [];
+  // La vista editorial consulta únicamente el catálogo público de lectura.
+  // Cuentas, reservas y pagos siguen desactivados en modo presentación.
+  if(path==="/products"||path.startsWith("/products/")){
+    try {
+      const base = process.env.EXPO_PUBLIC_BACKEND_URL;
+      if(base){
+        const res = await fetch(`${base}/api${path}`, {method:"GET"});
+        if(res.ok) return await res.json();
+      }
+    } catch { /* sin conexión: mostrar el estado vacío, no inventar productos */ }
+    return path==="/products" ? [] : null;
+  }
+  if(path==="/tips"||path==="/promotions"||path==="/appointments/mine"||path==="/staff")return [];
   if(opts.method||opts.body)throw new Error("Vista de diseño: operación no disponible sin backend.");
   return {};
 }
