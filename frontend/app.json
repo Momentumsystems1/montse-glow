@@ -5,11 +5,11 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "frontend",
+    "scheme": "montsejimenez",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.emergent.montseglow.an4bvd",
+      "bundleIdentifier": "com.montsejimenez.estetica",
       "infoPlist": {
         "NSCameraUsageDescription": "Prepara tu expediente de piel y escanea productos",
         "NSPhotoLibraryUsageDescription": "Comparte una foto de tu piel con tu asesora",
@@ -21,9 +21,9 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#FFF9F2"
+        "backgroundColor": "#B6825F"
       },
-      "package": "com.emergent.montseglow.an4bvd",
+      "package": "com.montsejimenez.estetica",
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.ACCESS_COARSE_LOCATION",
@@ -42,9 +42,9 @@
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-image.png",
-          "imageWidth": 200,
+          "imageWidth": 220,
           "resizeMode": "contain",
-          "backgroundColor": "#FFF9F2"
+          "backgroundColor": "#B6825F"
         }
       ],
       "expo-font",
