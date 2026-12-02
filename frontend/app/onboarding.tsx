@@ -17,7 +17,7 @@ const SLIDES = [
     number: "01",
     eyebrow: "EL ESTUDIO DE TU PIEL",
     image: require("../assets/montse-v1/skin-editorial-face.webp"),
-    imageAlt: "Retrato de mujer en luz natural",
+    imageAlt: "Retrato con malla de análisis facial",
     title: "Tu piel.\nMás cerca.",
     accent: "Bajo otra luz.",
     description: "Una fotografía. Un recorrido de observación visual. Y el criterio de Montse para interpretar lo importante.",
