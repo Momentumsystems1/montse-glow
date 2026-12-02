@@ -42,7 +42,7 @@ footer{padding:20px;text-align:center;color:#A18D86;font-size:10px;letter-spacin
 h1,h2{font-family:"Helvetica Neue",Arial,sans-serif;font-weight:650;letter-spacing:-.055em;line-height:1.035}
 h1 em,h2 em{font-family:Georgia,serif;font-weight:400;letter-spacing:-.03em;color:#9E7356}
 .btn{border-radius:4px;box-shadow:none}
-.intro-art{background-image:linear-gradient(180deg,rgba(43,26,24,.02),rgba(36,20,20,.42)),url('/skin-studio-portrait.webp');background-size:cover;background-position:center}
+.intro-art{background-image:linear-gradient(180deg,rgba(43,26,24,.02),rgba(36,20,20,.42)),url('./skin-studio-portrait.webp');background-size:cover;background-position:center}
 .art-oval{display:none}.art-rays{display:none}
 .art-label{background:rgba(255,255,255,.68);color:#674F43}
 .art-caption{background:rgba(255,251,246,.74);border-color:rgba(255,255,255,.85)}
