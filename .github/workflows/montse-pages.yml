@@ -52,6 +52,43 @@ jobs:
           EXPO_PUBLIC_UI_PREVIEW: "true"
           EXPO_PUBLIC_BACKEND_URL: "https://montse-glow-api.onrender.com"
         run: yarn expo export --platform web
+      # Build the approved presentation branch in an independent subdirectory.
+      # The existing GitHub Pages home and main application remain unchanged.
+      - name: Checkout Montse editorial preview
+        uses: actions/checkout@v4
+        with:
+          ref: preview/welcome-onboarding-20261202
+          path: editorial-preview-src
+          persist-credentials: false
+      - name: Install dependencies for editorial preview
+        working-directory: editorial-preview-src/frontend
+        run: yarn install --non-interactive
+      - name: Configure isolated editorial base path
+        working-directory: editorial-preview-src/frontend
+        run: |
+          cat > app.config.js <<'EOF'
+          const appJson = require("./app.json");
+          module.exports = ({ config }) => ({
+            ...config,
+            ...appJson.expo,
+            experiments: {
+              ...(appJson.expo.experiments || {}),
+              baseUrl: "/montse-glow/editorial",
+            },
+          });
+          EOF
+      - name: Build editorial demo
+        working-directory: editorial-preview-src/frontend
+        env:
+          MONTSE_GITHUB_PAGES: "1"
+          EXPO_PUBLIC_UI_PREVIEW: "true"
+          EXPO_PUBLIC_BACKEND_URL: "https://montse-glow-api.onrender.com"
+        run: yarn expo export --platform web
+      - name: Bundle editorial preview without changing the existing main demo
+        run: |
+          mkdir -p frontend/dist/editorial
+          cp -a editorial-preview-src/frontend/dist/. frontend/dist/editorial/
+          touch frontend/dist/editorial/.nojekyll
       - name: Disable Jekyll
         run: touch frontend/dist/.nojekyll
       - name: Configure GitHub Pages
