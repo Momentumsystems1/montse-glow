@@ -30,7 +30,9 @@ jobs:
         run: npm install --global yarn@1.22.22
       - name: Install dependencies
         working-directory: frontend
-        run: yarn install --non-interactive
+        run: |
+          node -e 'const fs=require("fs");const p=require("./package.json");p.resolutions={...p.resolutions,"electron-to-chromium":"1.5.476"};fs.writeFileSync("package.json",JSON.stringify(p,null,2));'
+          yarn install --non-interactive
       - name: Configure GitHub Pages base path without changing Emergent source
         working-directory: frontend
         run: |
@@ -62,7 +64,9 @@ jobs:
           persist-credentials: false
       - name: Install dependencies for editorial preview
         working-directory: editorial-preview-src/frontend
-        run: yarn install --non-interactive
+        run: |
+          node -e 'const fs=require("fs");const p=require("./package.json");p.resolutions={...p.resolutions,"electron-to-chromium":"1.5.476"};fs.writeFileSync("package.json",JSON.stringify(p,null,2));'
+          yarn install --non-interactive
       - name: Configure isolated editorial base path
         working-directory: editorial-preview-src/frontend
         run: |
