@@ -102,7 +102,7 @@ export default function RootLayout() {
                 <ToastProvider>
                   <StatusBar style="dark" />
                   <PushManager />
-                  {loaded ? (
+                  {Platform.OS === "web" || loaded ? (
                     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surface } }}>
                       <Stack.Screen name="reservar" options={{ presentation: "modal" }} />
                       <Stack.Screen name="carrito" options={{ presentation: "modal" }} />
