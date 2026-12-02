@@ -48,10 +48,23 @@ export default function Descubre() {
       </View>
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xxl }}>
         <MontseShowcase context="guest" />
+        <View style={s.preevalSection} testID="discover-pre-evaluation">
+          <LinearGradient colors={["#DDEFEF","#E9F5F0","#DEE5F5"]} style={StyleSheet.absoluteFill} start={{x:0,y:0}} end={{x:1,y:1}} />
+          <View style={s.preevalInner}>
+            <Eyebrow>03 / EL CRITERIO DE MONTSE</Eyebrow>
+            <Body style={s.preevalTitle}>Una primera mirada a tu piel.</Body>
+            <Body size={13} muted>Conoce el nuevo informe visual de Ona con zonas del rostro, observaciones y revisión posterior de Montse.</Body>
+            <View style={s.preevalBadge}><Feather name="eye" size={16} color="#47656B" /><Body size={12} weight="600" style={{ color: "#47656B" }}>Informe de ejemplo · sin diagnóstico</Body></View>
+            <PressableScale testID="discover-open-pre-evaluation" label="Ver preevaluación de ejemplo" onPress={() => router.push("/preevaluacion-demo")} style={s.preevalButton}>
+              <Body size={14} weight="600" style={{ color: "#FFFDF7" }}>Ver preevaluación de ejemplo</Body>
+              <Feather name="arrow-right" size={19} color="#FFFDF7" />
+            </PressableScale>
+          </View>
+        </View>
         <View style={s.exploreSection}>
           <LinearGradient colors={["#C7EBE7","#ECF7F1","#D5EBF6"]} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFill} />
           <View style={s.exploreInner}>
-            <Eyebrow>03 / SIGUE DESCUBRIENDO</Eyebrow>
+            <Eyebrow>04 / SIGUE DESCUBRIENDO</Eyebrow>
             <Body style={s.exploreTitle}>Tu bienestar, a tu ritmo.</Body>
             <Body muted size={13}>Tratamientos, tienda y asesoramiento en una misma experiencia.</Body>
             <View style={s.doors}>{path === "tienda" ? doors.reverse() : doors}</View>
@@ -96,6 +109,11 @@ const useStyles = makeStyles(c => ({
   access: { padding: spacing.xl, gap: spacing.sm },
   docsLink: { flexDirection: "row", alignItems: "center", gap: 12, padding: 18, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, borderRadius: 4, minHeight: 75, marginBottom: 8 },
   login: { minHeight: 44, alignItems: "center", justifyContent: "center" },
+  preevalSection: { marginHorizontal: 12, marginTop: 16, borderRadius: 22, overflow: "hidden", backgroundColor: "#D9ECEB" },
+  preevalInner: { padding: 22, gap: 12 },
+  preevalTitle: { fontSize: 28, lineHeight: 34, color: c.header, fontWeight: "300" },
+  preevalBadge: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 8 },
+  preevalButton: { backgroundColor: c.header, borderRadius: 12, minHeight: 56, flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 18 },
   exploreSection: { marginHorizontal: 12, marginTop: 16, borderRadius: 22, overflow: "hidden", backgroundColor: "#D7EBEA" },
   exploreInner: { padding: 18, gap: 10 },
   exploreTitle: { fontSize: 24, lineHeight: 31, color: c.header, fontWeight: "300" },
