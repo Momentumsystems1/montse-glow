@@ -8,7 +8,7 @@ import { useApi } from "@/src/use-api";
 import { Picked, usePhotoPicker } from "@/src/photo-picker";
 import { uploadForm } from "@/src/utils/upload";
 import { PrivacyPolicy, Quality } from "@/src/skin";
-import { DEMO_TERMS } from "@/src/demo-legal";
+import { DEMO_PHOTO_NOTICE } from "@/src/demo-legal";
 import { TechnicalBackground } from "@/src/components/technical-background";
 import { Body, Button, Eyebrow, IconButton, Loading, Notice } from "@/src/components/ui";
 import { SkinConsent } from "@/src/components/skin/consent";
@@ -106,7 +106,7 @@ export default function Analisis() {
           {policyApproved ? <SkinConsent policy={policy.data} /> : <View testID="skin-local-policy" style={s.localPreview}>
             <Body weight="700" size={15}>Vista previa de cámara · sin enviar datos</Body>
             <Body size={13}>El servidor no dispone todavía de una política de privacidad verificada para este servicio. Puedes probar la cámara de tu dispositivo, pero la foto no se enviará ni se analizará.</Body>
-            <Body size={12} muted>{DEMO_TERMS[3].text}</Body>
+            <Body size={12} muted>{DEMO_PHOTO_NOTICE}</Body>
             <Button testID="skin-demo-legal" title="Leer condiciones de la demo" variant="secondary" onPress={() => router.push("/condiciones")} />
           </View>}
           <Button testID="skin-consent-continue" title={policyApproved ? "Acepto y hago mi foto" : "Probar cámara sin enviar foto"} icon="camera" loading={busy} onPress={start} />
