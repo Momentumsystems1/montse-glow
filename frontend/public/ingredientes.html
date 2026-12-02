@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montse Jiménez · Lectura de ingredientes</title>
+<link rel="stylesheet" href="./skin-studio.css">
+<script type="module" src="./ingredientes.js"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="./descubre"><img class="brand-emblem" src="./montse-emblem.jpg" alt=""><span class="brand-copy"><b>MONTSE JIMÉNEZ</b><small>ESTÉTICA · BARCELONA</small></span></a></header>
+<main class="inci-main">
+<h1>Lo que lleva <em>tu cosmético.</em></h1>
+<p class="lead">Fotografía la lista INCI del envase o pega la lista. Revisa el texto antes de ver los ingredientes. La foto se procesa en tu navegador.</p>
+<form class="inci-form glass" id="inci-form">
+<div class="inci-actions">
+<button class="btn primary" type="button" id="take-label">Fotografiar etiqueta</button>
+<button class="btn outline" type="button" id="choose-label">Elegir foto</button>
+</div>
+<input id="label-camera" type="file" accept="image/*" capture="environment" hidden>
+<input id="label-file" type="file" accept="image/*" hidden>
+<p id="label-status" role="status"></p>
+<label>Lista de ingredientes <textarea id="label-text" rows="6" required maxlength="6000" placeholder="Aqua, Glycerin, …"></textarea></label>
+<button class="btn primary" type="submit">Ver ingredientes</button>
+</form>
+<section id="inci-report" hidden><h2>Ingredientes de la etiqueta</h2><ul class="inci-results" id="inci-results"></ul><p class="small-print">Las funciones son orientativas. La lista no indica la concentración de cada ingrediente.</p></section>
+</main>
+</body>
+</html>

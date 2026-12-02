@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { useRef, useState } from "react";
+import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import { CameraView } from "expo-camera";
 import { useRouter } from "expo-router";
 import Feather from "@/src/components/icon";
@@ -31,6 +31,8 @@ export default function Escaner() {
   const qc = useQueryClient();
   const { user } = useAuth();
   const scans = useApi<Scan[]>("/scans");
+  const scanPending = useRef(false);
+  const history = Array.isArray(scans.data) ? scans.data : [];
   const [busy, setBusy] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [code, setCode] = useState("");
@@ -51,11 +53,13 @@ export default function Escaner() {
       setBusy(false);
     }
   };
-  const picker = usePhotoPicker(sendPhoto);
+  const picker = usePhotoPicker(sendPhoto, "Fotografía solo la lista de ingredientes. La etiqueta se enviará al servicio de análisis de Montse.");
 
   const sendCode = async (c: string) => {
     const clean = c.replace(/\D/g, "");
-    if (clean.length < 8) return toast("Introduce el código completo (8 a 14 cifras)", "error");
+    if (scanPending.current) return;
+    if (clean.length < 8 || clean.length > 14) return toast("Introduce el código completo (8 a 14 cifras)", "error");
+    scanPending.current = true;
     setScanning(false);
     setBusy(true);
     try {
@@ -63,6 +67,7 @@ export default function Escaner() {
     } catch (e: any) {
       toast(e.message, "error");
     } finally {
+      scanPending.current = false;
       setBusy(false);
     }
   };
@@ -112,6 +117,7 @@ export default function Escaner() {
           </PressableScale>
         ) : null}
 
+        {Platform.OS === "web" && <Button title="Leer etiqueta en este dispositivo" icon="file-text" variant="secondary" onPress={() => window.location.assign(new URL("./ingredientes.html", window.location.href).href)} />}
         <View style={styles.card}>
           <View style={styles.cardIcon}><Feather name="file-text" size={22} color={colors.brand} /></View>
           <Display size={22}>Foto de los ingredientes</Display>
@@ -137,8 +143,8 @@ export default function Escaner() {
 
         <View style={{ gap: spacing.md }}>
           <Eyebrow>Mis productos analizados</Eyebrow>
-          {(scans.data || []).length === 0 ? <Body muted testID="scans-empty">Todavía no has analizado ningún producto.</Body> : null}
-          {(scans.data || []).map((s) => {
+          {history.length === 0 ? <Body muted testID="scans-empty">Todavía no has analizado ningún producto.</Body> : null}
+          {history.map((s) => {
             const v = VERDICT[s.verdict] || VERDICT.precaucion;
             return (
               <PressableScale key={s.id} testID={`scan-item-${s.id}`} onPress={() => router.push({ pathname: "/escaner-resultado", params: { id: s.id } })} style={styles.item}>

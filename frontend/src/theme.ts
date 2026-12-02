@@ -100,6 +100,9 @@ export const onaMoods = {
   alive: ["#FF2E93", "#FF4D6D", "#C2415F", "#FF8A3D"], // magentas y rojos: respondiendo con energía
 };
 
+// Palette of aesthetic scan markers imported from Emergent.
+export const scanColors: Record<string, string> = { imperfecciones: "#E0526B", rojeces: "#FF7A59", ojeras: "#8C7BD6", manchas_tono: "#C9963F", lineas: "#5AA9C7", textura: "#7FB59A", brillos: "#E8C45A", hud: "#8FF5FF", uv: "#8B5CFF", void: "#050307" };
+
 export const fonts = {
   display: "Outfit",
   displayItalic: "CormorantItalic",

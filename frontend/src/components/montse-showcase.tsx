@@ -44,7 +44,8 @@ export function MontseShowcase({ context = "guest" }: { context?: "guest" | "hom
 
   const recommended = useMemo(() => {
     const seen = new Set<string>();
-    const live = (products.data || []).filter(p => p.featured && p.active).filter(p => {
+    const available = Array.isArray(products.data) ? products.data : [];
+    const live = available.filter(p => p.featured && p.active).filter(p => {
       const key = (p.image || p.name).split("/").pop() || p.name;
       if (seen.has(key)) return false;
       seen.add(key);
@@ -52,7 +53,7 @@ export function MontseShowcase({ context = "guest" }: { context?: "guest" | "hom
     });
     return live.length ? live.slice(0, 3) : FEATURED_FALLBACK;
   }, [products.data]);
-  const professionals = staff.data?.length ? staff.data.slice(0, 3) : STAFF_FALLBACK;
+  const professionals = Array.isArray(staff.data) && staff.data.length ? staff.data.slice(0, 3) : STAFF_FALLBACK;
   const chosen = professionals.find(p => p.id === picked) || professionals[0];
   const book = () => {
     const staffId = chosen?.id || "montse";
