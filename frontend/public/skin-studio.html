@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4a2732"><meta name="description" content="Montse Jiménez — experiencia de observación visual de la piel con IA local y supervisión profesional">
+<title>Montse Jiménez · Estudio visual de tu piel</title>
+<link rel="stylesheet" href="/skin-studio.css">
+<script type="module" src="/skin-studio.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/descubre" aria-label="Volver a Montse Jiménez"><span class="brand-medal">M</span><span class="brand-copy"><b>MONTSE JIMÉNEZ</b><small>ESTÉTICA · BARCELONA</small></span></a>
+  <span class="top-status"><span class="top-status-dot"></span> ESTUDIO DE PIEL</span>
+</header>
+<main id="app">
+<section class="step active" id="step-intro" aria-label="Introducción y consentimiento">
+<div class="intro-layout">
+  <div class="intro-art">
+    <div class="art-rays"></div>
+    <div class="art-oval">
+      <svg viewBox="0 0 360 440" role="img" aria-label="Silueta esquemática de un rostro">
+       <defs><linearGradient id="faceGold" x1="0" x2="1"><stop stop-color="#f7e4c4"/><stop offset="1" stop-color="#cba879"/></linearGradient></defs>
+       <path d="M181 76C100 76 81 143 84 225c2 97 55 158 97 177 43-19 95-80 97-177 4-81-18-149-97-149Z" fill="url(#faceGold)" opacity=".8" />
+       <path d="M92 235c-18-99 4-179 86-192 86 5 115 83 92 185M126 227q25-20 47-3M187 224q23-19 49 1M181 233l-10 42 17 2M155 311q26 17 53 0" fill="none" stroke="#99704d" stroke-width="2.1" stroke-linecap="round" opacity=".8"/>
+       <g fill="#a66c5a"><circle cx="130" cy="210" r="4"/><circle cx="221" cy="206" r="4"/><circle cx="181" cy="152" r="3"/><circle cx="180" cy="286" r="3"/></g>
+       <path d="M65 225c0-137 48-193 115-193 74 0 119 56 119 193" fill="none" stroke="#fff9ee" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="4 11"/>
+      </svg>
+    </div>
+    <span class="art-label art-a">VISIÓN</span><span class="art-label art-b">TONO</span><span class="art-label art-c">TEXTURA</span>
+    <div class="glass art-caption"><b>UNA MIRADA MÁS CERCANA</b><span>Un estudio visual y orientativo, preparado para el criterio de Montse.</span></div>
+  </div>
+  <div class="intro-content">
+    <p class="eyebrow">01 / EL CRITERIO DE MONTSE</p>
+    <h1>Tu piel, <em>bajo otra luz.</em></h1>
+    <p class="lead">Hazte una fotografía y descubre cómo la visión artificial puede observar el color, las sombras y la textura de tu rostro.</p>
+    <div class="mini-features"><span><i>01</i> Encuadre facial con IA</span><span><i>02</i> Exploración visual por zonas</span><span><i>03</i> Preevaluación orientativa</span></div>
+    <div class="consent glass">
+      <p class="consent-title">Tu fotografía permanece en este dispositivo.</p>
+      <p>No se sube a Montse, a Momentum ni a un servidor de análisis. El modelo de detección facial se descarga al navegador y procesa la imagen localmente.</p>
+      <label class="checkbox-label"><input id="consent" type="checkbox"><span>Confirmo que soy mayor de edad y deseo realizar esta prueba voluntaria con una fotografía propia.</span></label>
+    </div>
+    <div class="intro-buttons">
+      <button class="btn primary" id="start-camera" disabled>Iniciar con mi cámara <span>↗</span></button>
+      <button class="btn outline" id="pick-photo" disabled>Elegir una fotografía <span>＋</span></button>
+    </div>
+    <p class="small-print">No es un diagnóstico de acné, enfermedades cutáneas, manchas solares ni otros problemas médicos. La iluminación y el maquillaje influyen en las observaciones.</p>
+  </div>
+</div>
+</section>
+<section class="step" id="step-camera" aria-label="Captura del rostro">
+ <div class="camera-view">
+  <div class="page-head"><button class="back-circle" id="camera-back" aria-label="Volver">‹</button><span>CAPTURA GUIADA</span><span class="step-count">01 / 03</span></div>
+  <h2>Tu rostro, <em>en primer plano.</em></h2>
+  <p>Sitúa el móvil frente a tu cara con luz natural. Evita las sombras marcadas y los filtros.</p>
+  <div class="camera-frame">
+   <video id="camera-video" autoplay muted playsinline></video>
+   <div class="camera-overlay"><div class="camera-oval"></div><div class="camera-cross"></div></div>
+   <div class="camera-label">MIRA DE FRENTE · SIN FILTROS</div>
+  </div>
+  <div class="camera-controls"><button class="btn primary" id="shutter">Capturar fotografía <span>◉</span></button><button class="btn outline" id="camera-pick">Elegir otra foto <span>＋</span></button></div>
+ </div>
+</section>
+<section class="step" id="step-scan" aria-label="Escaneo visual">
+ <div class="page-head scan-page-head"><span>PREPARANDO TU PRE-EVALUACIÓN</span><span class="step-count">02 / 03</span></div>
+ <div class="scan-layout">
+   <div class="scan-visual glass">
+     <div class="scan-image-box">
+       <canvas id="scan-canvas" width="720" height="960"></canvas>
+       <canvas id="scan-overlay" width="720" height="960"></canvas>
+       <div class="scan-beam"></div><div class="scan-frame"></div>
+       <span class="scan-badge" id="scan-filter">DETECCIÓN DE ROSTRO</span>
+     </div>
+     <div class="scan-image-caption">LA FOTOGRAFÍA ORIGINAL NO SE MODIFICA NI SE ENVÍA</div>
+   </div>
+   <div class="scan-narrative">
+     <p class="eyebrow">OBSERVACIÓN VISUAL</p>
+     <h2>Una imagen, <em>muchos matices.</em></h2>
+     <p class="scan-description" id="scan-description">El modelo local está localizando los puntos de tu rostro.</p>
+     <div class="progressbar"><span id="scan-progress" style="width:7%"></span></div>
+     <div class="progress-steps" id="scan-steps">
+       <div data-phase="0" class="progress-row active"><b>01</b><span>Geometría facial con IA</span><i>·</i></div>
+       <div data-phase="1" class="progress-row"><b>02</b><span>Zoom y encuadre</span><i>·</i></div>
+       <div data-phase="2" class="progress-row"><b>03</b><span>Tonos y contrastes</span><i>·</i></div>
+       <div data-phase="3" class="progress-row"><b>04</b><span>Sombras y brillos</span><i>·</i></div>
+       <div data-phase="4" class="progress-row"><b>05</b><span>Textura y cambios locales</span><i>·</i></div>
+       <div data-phase="5" class="progress-row"><b>06</b><span>Resumen visual</span><i>·</i></div>
+     </div>
+     <p class="small-print">Los filtros de pantalla son demostrativos. Las observaciones del informe se derivan de medidas de píxeles y la geometría facial; no son diagnósticos.</p>
+     <div class="scan-error" id="scan-error" hidden><b id="scan-error-title">No se pudo analizar esta foto.</b><p id="scan-error-text"></p><button class="btn primary" id="retry-photo">Probar con otra fotografía <span>↗</span></button></div>
+   </div>
+ </div>
+</section>
+<section class="step" id="step-report" aria-label="Preevaluación visual">
+ <div class="report-wrap">
+  <div class="report-head"><div><p class="eyebrow">03 / UNA MIRADA PERSONAL</p><h2>Lo que vemos <em>en tu foto.</em></h2></div><button class="btn outline retake" id="retake-photo">Nueva foto ↺</button></div>
+  <div class="review-warning"><b>OBSERVACIÓN VISUAL PRELIMINAR</b><span>La IA reconoce las zonas del rostro. Los indicios de color y textura se estiman con procesamiento local; no identifican enfermedades ni determinan tu tipo de piel. Montse debe revisar personalmente cualquier recomendación.</span></div>
+  <div class="report-grid">
+   <div class="report-face glass">
+     <div class="report-image-wrap"><canvas id="report-canvas" width="720" height="960"></canvas><div id="report-markers"></div></div>
+     <p class="photo-caption">Rostro encuadrado automáticamente mediante puntos faciales.</p>
+     <div class="photo-actions"><button class="text-btn" id="toggle-markers">Ocultar marcadores</button><button class="text-btn" id="toggle-contrast">Ver contraste</button></div>
+   </div>
+   <div class="report-results">
+     <div class="summary glass">
+       <p class="eyebrow">UNA PRIMERA ORIENTACIÓN</p>
+       <h3 id="report-headline">Una lectura visual de tu piel</h3>
+       <p id="report-summary">Las zonas observadas se muestran a continuación.</p>
+       <div class="quality-row"><span><b id="quality-badge">Rostro localizado</b><small id="quality-note">Foto procesada localmente</small></span><span class="quality-gem">✧</span></div>
+     </div>
+     <div class="result-title"><h3>Observaciones por zona</h3><span>7 criterios visuales</span></div>
+     <div class="result-list" id="result-list"></div>
+     <div class="review-steps glass"><p class="eyebrow">EL PROCESO DE MONTSE</p><div><span class="step-bullet checked">✓</span> Observación visual de la fotografía</div><div><span class="step-bullet unchecked">2</span> Valoración personal de Montse (pendiente)</div><div><span class="step-bullet unchecked">3</span> Recomendación adaptada, tras su revisión</div></div>
+     <button class="btn primary" id="finish-report">Terminar y volver a Montse Glow <span>→</span></button>
+     <p class="small-print">El modelo no establece causas de manchas, acné, rosácea, envejecimiento ni otras afecciones. Los cambios de color pueden deberse a iluminación, filtros, maquillaje o cámara.</p>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+<input id="file-picker" type="file" accept="image/*" hidden>
+<input id="camera-picker" type="file" accept="image/*" capture="user" hidden>
+<div class="toast" id="toast" role="status" hidden></div>
+<footer>MON TSE JIMÉNEZ · EXPERIENCIA DE DEMOSTRACIÓN · DATOS LOCALES · <a href="/documentos">Documentación</a></footer>
+</body></html>
