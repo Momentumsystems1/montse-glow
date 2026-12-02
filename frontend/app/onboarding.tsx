@@ -96,11 +96,16 @@ export default function Onboarding() {
     </ScrollView>
   </View>;
 
-  const imageHeight = wide ? Math.min(height - 155, 690) : Math.max(260, Math.min(height * 0.495, 485));
+  const imageHeight = wide ? Math.min(height - 155, 690) : Math.max(245, Math.min(height * 0.43, 430));
+  const nextControl = <Pressable testID="onboarding-next-button" accessibilityRole="button" onPress={next} style={styles.nextButton}>
+    <Body style={styles.nextText}>{index === 2 ? "Descubrir la experiencia" : "Siguiente"}</Body>
+    <View style={styles.nextIcon}><Feather name="arrow-right" size={21} color="#FFFFFF"/></View>
+  </Pressable>;
+
   return <View testID="onboarding-screen" style={styles.root}>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[
       styles.scroll,
-      { paddingTop: insets.top + (wide ? 23 : 10), paddingBottom: insets.bottom + 18 },
+      { paddingTop: insets.top + (wide ? 23 : 10), paddingBottom: insets.bottom + (wide ? 18 : 110) },
     ]}>
       <View style={styles.contentMax}>
         <View style={styles.topBar}>
@@ -154,10 +159,7 @@ export default function Onboarding() {
                   style={[styles.progressItem,index===i&&styles.progressSelected]} />)}
                 <Body style={styles.counter}>0{index+1} / 03</Body>
               </View>
-              <Pressable testID="onboarding-next-button" accessibilityRole="button" onPress={next} style={styles.nextButton}>
-                <Body style={styles.nextText}>{index === 2 ? "Descubrir la experiencia" : "Siguiente"}</Body>
-                <View style={styles.nextIcon}><Feather name="arrow-right" size={21} color="#FFFFFF"/></View>
-              </Pressable>
+              {wide && nextControl}
               <Pressable testID="onboarding-documents" accessibilityRole="button" onPress={()=>router.push("/documentos")} style={styles.docs}>
                 <Feather name="shield" size={13} color="#A78C7A"/>
                 <Body style={styles.docsText}>Privacidad y condiciones de la demo</Body>
@@ -167,11 +169,15 @@ export default function Onboarding() {
         </View>
       </View>
     </ScrollView>
+    {!wide && <View style={[styles.stickyFooter, { paddingBottom: insets.bottom + 10 }]}>
+      {nextControl}
+    </View>}
   </View>;
 }
 
 const styles=StyleSheet.create({
  root:{flex:1,backgroundColor:"#FBF7F1"},
+ stickyFooter:{position:"absolute",left:0,right:0,bottom:0,paddingHorizontal:18,paddingTop:10,backgroundColor:"rgba(251,247,241,.96)",borderTopWidth:1,borderTopColor:"#E7DBD0",zIndex:20},
  scroll:{flexGrow:1,paddingHorizontal:18},
  contentMax:{width:"100%",maxWidth:1040,alignSelf:"center",flexGrow:1},
  topBar:{minHeight:57,flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12,marginBottom:15},
