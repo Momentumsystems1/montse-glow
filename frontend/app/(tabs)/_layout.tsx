@@ -81,7 +81,7 @@ function BrandTabBar({ state }: any) {
     <View style={[styles.wrap, { bottom: Math.max(insets.bottom, 12) }]} pointerEvents="box-none" testID="tab-bar">
       <Glass style={styles.bar} intensity={70}>
         <View style={styles.row} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-          {w ? <Animated.View style={[styles.pill, { width: slot - 10 }, pill]} /> : null}
+          {w ? <Animated.View style={[styles.pill, { width: slot - 8 }, pill]} /> : null}
           {state.routes.slice(0, 2).map((r: any, i: number) => item(r, i))}
           <View style={styles.item} />
           {state.routes.slice(2).map((r: any, i: number) => item(r, i + 2))}
@@ -119,12 +119,12 @@ export default function TabsLayout() {
 const useStyles = makeStyles((c) => ({
   root: { flex: 1, backgroundColor: c.surface },
   scene: { backgroundColor: c.veil },
-  wrap: { position: "absolute", left: 16, right: 16, height: 66, justifyContent: "flex-end" },
-  bar: { height: 62, borderRadius: 14, backgroundColor: c.surfaceSecondary, boxShadow: `0 6px 22px ${c.shadow}` },
+  wrap: { position: "absolute", left: 16, right: 16, height: 64, justifyContent: "flex-end" },
+  bar: { height: 64, borderRadius: 16, backgroundColor: c.glassFillStrong },
   row: { flex: 1, flexDirection: "row", alignItems: "center" },
-  item: { flex: 1, alignItems: "center", justifyContent: "center", gap: 4, height: 62 },
-  pill: { position: "absolute", left: 5, top: 7, height: 48, borderRadius: 9, backgroundColor: c.brandTertiary, borderWidth: 1, borderColor: c.border },
-  center: { position: "absolute", left: 0, right: 0, bottom: 5, alignItems: "center", gap: 0 },
-  halo: { position: "absolute", top: -22, width: 58, height: 58, borderRadius: 29, backgroundColor: c.brandPrimary },
-  plate: { width: 58, height: 58, borderRadius: 29, marginTop: -22, backgroundColor: c.surface, borderWidth: 1, borderColor: c.borderStrong, alignItems: "center", justifyContent: "center", boxShadow: `0 6px 16px ${c.glow}` },
+  item: { flex: 1, alignItems: "center", justifyContent: "center", gap: 4, height: 64 },
+  pill: { position: "absolute", left: 4, top: 8, height: 48, borderRadius: 12, backgroundColor: c.brandSecondary, borderWidth: 1, borderTopColor: c.edgeLight, borderLeftColor: c.edgeLight, borderRightColor: c.edgeMid, borderBottomColor: c.edgeGold, boxShadow: `inset 0 1px 0 ${c.innerLight}` },
+  center: { position: "absolute", left: 0, right: 0, bottom: 4, alignItems: "center", gap: 0 },
+  halo: { position: "absolute", top: -24, width: 56, height: 56, borderRadius: 28, backgroundColor: c.brandPrimary },
+  plate: { width: 56, height: 56, borderRadius: 28, marginTop: -24, backgroundColor: c.glassFillStrong, borderWidth: 1, borderTopColor: c.edgeLight, borderLeftColor: c.edgeLight, borderRightColor: c.edgeMid, borderBottomColor: c.edgeGold, alignItems: "center", justifyContent: "center", boxShadow: `inset 0 1px 0 ${c.innerLight}, 0 8px 16px ${c.glow}` },
 }));

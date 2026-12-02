@@ -21,8 +21,8 @@ function Door({ testID, img, eyebrow, title, onPress }: { testID: string; img: s
     <PressableScale testID={testID} onPress={onPress} style={s.door}>
       <Image source={{ uri: img }} style={s.doorImg} contentFit="cover" transition={300} />
       <View style={s.doorCopy}>
-        <Body style={s.doorEyebrow}>{eyebrow}</Body>
-        <View style={s.doorRow}><Body style={s.doorTitle}>{title}</Body><Feather name="arrow-right" size={16} color={c.header} /></View>
+        <View style={s.doorRow}><Body numberOfLines={1} style={s.doorEyebrow}>{eyebrow}</Body><Feather name="arrow-right" size={16} color={c.header} /></View>
+        <Body numberOfLines={2} style={s.doorTitle}>{title}</Body>
       </View>
     </PressableScale>
   );
@@ -34,7 +34,7 @@ export default function Descubre() {
   const { path } = useLocalSearchParams<{ path?: string }>();
   const doors = [
     <Door key="c" testID="discover-treatments" img={CATEGORY_PHOTOS.Faciales} eyebrow="EL CENTRO" title="Tratamientos de cabina" onPress={() => router.push("/tratamientos")} />,
-    <Door key="t" testID="discover-shop" img={CAMPAIGN_ASSETS.hyaluronic} eyebrow="LA TIENDA INTELIGENTE" title="Cosmética Montse Jiménez" onPress={() => router.push("/tienda-publica")} />,
+    <Door key="t" testID="discover-shop" img={CAMPAIGN_ASSETS.hyaluronic} eyebrow="TIENDA INTELIGENTE" title="Cosmética Montse Jiménez" onPress={() => router.push("/tienda-publica")} />,
   ];
   return (
     <View style={s.root} testID="discover-screen">
@@ -87,9 +87,9 @@ const useStyles = makeStyles(c => ({
   door: { flex: 1, gap: spacing.sm },
   doorImg: { width: "100%", aspectRatio: 0.8, backgroundColor: c.surfaceTertiary, borderRadius: radius.sm },
   doorCopy: { gap: spacing.xs },
-  doorEyebrow: { color: c.brand, fontSize: 11, letterSpacing: 1.2 },
-  doorRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.xs },
-  doorTitle: { flex: 1, color: c.header, fontSize: 15, lineHeight: 20, fontWeight: "500" },
+  doorEyebrow: { flex: 1, color: c.brand, fontSize: 11, lineHeight: 16, letterSpacing: 1.2 },
+  doorRow: { height: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.xs },
+  doorTitle: { height: 40, color: c.header, fontSize: 15, lineHeight: 20, fontWeight: "500" },
   montse: { marginTop: spacing.xxl, backgroundColor: c.header },
   portrait: { width: "100%", aspectRatio: 1 },
   montseCopy: { padding: spacing.lg, gap: spacing.md },

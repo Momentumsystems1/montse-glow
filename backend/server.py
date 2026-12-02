@@ -138,7 +138,7 @@ async def admin_user(user: dict = Depends(current_user)) -> dict:
 
 
 def public_user(u: dict) -> dict:
-    return {k: u.get(k) for k in ["id", "email", "name", "phone", "birthday", "skin_type", "concerns", "goals", "sensitivity", "skin_validated", "travel", "role", "points", "created_at"]}
+    return {k: u.get(k) for k in ["id", "email", "name", "phone", "birthday", "skin_type", "concerns", "goals", "sensitivity", "skin_validated", "skin_pre_evaluation", "travel", "role", "points", "created_at"]}
 
 
 class RegisterIn(BaseModel):

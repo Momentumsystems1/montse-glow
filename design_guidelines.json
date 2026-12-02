@@ -1,286 +1,119 @@
 {
-  "theme_decision": "Light Luxury Skincare with Bespoke Cinematic Product Environments ('Un ambiente por producto' - Haute Parfumerie & High Cosmetic Art Direction inspired by Lancôme Absolue & Génifique campaigns, tailored to Montse Jiménez Estètica). Warm marfil, champagne, bronce, and deep espresso architecture combined with distinctive backlit, liquid, and mineral atmospheres per product while preserving authentic packaging and packshots.",
-  "philosophy_and_art_direction": {
-    "core_concept": "Un ambiente por producto (One bespoke atmosphere per product)",
-    "aesthetic_duality": "Dual experience: (1) High-drama cinematic campaign tiles for the featured hero showcase (dropper/metallic golden liquid, deep nocturnal blue luminescence, rose gold mineral serum, glacial pearl glass, botanical infusion); (2) Ultra-clean, organized, luminous catalog grid with pristine packshots, crisp editorial metadata (size, name, tagline, exact price in EUR), and sharp outlined ADD TO CART buttons.",
-    "brand_authenticity_contract": "Preserve Montse Jiménez actual packaging packshots, exact prices (39€, 34€, 42€, 22€, 29€, 31€), realistic formulations and size descriptors (30ml, 50ml, 150ml, 15ml, 100ml). NO fake Lancôme logos, NO invented reviews/ratings, NO fake discount tickers.",
-    "mobile_display_target": "Designed specifically for modern mobile screens (390px iPhone standard, fluid down to 320px compact and responsive up to tablet)."
-  },
-  "product_environments": {
-    "prod-serum-c": {
-      "product_name": "Sérum Luminosidad Vitamina C",
-      "size": "30 ml",
-      "price": 39.0,
-      "tagline": "Luz pura y escudo antioxidante",
-      "environment_name": "Liquid Gold & Amber Solar Glow",
-      "atmosphere_description": "Warm amber liquid pools, concentric micro-droplets, golden refraction, suspended dropper light, and radiant sunlight rays that celebrate active Vitamin C and ferulic acid.",
-      "background_gradient": ["#2C1A0E", "#6E431B", "#D2A855", "#F7EACE"],
-      "card_accent": "#D2A855",
-      "editorial_eyebrow": "CONCENTRADO LUMINOSIDAD · 15% VIT C",
-      "mood_reference": "Lancôme Absolue golden fluid & dropper campaign",
-      "stock_atmosphere_image": "https://images.unsplash.com/photo-1518842013791-b874be246c34?crop=entropy&cs=srgb&fm=jpg&w=1080&q=85",
-      "packshot_image": "/api/media/prod-serum-c.jpg"
-    },
-    "prod-crema-hialuronica": {
-      "product_name": "Crema Hidratante Hialurónica",
-      "size": "50 ml",
-      "price": 34.0,
-      "tagline": "Hidratación profunda 24 h y reparación celular",
-      "environment_name": "Glacial Pearl & Crystalline Water Dew",
-      "atmosphere_description": "Pure crystalline dew drops, frosted pearl glass textures, soft diffused alabaster luminescence, and clean structural water ripples symbolizing deep multi-molecular hyaluronic acid.",
-      "background_gradient": ["#1B2328", "#384752", "#97B3C6", "#FAF8F5"],
-      "card_accent": "#8FAFC4",
-      "editorial_eyebrow": "BARRERA CUTÁNEA · TRIPLE HIALURÓNICO",
-      "mood_reference": "Lancôme Hydra Zen & Ice Glass editorial",
-      "stock_atmosphere_image": "https://images.unsplash.com/photo-1580802176138-8a53aa58083b?crop=entropy&cs=srgb&fm=jpg&w=1080&q=85",
-      "packshot_image": "/api/media/prod-crema-hialuronica.jpg"
-    },
-    "prod-despigmentante": {
-      "product_name": "Crema Despigmentante Anti-manchas",
-      "size": "50 ml",
-      "price": 42.0,
-      "tagline": "Corrección nocturna de manchas y tono uniforme",
-      "environment_name": "Nocturnal Deep Blue & Bioluminescent Glow",
-      "atmosphere_description": "Deep obsidian and twilight navy with directional spotlighting, micro-luminescent particles, and subtle golden highlights that evoke night-time cellular repair, niacinamide, and tranexamic acid.",
-      "background_gradient": ["#0B111A", "#131F30", "#243B5A", "#4A6E9B"],
-      "card_accent": "#4A6E9B",
-      "editorial_eyebrow": "TRATAMIENTO NOCTURNO · TRANEXÁMICO Y REGALIZ",
-      "mood_reference": "Lancôme Advanced Génifique dark blue illuminated serum",
-      "stock_atmosphere_image": "https://images.unsplash.com/photo-1776042675732-a01bda974ea0?crop=entropy&cs=srgb&fm=jpg&w=1080&q=85",
-      "packshot_image": "/api/media/prod-despigmentante.jpg"
-    },
-    "prod-gel-limpiador": {
-      "product_name": "Gel Limpiador Suave",
-      "size": "150 ml",
-      "price": 22.0,
-      "tagline": "Pureza botánica sin alterar el pH cutáneo",
-      "environment_name": "Emerald Botanical & Pure Water Froth",
-      "atmosphere_description": "Soft organic sage and muted olive atmosphere with micro-bubbles of gentle botanical lather, dew-kissed aloe vera translucency, and airy morning light.",
-      "background_gradient": ["#142017", "#2D4233", "#627D69", "#EAF0EC"],
-      "card_accent": "#5E7C67",
-      "editorial_eyebrow": "LIMPIEZA EN PROFUNDIDAD · ALOE VERA",
-      "mood_reference": "Lancôme Clarifique botanical clarity",
-      "stock_atmosphere_image": "https://images.unsplash.com/photo-1748543668687-624e058c367c?crop=entropy&cs=srgb&fm=jpg&w=1080&q=85",
-      "packshot_image": "/api/media/prod-gel-limpiador.jpg"
-    },
-    "prod-contorno": {
-      "product_name": "Contorno de Ojos Péptidos",
-      "size": "15 ml",
-      "price": 29.0,
-      "tagline": "Descongestión inmediata y firmeza periorbital",
-      "environment_name": "Rose Gold Velvet & Micro-Peptide Architecture",
-      "atmosphere_description": "Velvety warm mauve, rose gold metallic rim reflections, delicate architectural contours, and concentrated peptide drops that convey eye contour lifting and caffeine micro-circulation.",
-      "background_gradient": ["#25151A", "#4E2935", "#8E4A5E", "#F3E3E7"],
-      "card_accent": "#9F5D72",
-      "editorial_eyebrow": "MICROCIRCULACIÓN · PÉPTIDOS & CAFEÍNA",
-      "mood_reference": "Lancôme Rénergie Triple Serum violet-rose gold lighting",
-      "stock_atmosphere_image": "https://images.unsplash.com/photo-1748543668709-793b38a2810d?crop=entropy&cs=srgb&fm=jpg&w=1080&q=85",
-      "packshot_image": "/api/media/prod-contorno.jpg"
-    },
-    "prod-aceite": {
-      "product_name": "Aceite Corporal Reafirmante",
-      "size": "100 ml",
-      "price": 31.0,
-      "tagline": "Nutrición satinada tras la maderoterapia",
-      "environment_name": "Warm Terracotta Silk & Golden Botanical Oils",
-      "atmosphere_description": "Rich honeyed golden oil drapery, sun-warmed terracotta stone, rosehip petal accents, and silky amber gradients celebrating sensory ritual and skin firmness.",
-      "background_gradient": ["#2C1A10", "#5C321B", "#99582A", "#F8EADF"],
-      "card_accent": "#C47C3E",
-      "editorial_eyebrow": "RITUAL CABINA · ROSA MOSQUETA & CENTELLA",
-      "mood_reference": "Lancôme Nutrix luxury oil campaign",
-      "stock_atmosphere_image": "https://images.unsplash.com/photo-1518842013791-b874be246c34?crop=entropy&cs=srgb&fm=jpg&w=1080&q=85",
-      "packshot_image": "/api/media/prod-aceite.jpg"
-    }
-  },
-  "brand_palette": {
+  "app_name": "Montse Jiménez Estética",
+  "personality": "6 Glass / Luxe",
+  "personality_one_liner": "A high-end, luminous sanctuary combining champagne tones, deep cacao contrast, and frosted glass to evoke luxury beauty.",
+  "color": {
     "surface": "#FAF8F5",
-    "surfaceSecondary": "rgba(255, 255, 255, 0.94)",
-    "surfaceTertiary": "#EFE8DF",
-    "surfaceInverse": "#211914",
-    "onSurface": "#211914",
-    "onSurfaceSecondary": "#2C221B",
-    "onSurfaceInverse": "#FFFFFF",
-    "brand": "#8C6A3D",
-    "brandPrimary": "#D2A855",
-    "brandSecondary": "#F5E9CE",
-    "brandTertiary": "#F2EBE1",
-    "border": "#E3D8CB",
-    "borderStrong": "#C8A463",
-    "divider": "rgba(44, 34, 27, 0.10)",
-    "scrim": "rgba(26, 20, 16, 0.50)",
-    "glass": "rgba(255, 255, 255, 0.92)",
-    "glassBorder": "#FFFFFF",
-    "shadowSoft": "rgba(33, 25, 20, 0.04)",
-    "shadowMedium": "rgba(33, 25, 20, 0.08)",
-    "no_transparent_surfaces": "Dropdowns, modals, floating headers, and popovers MUST have solid or heavy backdrop (min 95% opacity) to prevent text bleed over imagery."
+    "onSurface": "#45212C",
+    "surfaceSecondary": "rgba(255, 254, 252, 0.6)",
+    "onSurfaceSecondary": "#45212C",
+    "surfaceTertiary": "rgba(239, 227, 206, 0.4)",
+    "onSurfaceTertiary": "#45212C",
+    "surfaceInverse": "#2A141A",
+    "onSurfaceInverse": "#FAF8F5",
+    "brand": "#632B38",
+    "onBrand": "#FAF8F5",
+    "brandPrimary": "#632B38",
+    "onBrandPrimary": "#FAF8F5",
+    "brandSecondary": "#D2B175",
+    "onBrandSecondary": "#45212C",
+    "brandTertiary": "#EFE3CE",
+    "onBrandTertiary": "#45212C",
+    "success": "#324C3C",
+    "onSuccess": "#FFFFFF",
+    "warning": "#86653D",
+    "onWarning": "#FFFFFF",
+    "error": "#45212C",
+    "onError": "#FFFFFF",
+    "info": "#FAF8F5",
+    "onInfo": "#45212C",
+    "border": "rgba(210, 177, 117, 0.3)",
+    "borderStrong": "rgba(210, 177, 117, 0.8)",
+    "divider": "rgba(69, 33, 44, 0.1)",
+    "muted": "rgba(69, 33, 44, 0.6)"
   },
   "typography": {
-    "fonts": {
-      "display": "Outfit",
-      "displaySemi": "OutfitSemi",
-      "displayItalic": "CormorantItalic",
-      "text": "DMSans"
-    },
-    "editorial_hierarchy": {
-      "campaign_title": {
-        "fontFamily": "OutfitSemi",
-        "fontSize": 24,
-        "lineHeight": 28,
-        "letterSpacing": -0.4,
-        "textTransform": "none"
-      },
-      "campaign_eyebrow": {
-        "fontFamily": "DMSans",
-        "fontSize": 10,
-        "letterSpacing": 2.0,
-        "textTransform": "uppercase",
-        "fontWeight": "700"
-      },
-      "catalog_product_title": {
-        "fontFamily": "OutfitSemi",
-        "fontSize": 15,
-        "lineHeight": 19,
-        "letterSpacing": -0.2
-      },
-      "catalog_size_label": {
-        "fontFamily": "DMSans",
-        "fontSize": 11,
-        "letterSpacing": 0.5,
-        "textTransform": "uppercase"
-      },
-      "catalog_price": {
-        "fontFamily": "DMSans",
-        "fontSize": 15,
-        "fontWeight": "700"
-      },
-      "outlined_button_label": {
-        "fontFamily": "DMSans",
-        "fontSize": 11,
-        "letterSpacing": 1.4,
-        "textTransform": "uppercase",
-        "fontWeight": "700"
-      }
+    "displayFontFamily": "CormorantGaramond-Regular",
+    "textFontFamily": "Geist-Regular",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
     }
   },
-  "screen_layouts": {
-    "tienda_screen": {
-      "file_path": "/app/frontend/app/(tabs)/tienda.tsx",
-      "structure": [
-        {
-          "section_id": "editorial_campaign_pager",
-          "title": "Colección de Autor · Ambientes de Cabina",
-          "description": "Horizontal swipeable pager presenting 'Un ambiente por producto'. High-drama 16:9 or 4:3 cards with layered lighting background + actual product packshot + gold typographic accents + quick 'Descubrir' action.",
-          "card_dimensions": "width: screenWidth * 0.86 (approx 320px-340px on iPhone 390px), height: 360px",
-          "layering_strategy": "Layer 1: Atmospheric background (macro fluid / bioluminescent glow / ice dew); Layer 2: Radial vignette; Layer 3: Original product packshot floating with drop shadow (0 12px 32px rgba(0,0,0,0.35)); Layer 4: Editorial typography with price badge."
-        },
-        {
-          "section_id": "category_filter_ribbon",
-          "title": "Filtros de Colección",
-          "description": "Clean pill filters (Todo, Facial, Corporal) with 44px touch targets, active state in deep espresso #211914."
-        },
-        {
-          "section_id": "lancome_style_clean_catalog_grid",
-          "title": "Catálogo Montse Jiménez",
-          "description": "Clean white/marfil 2-column product grid inspired by Lancôme's e-commerce reference. Prominent packshot on pristine ivory card, bold title, size indicator, crisp price, and full-width outlined 'AÑADIR A LA BOLSA' button with haptic tap.",
-          "column_width_calculation": "(Math.min(width, 600) - 32 - 12) / 2",
-          "card_styling": "Background #FFFFFF, 1px solid #E3D8CB border, radius 10px, packshot height colW * 0.95 with contain/cover fit on neutral ivory backdrop."
-        }
-      ]
-    },
-    "product_detail_screen": {
-      "file_path": "/app/frontend/app/producto/[id].tsx",
-      "structure": [
-        {
-          "section_id": "hero_environment_stage",
-          "height": 380,
-          "description": "Full-bleed atmospheric stage corresponding to the product's assigned environment. Subtle floating packshot layered over atmospheric background with champagne back-glow.",
-          "controls": "Floating back icon button (data-testid='product-back-button') with solid glass backing (#FFFFFF/90) and share/advisor link."
-        },
-        {
-          "section_id": "product_story_and_actives",
-          "description": "Tagline in italic Cormorant, exact price in 24px, size chip, INCI formulation transparency breakdown with Montse's cabina advice."
-        },
-        {
-          "section_id": "sticky_cart_dock",
-          "description": "Non-transparent sticky bottom bar with quantity stepper (- / +) and prominent 'Añadir a la bolsa' button."
-        }
-      ]
-    },
-    "home_screen_cosmetics_carousel": {
-      "file_path": "/app/frontend/app/(tabs)/index.tsx",
-      "section_id": "home_cosmetics_section",
-      "title": "Cosmética Montse Jiménez",
-      "description": "Refined horizontal showcase with the new atmospheric cards. Each card highlights the product packshot, environment accent color, and price."
-    }
+  "spacing": {
+    "rule": "Strict 4/8pt mathematical division. Use large exterior padding (xxl24) with precise internal gaps (md12).",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
   },
-  "interactive_components": {
-    "ProductEnvironmentTile": {
-      "component_name": "ProductEnvironmentTile",
-      "props": ["product", "environment", "onPress", "onAddToCart"],
-      "test_ids": {
-        "card": "campaign-product-card-${id}",
-        "button": "campaign-product-add-${id}"
-      }
+  "radius_tokens": {
+    "sm": 4,
+    "md": 8,
+    "lg": 12,
+    "pill": 999
+  },
+  "shadow_tier": "1",
+  "navigation": "bottom_tabs",
+  "icon_set": "Feather",
+  "glassmorphism": {
+    "enabled": "true",
+    "do's": [
+      "Wrap containers in a 1px LinearGradient for the ultra-thin, premium iPhone glass border.",
+      "Use intense blur under light champagne fills (`rgba(255, 255, 255, 0.55)`) to let the background gradient subtly show through.",
+      "Back cards with soft gold dropshadows (`shadowColor: '#D2B175', shadowOpacity: 0.1`)."
+    ],
+    "dont's": [
+      "Do not use dark opaque borders on glass cards.",
+      "Never put unreadable text over the blur; ensure `onSurface` cacao contrast."
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-blur",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
     },
-    "LancomeProductGridCard": {
-      "component_name": "LancomeProductGridCard",
-      "props": ["product", "onPress", "onAddToCart"],
-      "design_specs": {
-        "image_background": "#FBF9F6",
-        "title_lines": 2,
-        "button_style": "Outlined rectangle, 1px solid #8C6A3D, height 38px, uppercase 11px tracking-[1.2px]",
-        "hover_tap_state": "Background turns #8C6A3D, text turns #FFFFFF"
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "Home",
+      "purpose": "A lush, welcoming entry to the beauty center emphasizing appointments and the premium brand.",
+      "states": {
+        "loading": "Subtle pulsing gold gradient circle with center brand logo.",
+        "empty": "Glass container with 'No upcoming appointments', primary burdeos CTA 'Book Now'.",
+        "error": "Soft frosted glass panel with cacao text explaining the issue and a gold 'Retry' button."
       },
-      "test_ids": {
-        "card": "product-card-${id}",
-        "add_button": "add-to-cart-${id}"
-      }
-    }
-  },
-  "motion_and_gestures": {
-    "pager_snap": "Paging enabled with snapToInterval for horizontal campaign slider",
-    "pressable_scale": "Subtle 0.98 scale animation on press via PressableScale component",
-    "image_transition": "300ms fade-in transition on Expo Image",
-    "accessibility_motion": "Respect system accessibility settings; no unprompted rapid flashing."
-  },
-  "GENERAL_UI_UX_DESIGN_GUIDELINES": [
-    "No transparent backgrounds on headers, overlays, bottom navigation, or modal sheets.",
-    "Mobile-first responsive design tested for 320px to 390px viewports with adequate touch targets (minimum 44x44px).",
-    "High visual contrast: all text elements must strictly satisfy APCA / WCAG AA (>= 4.5:1 for body, >= 3:1 for large display titles).",
-    "All interactive and key informational elements MUST include kebab-case data-testid attributes for automated testing.",
-    "Zero invented reviews, ratings, or Lancôme branding. Celebrate Montse Jiménez's genuine 35-year artisan esthetic heritage."
-  ],
-  "image_urls": [
-    {
-      "category": "vitamina_c_amber_atmosphere",
-      "description": "Liquid amber gold bubbles and solar illumination for Sérum Vitamina C",
-      "url": "https://images.unsplash.com/photo-1518842013791-b874be246c34?crop=entropy&cs=srgb&fm=jpg&w=1080&q=85"
-    },
-    {
-      "category": "despigmentante_nocturnal_atmosphere",
-      "description": "Nocturnal deep blue illumination and water droplets for Crema Despigmentante",
-      "url": "https://images.unsplash.com/photo-1776042675732-a01bda974ea0?crop=entropy&cs=srgb&fm=jpg&w=1080&q=85"
-    },
-    {
-      "category": "hialuronica_glacial_atmosphere",
-      "description": "Glacial pearl water droplets on glass for Crema Hidratante Hialurónica",
-      "url": "https://images.unsplash.com/photo-1580802176138-8a53aa58083b?crop=entropy&cs=srgb&fm=jpg&w=1080&q=85"
-    },
-    {
-      "category": "gel_botanical_atmosphere",
-      "description": "Translucent viscous liquid layers for Gel Limpiador Suave",
-      "url": "https://images.unsplash.com/photo-1748543668687-624e058c367c?crop=entropy&cs=srgb&fm=jpg&w=1080&q=85"
-    },
-    {
-      "category": "contorno_rose_atmosphere",
-      "description": "Fine liquid droplets and velvety tones for Contorno de Ojos",
-      "url": "https://images.unsplash.com/photo-1748543668709-793b38a2810d?crop=entropy&cs=srgb&fm=jpg&w=1080&q=85"
+      "layout": "TechnicalBackground gradient. Full-bleed top carousel with a gradient scrim ensuring text contrast. Followed by a 2-column mathematical grid for main modules (Citas, Tienda) utilizing the exact glassCard(c) tokens."
     }
   ],
+  "images": {
+    "hero_background": {
+      "url": "https://images.unsplash.com/photo-1742540425845-8d8dabe893ca?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzV8MHwxfHNlYXJjaHwxfHxsdXh1cnklMjBiZWF1dHklMjBtb2RlbCUyMHNraW5jYXJlJTIwZ2xvd2luZyUyMGZhY2V8ZW58MHx8fHwxNzk2MTg0MTAzfDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Luxury glowing beauty model face"
+    },
+    "product_feature": {
+      "url": "https://images.unsplash.com/photo-1778451510207-24f1e204f465?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxNzV8MHwxfHNlYXJjaHwzfHxwcmVtaXVtJTIwYmVhdXR5JTIwc3BhJTIwc2tpbmNhcmV8ZW58MHx8fHwxNzk2MTg0MDk5fDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Premium skincare product display"
+    }
+  },
   "instructions_to_main_agent": [
-    "1. In `/app/frontend/app/(tabs)/tienda.tsx`: Build the dual experience: (a) Top editorial horizontal campaign slider featuring each product in its unique illuminated atmosphere ('Un ambiente por producto'), layered with the original packaging packshot and ambient glow; (b) Lancôme-inspired clean white/marfil product grid with generous packshot framing, format/size, product name, price in EUR, and sharp outlined 'AÑADIR A LA BOLSA' button.",
-    "2. In `/app/frontend/app/producto/[id].tsx`: Dynamically inject the product's bespoke environment into the hero section (gradient + background lighting texture + floating packshot), with transparent INCI breakdown and sticky buy dock.",
-    "3. In `/app/frontend/app/(tabs)/index.tsx`: Upgrade the home cosmetics showcase ('Cosmética Montse Jiménez') to use the new atmospheric product card presentation.",
-    "4. Retain all existing backend pricing, catalog schemas, and shopping cart logic without altering API contracts or adding invented reviews."
+    "Grid & Mathematical Spacing: Use the 4/8pt grid strictly. Horizontal screen padding is always xxl24 (24pt). Section vertical gaps are lg16 or xxl24. Sub-elements have sm8 or md12 gaps. Columns (e.g., 2-column grid) use a md12 gap.",
+    "Background Gradient (TechnicalBackground): Use expo-linear-gradient as root. Colors: ['#FFFEFC', '#FAF8F5', '#EFE3CE']. Stops: [0, 0.4, 1]. Optional absolute positioned blobs (width 300, height 300, blur: 100, color 'rgba(210, 177, 117, 0.15)') over the gradient.",
+    "Glass Containers (glassCard): Use 'expo-blur' (intensity 50-70) wrapped IN a 'expo-linear-gradient'. Wrapper gradient colors: ['rgba(210,177,117,0.5)', 'rgba(210,177,117,0.05)'], padding: 1px (for the thin gradient border). Inner blur container fill is 'rgba(255, 255, 255, 0.55)', borderRadius: lg12.",
+    "Buttons (Glass & Gradient): Primary Burdeos Gradient: ['#632B38', '#45212C'] with subtle boxShadow. Primary Gold Gradient: ['#D2B175', '#86653D']. Secondary Glass Button: Wrapper 1px border gradient as above, inner blur fill 'rgba(255, 255, 255, 0.3)', text cacao.",
+    "Avoid text directly over faces: Rely on gradient scrims (bottom 30% overlay mapped to surfaceInverse) or blur layers to ensure 4.5:1 text readability when layering over model/esthetic images.",
+    "Centralization: Consolidate glassCard, TechnicalBackground, Button, and Chips inside src/components/ui.tsx and src/theme.ts as per the user's constraints."
   ]
 }

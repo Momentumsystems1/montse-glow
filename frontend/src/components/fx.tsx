@@ -5,7 +5,7 @@ import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import Animated, { Easing, FadeInDown, SharedValue, interpolate, makeMutable, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
-import { fonts, radius, useTheme } from "@/src/theme";
+import { fonts, glassEdge, radius, useTheme } from "@/src/theme";
 import { TechnicalBackground } from "@/src/components/technical-background";
 
 // Desplazamiento de la pantalla activa: el fondo se mueve con él para dar profundidad.
@@ -35,7 +35,7 @@ export function Rise({ index = 0, children, style, testID }: { index?: number; c
 export function Glass({ children, style, intensity = 60, testID }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; intensity?: number; testID?: string }) {
   const { colors } = useTheme();
   return (
-    <BlurView testID={testID} intensity={intensity} tint="light" style={[{ overflow: "hidden", backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.border }, style]}>
+    <BlurView testID={testID} intensity={intensity} tint="light" style={[{ overflow: "hidden", backgroundColor: colors.glassFill, ...glassEdge(colors), boxShadow: `inset 0 1px 0 ${colors.innerLight}, 0 12px 28px ${colors.shadowBerry}` }, style]}>
       {children}
     </BlurView>
   );

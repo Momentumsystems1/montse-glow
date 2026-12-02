@@ -76,7 +76,7 @@ export type Appointment = {
 export type Product = { id: string; name: string; category: string; price: number; size: string; tagline: string; description: string; image: string; featured: boolean; stock: number; skin_types: string[]; active: boolean };
 export type Promotion = { id: string; title: string; description: string; code?: string; discount_percent: number; applies_to: string; status: string; source: string; rationale?: string; image?: string; client_ids?: string[] | null; private?: boolean };
 export type Tip = { id: string; title: string; body: string; category: string; skin_types: string[] };
-export type User = { id: string; email: string; name: string; phone?: string; birthday?: string; skin_type?: string; concerns?: string[]; goals?: string[]; sensitivity?: string; skin_validated?: boolean; travel?: { mode: string; label: string; address: string; lat: number; lon: number } | null; role: "client" | "admin"; points: number };
+export type User = { id: string; email: string; name: string; phone?: string; birthday?: string; skin_type?: string; concerns?: string[]; goals?: string[]; sensitivity?: string; skin_validated?: boolean; skin_pre_evaluation?: { analysis_id: string; text: string; focus: string[]; created_at: string; status: string } | null; travel?: { mode: string; label: string; address: string; lat: number; lon: number } | null; role: "client" | "admin"; points: number };
 
 export type RoutineStep = { id: string; title: string; how: string; product_id: string | null };
 export type DiaryEntry = { id: string; date: string; photo_path?: string | null; note?: string; feeling?: number | null; source: string };

@@ -1,36 +1,31 @@
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+import { View } from "react-native";
+import { useRouter } from "expo-router";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import Feather from "@/src/components/icon";
-import { Body, Eyebrow } from "@/src/components/ui";
-import { PrivatePhoto } from "@/src/components/skin/private-photo";
+import { FaceScan, PoseOrbit, ScanLegend } from "@/src/components/skin/face-scan";
+import { scanSession } from "@/src/skin-session";
+import { ProductPhoto } from "@/src/components/shop/product-photo";
+import { Body, Eyebrow, eur, PressableScale } from "@/src/components/ui";
 import { SkinReport, observationLabels, qualityLabels } from "@/src/skin";
-import { makeStyles, useTheme } from "@/src/theme";
+import { glassCard, makeStyles, useTheme } from "@/src/theme";
 
-const ICONS: Record<string, string> = { imperfecciones: "target", rojeces: "thermometer", manchas_tono: "sun", lineas: "trending-up", textura: "grid", brillos: "droplet" };
+const ICONS: Record<string, string> = { imperfecciones: "target", rojeces: "thermometer", ojeras: "eye", manchas_tono: "sun", lineas: "trending-up", textura: "grid", brillos: "droplet" };
 const LEVEL: Record<string, number> = { leve: 1, moderado: 2, marcado: 3 };
 const LEVEL_LABEL: Record<string, string> = { leve: "Leve", moderado: "Moderado", marcado: "Marcado" };
 const VIS_LABEL: Record<string, string> = { visible: "Observado", no_evidente: "No evidente", no_valorable: "No valorable" };
 
-const STEPS = ["Comprobando luz y nitidez", "Localizando zonas del rostro", "Observando textura y poros", "Revisando tono y manchas", "Detectando rojeces e imperfecciones", "Redactando tu informe preliminar"];
+const STEPS = ["Comprobando luz y nitidez", "Mapeando el rostro en 3D", "Localizando ojos, nariz y boca", "Observando textura y poros", "Detectando imperfecciones, rojeces y ojeras", "Redactando tu pre-evaluación"];
 
 // Animación de trabajo: el escaneo y los pasos avanzan mientras Ona genera el informe real.
 export function AnalysisProgress({ captureId }: { captureId?: string }) {
   const s = useStyles(); const { colors: c } = useTheme();
   const [done, setDone] = useState(0);
-  const scan = useSharedValue(0);
-  useEffect(() => { scan.value = withRepeat(withTiming(1, { duration: 2200, easing: Easing.inOut(Easing.quad) }), -1, true); }, [scan]);
   useEffect(() => { const t = setInterval(() => setDone(d => Math.min(d + 1, STEPS.length - 1)), 2600); return () => clearInterval(t); }, []);
-  const line = useAnimatedStyle(() => ({ top: `${scan.value * 92 + 4}%` }));
   return (
     <View style={s.card} testID="skin-analysis-progress">
-      {captureId ? <View style={s.scanBox}>
-        <PrivatePhoto id={captureId} testID="skin-progress-photo" style={StyleSheet.absoluteFill} />
-        <View style={s.scanTint} />
-        <Animated.View style={[s.scanLine, line]}><LinearGradient colors={[c.veil, c.sparkleWarm, c.veil]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} /></Animated.View>
-        {["frente", "mejilla izq.", "mejilla der.", "barbilla"].map((z, i) => <View key={z} style={[s.zoneTag, [{ top: "14%", left: "38%" }, { top: "48%", left: "8%" }, { top: "48%", right: "8%" }, { bottom: "10%", left: "38%" }][i]]}><Body size={9} weight="600" style={{ color: c.onSurfaceInverse }}>{z.toUpperCase()}</Body></View>)}
-      </View> : null}
+      {captureId ? <FaceScan captureId={captureId} geo={{}} scanning /> : null}
+      {scanSession.get(captureId)?.front ? <PoseOrbit poses={scanSession.get(captureId)!} /> : null}
       <View style={{ gap: 12 }}>
         {STEPS.map((label, i) => (
           <View key={label} style={s.stepRow} testID={`skin-progress-step-${i}`}>
@@ -39,6 +34,25 @@ export function AnalysisProgress({ captureId }: { captureId?: string }) {
           </View>
         ))}
       </View>
+    </View>
+  );
+}
+
+function Interim({ interim }: { interim: NonNullable<SkinReport["preliminary"]>["interim"] & {} }) {
+  const s = useStyles(); const { colors: c } = useTheme(); const router = useRouter(); const prod = interim.product;
+  return (
+    <View style={s.interim} testID="skin-interim-care">
+      <Eyebrow>Mientras Montse te revisa</Eyebrow>
+      {prod ? <PressableScale testID="skin-interim-product" onPress={() => router.push(`/producto/${prod.id}`)} style={s.prodRow}>
+        <ProductPhoto product={prod as any} testID="skin-interim-product-photo" style={s.prodImg} />
+        <View style={{ flex: 1, gap: 4 }}>
+          <Body size={11} weight="600" style={{ color: c.brand, letterSpacing: 1 }}>CREMA NEUTRA RECOMENDADA</Body>
+          <Body size={15} weight="600">{prod.name}</Body>
+          <Body size={12} muted>{eur(prod.price)} · Cosmética Montse Jiménez</Body>
+        </View>
+        <Feather name="chevron-right" size={16} color={c.muted} />
+      </PressableScale> : null}
+      <View style={s.warn} testID="skin-interim-advice"><Feather name="alert-circle" size={16} color={c.error} /><Body size={13} style={{ flex: 1 }}>{interim.advice}</Body></View>
     </View>
   );
 }
@@ -60,18 +74,23 @@ export function PreliminaryReport({ a }: { a: SkinReport }) {
         <View style={{ flex: 1 }}><Body size={12} weight="700" style={{ color: c.onWarning, letterSpacing: 1 }}>INFORME PRELIMINAR · PENDIENTE DE MONTSE</Body><Body size={12} style={{ color: c.onWarning }}>Resultados solo informativos hasta que Montse los revise y apruebe.</Body></View>
       </View>
 
-      <View style={s.headCard}>
-        {a.capture_id ? <PrivatePhoto id={a.capture_id} testID="skin-report-photo" style={s.thumb} /> : null}
-        <View style={{ flex: 1, gap: 4 }}>
-          <Eyebrow>Análisis de Ona</Eyebrow>
-          <Body size={12} muted>{date}</Body>
-          <View style={s.stats}>
-            <View style={s.stat}><Body style={s.statNum}>{a.quality?.score ?? "–"}%</Body><Body size={10} muted>calidad foto</Body></View>
-            <View style={s.stat}><Body style={s.statNum}>{p.zones_reviewed.length || "–"}</Body><Body size={10} muted>zonas</Body></View>
-            <View style={s.stat}><Body style={s.statNum}>{seen}/6</Body><Body size={10} muted>observados</Body></View>
-          </View>
-        </View>
+      {a.capture_id ? <View style={{ gap: 8 }}><FaceScan captureId={a.capture_id} geo={p} markers={p.markers} /><ScanLegend markers={p.markers || []} />{scanSession.get(a.capture_id)?.front ? <PoseOrbit poses={scanSession.get(a.capture_id)!} /> : null}</View> : null}
+
+      <View style={s.stats}>
+        <View style={s.stat}><Body style={s.statNum}>{a.quality?.score ?? "–"}%</Body><Body size={10} muted>calidad foto</Body></View>
+        <View style={s.stat}><Body style={s.statNum}>{p.markers?.length || "–"}</Body><Body size={10} muted>puntos</Body></View>
+        <View style={s.stat}><Body style={s.statNum}>{seen}/{p.observations.length}</Body><Body size={10} muted>observados</Body></View>
       </View>
+      <Body size={11} muted>{date}</Body>
+
+      {p.pre_evaluation ? <Animated.View entering={FadeInDown.duration(400)} style={s.pre} testID="skin-pre-evaluation">
+        <Eyebrow style={{ color: c.brandPrimary }}>Tu pre-evaluación de piel</Eyebrow>
+        <Body size={15} style={{ color: c.onSurfaceInverse, lineHeight: 22 }}>{p.pre_evaluation}</Body>
+        {p.focus?.length ? <View style={s.chips}>{p.focus.map(f => <View key={f} style={s.focusChip}><Body size={11} weight="600" style={{ color: c.header }}>{f}</Body></View>)}</View> : null}
+        <Body size={11} style={{ color: c.inverseMuted }}>Pendiente de verificación por Montse.</Body>
+      </Animated.View> : null}
+
+      {p.interim ? <Interim interim={p.interim} /> : null}
 
       <Animated.View entering={FadeInDown.duration(400)} style={s.summary}>
         <Body size={15} style={{ lineHeight: 23 }} testID="skin-preliminary-summary">{p.summary}</Body>
@@ -118,10 +137,12 @@ export function PreliminaryReport({ a }: { a: SkinReport }) {
 
 const useStyles = makeStyles(c => ({
   card: { gap: 16, padding: 16, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 4 },
-  scanBox: { height: 260, overflow: "hidden", backgroundColor: c.surfaceInverse, borderRadius: 2 },
-  scanTint: { ...StyleSheet.absoluteFillObject, backgroundColor: c.scrim, opacity: 0.35 },
-  scanLine: { position: "absolute", left: 0, right: 0, height: 3 },
-  zoneTag: { position: "absolute", paddingHorizontal: 8, paddingVertical: 4, borderWidth: 1, borderColor: c.sparkleWarm, backgroundColor: c.scrim },
+  pre: { padding: 16, gap: 12, borderRadius: 12, backgroundColor: c.header, borderWidth: 1, borderColor: c.borderStrong },
+  focusChip: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, backgroundColor: c.brandSecondary },
+  interim: { ...glassCard(c), padding: 16, gap: 12, borderRadius: 12 },
+  prodRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  prodImg: { width: 64, height: 64, borderRadius: 8 },
+  warn: { flexDirection: "row", gap: 8, alignItems: "flex-start", padding: 12, borderRadius: 8, backgroundColor: c.brandTertiary },
   stepRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 24 },
   stepDot: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: c.border, alignItems: "center", justifyContent: "center" },
   stepDone: { backgroundColor: c.success, borderColor: c.success },
@@ -129,7 +150,7 @@ const useStyles = makeStyles(c => ({
   stamp: { flexDirection: "row", gap: 12, alignItems: "center", padding: 16, backgroundColor: c.warning, borderRadius: 4 },
   headCard: { flexDirection: "row", gap: 16, alignItems: "center" },
   thumb: { width: 92, height: 112, borderRadius: 4, backgroundColor: c.surfaceTertiary },
-  stats: { flexDirection: "row", gap: 16, marginTop: 8 },
+  stats: { flexDirection: "row", justifyContent: "space-between", gap: 16 },
   stat: { gap: 0 },
   statNum: { fontSize: 22, fontWeight: "300", color: c.header },
   summary: { padding: 16, backgroundColor: c.sectionWarm, gap: 12, borderRadius: 4 },

@@ -72,6 +72,16 @@ export default function MiPielScreen() {
                   <Body size={12} muted numberOfLines={2}>{d.profile.concerns.length ? d.profile.concerns.map((c) => labelOf(CONCERNS, c)).join(" · ") : "Foto guiada, tus sensaciones y el criterio de Montse"}</Body>
                 </View>
               </View>
+              {user?.skin_pre_evaluation?.text && !user?.skin_validated ? (
+                <PressableScale testID="mi-piel-pre-evaluation" onPress={() => router.push("/prediagnostico")} style={styles.scanLink}>
+                  <Feather name="activity" size={16} color={colors.brand} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Body size={11} weight="600" style={{ color: colors.brand, letterSpacing: 1.2 }}>PRE-EVALUACIÓN · PENDIENTE DE MONTSE</Body>
+                    <Body size={12} numberOfLines={2}>{user.skin_pre_evaluation.text}</Body>
+                  </View>
+                  <Feather name="chevron-right" size={16} color={colors.muted} />
+                </PressableScale>
+              ) : null}
               <View style={styles.profileBtns}>
                 <Button testID="mi-piel-analysis-button" title="Analizar piel" icon="camera" onPress={() => router.push("/analisis")} style={styles.smallBtn} />
                 <Button testID="mi-piel-prediagnosis-button" title="Mi expediente" variant="secondary" onPress={() => router.push("/prediagnostico")} style={styles.smallBtn} />

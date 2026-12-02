@@ -1,6 +1,7 @@
 """Photo quality gate and Montse's private observation reports."""
 import asyncio
 import base64
+import io
 import json
 import logging
 import re
@@ -10,7 +11,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 import server as S
 from skin_files import MAX_BYTES, normalize_photo, store_photo, read_photo, erase_capture
-from skin_models import QualityVision, quality_result, QUALITY_PROMPT, REPORT_PROMPT, VisualReport, SubmitReview, RETENTION_DAYS
+from skin_models import CATEGORY_COUNT, QualityVision, quality_result, QUALITY_PROMPT, REPORT_PROMPT, VisualReport, SubmitReview, RETENTION_DAYS
 from skin_privacy import require_consent, audit, locks
 
 api, db = S.api, S.db
@@ -87,7 +88,19 @@ async def discard_photo(cid: str, user: dict = Depends(S.current_user)):
         await erase_capture(capture)
     return {"ok": True}
 
-def client_report(rec: dict | None):
+def image_size(image: bytes) -> dict:
+    from PIL import Image
+    with Image.open(io.BytesIO(image)) as im:
+        return {"w": im.width, "h": im.height}
+
+# Crema neutra de Montse mientras ella revisa: la elige el centro, nunca el modelo.
+NEUTRAL_CREAM = "Crema Hidratante Hialurónica"
+INTERIM_ADVICE = "Mientras Montse revisa tu piel, usa solo una limpieza suave y esta crema neutra. No empieces ni sigas otros productos activos (exfoliantes, ácidos, retinoides, despigmentantes) hasta tener su evaluación."
+
+async def interim_cream() -> dict | None:
+    return await db.products.find_one({"name": NEUTRAL_CREAM}, {"_id": 0, "id": 1, "name": 1, "image": 1, "price": 1})
+
+def client_report(rec: dict | None, cream: dict | None = None):
     if not rec:
         return None
     rep = rec.get("report") or None
@@ -95,7 +108,10 @@ def client_report(rec: dict | None):
     if rep:
         preliminary = {"summary": rep.get("client_summary") or rep.get("summary"), "zones_reviewed": rep.get("zones_reviewed") or [],
                        "limitations": rep.get("limitations") or [],
-                       "observations": [{k: o.get(k) for k in ["category", "visibility", "level", "area", "evidence"]} for o in rep.get("observations") or []]}
+                       "observations": [{k: o.get(k) for k in ["category", "visibility", "level", "area", "evidence"]} for o in rep.get("observations") or []],
+                       "face_box": rep.get("face_box"), "landmarks": rep.get("landmarks"), "zones": rep.get("zones"), "markers": rep.get("markers") or [], "image_size": rep.get("image_size"),
+                       "pre_evaluation": rep.get("pre_evaluation") or "", "focus": rep.get("focus") or [],
+                       "interim": {"product": cream, "advice": INTERIM_ADVICE} if rec.get("status") != "validated" else None}
     return {k: rec.get(k) for k in ["id", "status", "created_at", "expires_at", "quality", "stage", "schema_version", "capture_id", "answers"]} | {
         "final": rec.get("final") if rec.get("status") == "validated" else None, "preliminary": preliminary}
 
@@ -105,11 +121,14 @@ async def generate_report(aid: str, capture: dict, answers: dict):
         image = await read_photo(capture)
         await db.skin_analyses.update_one({"id": aid, "status": "generating"}, {"$set": {"stage": "observing"}})
         report = VisualReport.model_validate(await vision_json(REPORT_PROMPT, "Respuestas autodeclaradas, no evidencia visual: " + json.dumps(answers, ensure_ascii=False), image))
-        if len({o.category for o in report.observations}) != 6:
+        if len({o.category for o in report.observations}) != CATEGORY_COUNT:
             raise ValueError("Incomplete categories")
+        size = await run_in_threadpool(image_size, image)
         async with locks[capture["user_id"]]:
             await active_capture(capture["id"], capture["user_id"])
-            await db.skin_analyses.update_one({"id": aid, "status": "generating"}, {"$set": {"report": report.model_dump(), "status": "pending_review", "stage": "ready"}})
+            await db.skin_analyses.update_one({"id": aid, "status": "generating"}, {"$set": {"report": {**report.model_dump(), "image_size": size}, "status": "pending_review", "stage": "ready"}})
+            pre = {"analysis_id": aid, "text": report.pre_evaluation or report.client_summary, "focus": report.focus, "created_at": S.now_utc().isoformat(), "status": "pendiente_montse"}
+            await db.users.update_one({"id": capture["user_id"]}, {"$set": {"skin_pre_evaluation": pre}})
     except Exception as exc:
         # Never expose provider errors or fabricate observations on failure.
         logging.getLogger("skin").warning("skin report generation failed: %s: %s", type(exc).__name__, str(exc)[:300])
@@ -151,7 +170,7 @@ async def retry_report(aid: str, user: dict = Depends(S.current_user)):
 async def latest(response: Response, user: dict = Depends(S.current_user)):
     response.headers["Cache-Control"] = "no-store"
     records = await db.skin_analyses.find({"user_id": user["id"], "status": {"$ne": "deleted"}, "$or": [{"expires_at": {"$gt": S.now_utc().isoformat()}}, {"schema_version": {"$ne": 2}}]}, {"_id": 0}).sort("created_at", -1).to_list(1)
-    return client_report(records[0] if records else None)
+    return client_report(records[0] if records else None, await interim_cream())
 
 @api.get("/admin/skin-analyses")
 async def admin_reports(response: Response, admin: dict = Depends(S.admin_user)):
@@ -181,6 +200,7 @@ async def validate(aid: str, body: Validation, admin: dict = Depends(S.admin_use
         final = {"skin_type": body.skin_type, "concerns": [x for x in body.concerns if x in CONCERN_IDS], "sensitivity": body.sensitivity if body.sensitivity in ["baja", "media", "alta"] else None,
                  "note": body.note.strip(), "validated_by": admin["name"], "validated_at": S.now_utc().isoformat()}
         await db.skin_analyses.update_one({"id": aid, "status": {"$ne": "deleted"}}, {"$set": {"status": "validated", "final": final}})
+        await db.users.update_one({"id": rec["user_id"], "skin_pre_evaluation.analysis_id": aid}, {"$set": {"skin_pre_evaluation.status": "revisada_montse"}})
         if body.skin_type != "no_determinado":
             profile = {k: final[k] for k in ["skin_type", "concerns", "sensitivity"]}
             await db.users.update_one({"id": rec["user_id"]}, {"$set": {**profile, "skin_validated": True, "skin_analysis_source": rec.get("capture_id", aid)}})

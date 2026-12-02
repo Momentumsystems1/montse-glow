@@ -67,7 +67,7 @@ export function Button({ title, onPress, variant = "primary", loading, disabled,
   return (
     <PressableScale testID={testID} label={title} onPress={onPress} disabled={disabled || loading} style={[styles.btn, { backgroundColor: bg, opacity: disabled ? 0.45 : 1 }, variant === "secondary" && styles.btnBorder, variant === "ghost" && styles.btnGhost, grad && !disabled && styles.btnShadow, style]}>
       {grad ? <LinearGradient colors={grad as [string, string]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
-      {grad ? <View pointerEvents="none" style={styles.btnHighlight} /> : null}
+      {grad ? <LinearGradient pointerEvents="none" colors={[colors.btnSheenTop, colors.veil]} locations={[0, 0.55]} style={StyleSheet.absoluteFill} /> : null}
       {loading ? (
         <ActivityIndicator color={fg} />
       ) : (
@@ -197,7 +197,7 @@ export function Ona({ size = 44 }: { size?: number }) {
 export function OnaNote({ text, testID }: { text?: string; testID?: string }) {
   const { colors } = useTheme();
   return (
-    <View testID={testID || "ona-note"} style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.brandTertiary, borderRadius: radius.lg, padding: 12, borderWidth: 1, borderColor: colors.borderStrong }}>
+    <View testID={testID || "ona-note"} style={{ flexDirection: "row", alignItems: "center", gap: 12, ...glassCard(colors), backgroundColor: colors.glassFillStrong, borderRadius: radius.lg, padding: 12 }}>
       <Ona size={40} />
       <Text style={{ flex: 1, fontFamily: fonts.text, fontSize: 13, lineHeight: 18, color: colors.onBrandTertiary }}>{text || "Soy Ona, tu asistente. Mi respuesta es orientativa y no es definitiva hasta que Montse la apruebe."}</Text>
     </View>
@@ -244,21 +244,20 @@ export function isoLocal(d: Date) {
 export { DAYS, MONTHS };
 
 const useStyles = makeStyles((c) => ({
-  btn: { minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: c.surfaceInverse, overflow: "hidden", paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, alignItems: "center", justifyContent: "center" },
-  btnBorder: { ...glassCard(c), borderColor: c.border, backgroundColor: c.surfaceSecondary },
+  btn: { minHeight: 48, borderRadius: radius.lg, borderWidth: 1, borderColor: c.surfaceInverse, overflow: "hidden", paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, alignItems: "center", justifyContent: "center" },
+  btnBorder: { ...glassCard(c) },
   btnGhost: { borderColor: c.veil },
-  btnShadow: { borderColor: c.sheen, boxShadow: `0 3px 6px ${c.shadow}` },
-  btnHighlight: { position: "absolute", top: 0, left: 9, right: 9, height: 1, backgroundColor: c.sheen },
+  btnShadow: { borderTopColor: c.btnEdgeTop, borderLeftColor: c.btnEdgeTop, borderRightColor: c.btnEdgeBottom, borderBottomColor: c.btnEdgeBottom, boxShadow: `inset 0 1px 0 ${c.btnEdgeTop}, 0 8px 20px ${c.shadowBerry}` },
   btnRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, maxWidth: "100%" },
   btnText: { flexShrink: 1, fontFamily: fonts.text, fontSize: 13, lineHeight: 18, fontWeight: "600", letterSpacing: 0.4, textAlign: "center" },
-  chip: { minHeight: 44, flexShrink: 0, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, borderRadius: radius.sm, backgroundColor: c.glass, borderWidth: 1, borderColor: c.border },
-  chipSel: { backgroundColor: c.surfaceInverse, borderColor: c.surfaceInverse, boxShadow: `0 2px 4px ${c.shadow}` },
+  chip: { minHeight: 44, flexShrink: 0, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, borderRadius: radius.md, ...glassCard(c) },
+  chipSel: { backgroundColor: c.surfaceInverse, borderTopColor: c.btnEdgeTop, borderLeftColor: c.btnEdgeTop, borderRightColor: c.btnEdgeBottom, borderBottomColor: c.btnEdgeBottom, boxShadow: `inset 0 1px 0 ${c.btnEdgeTop}, 0 4px 12px ${c.shadowBerry}` },
   chipText: { fontFamily: fonts.text, fontSize: 12, color: c.onSurfaceTertiary, fontWeight: "600", letterSpacing: 0.2 },
   label: { fontFamily: fonts.text, fontSize: 11, color: c.onSurfaceTertiary, letterSpacing: 0.9, fontWeight: "600", textTransform: "uppercase" },
-  input: { minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceSecondary, paddingHorizontal: spacing.lg, fontFamily: fonts.text, fontSize: 15, color: c.onSurface },
-  inputFocused: { borderColor: c.inputFocus, backgroundColor: c.glassBorder, boxShadow: `0 0 0 2px ${c.brandTertiary}` },
-  notice: { padding: spacing.md, backgroundColor: c.brandTertiary, borderLeftWidth: 2, borderLeftColor: c.brandPrimary, borderRadius: radius.sm },
-  iconBtn: { width: 44, height: 44, borderRadius: radius.md, alignItems: "center", justifyContent: "center", ...glassCard(c) },
+  input: { minHeight: 48, borderRadius: radius.md, ...glassCard(c), backgroundColor: c.glassFillStrong, paddingHorizontal: spacing.lg, fontFamily: fonts.text, fontSize: 15, color: c.onSurface },
+  inputFocused: { borderTopColor: c.inputFocus, borderLeftColor: c.inputFocus, borderRightColor: c.inputFocus, borderBottomColor: c.inputFocus, backgroundColor: c.glassBorder, boxShadow: `0 0 0 2px ${c.brandTertiary}` },
+  notice: { padding: spacing.md, ...glassCard(c), borderLeftWidth: 2, borderLeftColor: c.brandPrimary, borderRadius: radius.md },
+  iconBtn: { width: 44, height: 44, borderRadius: radius.lg, alignItems: "center", justifyContent: "center", ...glassCard(c) },
   badge: { position: "absolute", top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: c.brandPrimary, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
   badgeText: { color: c.onBrandPrimary, fontSize: 11, fontWeight: "700", fontFamily: fonts.text },
 }));

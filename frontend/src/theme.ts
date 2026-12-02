@@ -10,7 +10,7 @@ export type ColorScheme = "light" | "dark";
 const light = {
   surface: "#FAF8F5",
   onSurface: "#30231F",
-  surfaceSecondary: "rgba(255,255,255,0.94)",
+  surfaceSecondary: "rgba(255,253,250,0.72)",
   onSurfaceSecondary: "#30231F",
   surfaceTertiary: "#F0E9DF",
   onSurfaceTertiary: "#655249",
@@ -47,8 +47,24 @@ const light = {
   veil: "rgba(250,248,245,0)",
   photoScrim: "rgba(58,31,34,0.86)",
 
-  glass: "rgba(255,255,255,0.91)",
+  glass: "rgba(255,253,250,0.66)",
   glassBorder: "#FFFFFF",
+  // Cristal tipo iPhone: relleno translúcido y canto fino en degradado (luz arriba, oro abajo).
+  glassFill: "rgba(255,253,250,0.62)",
+  glassFillStrong: "rgba(255,253,250,0.78)",
+  edgeLight: "rgba(255,255,255,0.98)",
+  edgeMid: "rgba(222,201,166,0.75)",
+  edgeGold: "rgba(176,138,84,0.55)",
+  innerLight: "rgba(255,255,255,0.85)",
+  shadowBerry: "rgba(99,43,56,0.10)",
+  bgBlush: "#F4E3DD",
+  bgPearlWarm: "#FBF6EF",
+  blobRose: "rgba(214,160,160,0.30)",
+  blobGold: "rgba(222,186,120,0.34)",
+  blobBerry: "rgba(136,80,90,0.14)",
+  btnEdgeTop: "rgba(255,255,255,0.55)",
+  btnEdgeBottom: "rgba(40,16,22,0.35)",
+  btnSheenTop: "rgba(255,255,255,0.32)",
   auroraMid: "#F1E8D8",
   glow: "rgba(212,181,117,0.25)",
   glowSoft: "rgba(231,212,179,0.32)",
@@ -100,6 +116,9 @@ export const onaMoods = {
   alive: ["#FF2E93", "#FF4D6D", "#C2415F", "#FF8A3D"], // magentas y rojos: respondiendo con energía
 };
 
+// Colores de los puntos del mapa facial por tipo de hallazgo (iguales en cualquier tema)
+export const scanColors: Record<string, string> = { imperfecciones: "#E0526B", rojeces: "#FF7A59", ojeras: "#8C7BD6", manchas_tono: "#C9963F", lineas: "#5AA9C7", textura: "#7FB59A", brillos: "#E8C45A", hud: "#8FF5FF", uv: "#8B5CFF", void: "#050307" };
+
 export const fonts = {
   display: "Outfit",
   displayItalic: "CormorantItalic",
@@ -114,8 +133,11 @@ export const radius = { sm: 4, md: 8, lg: 12, pill: 999 };
 export const typeScale = [11, 12, 13, 15, 17, 20, 22, 24, 28];
 // Espacio que ocupa la barra inferior flotante (sin contar el margen seguro)
 export const TAB_SPACE = 84;
-// Superficie técnica: borde definido, blanco frío y dos niveles de sombra contenida.
-export const glassCard = (c: ThemeColors) => ({ backgroundColor: c.glass, borderWidth: 1, borderColor: c.border, boxShadow: `0 2px 3px ${c.shadowSoft}, 0 7px 18px ${c.shadowSoft}` } satisfies ViewStyle);
+// Márgenes de pantalla y división en columnas: ancho útil = pantalla − 2·24, columnas separadas 12.
+export const layout = { screen: 24, gutter: 12, section: 24 };
+// Cristal: relleno translúcido, canto de 1 px en degradado (cada lado con su tono) y brillo interior superior.
+export const glassEdge = (c: ThemeColors) => ({ borderWidth: 1, borderTopColor: c.edgeLight, borderLeftColor: c.edgeLight, borderRightColor: c.edgeMid, borderBottomColor: c.edgeGold } satisfies ViewStyle);
+export const glassCard = (c: ThemeColors) => ({ backgroundColor: c.glassFill, ...glassEdge(c), boxShadow: `inset 0 1px 0 ${c.innerLight}, 0 1px 2px ${c.shadowSoft}, 0 12px 28px ${c.shadowBerry}` } satisfies ViewStyle);
 
 export const defaultScheme = "light" satisfies ColorScheme;
 

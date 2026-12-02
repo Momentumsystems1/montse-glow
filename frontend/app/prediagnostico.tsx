@@ -19,7 +19,7 @@ export default function PreDiagnostico() {
   const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
   const status = a?.status; const refetch = q.refetch;
   useEffect(() => { if (status !== "generating" && status !== "pending_review") return; const t = setInterval(() => { void refetch(); }, status === "generating" ? 3500 : 15000); return () => clearInterval(t); }, [status, refetch]);
-  useEffect(() => { if (status === "validated") void refresh(); }, [status, refresh]);
+  useEffect(() => { if (status === "validated" || status === "pending_review") void refresh(); }, [status, refresh]);
   if (loading) return <Loading />;
   if (!user) return <Redirect href="/login" />;
   const retry = async () => { setBusy(true); setError(""); try { await api(`/skin-analysis/${a?.id}/retry`, { method: "POST" }); await refetch(); } catch (e: any) { setError(e.message); } finally { setBusy(false); } };
