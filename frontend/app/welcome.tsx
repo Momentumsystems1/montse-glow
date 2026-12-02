@@ -2,9 +2,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HERO, WELCOME } from "@/src/brand";
-import { Body, PressableScale } from "@/src/components/ui";
 import { useAuth } from "@/src/auth";
 import { Loading } from "@/src/components/ui";
 
@@ -17,11 +15,10 @@ export default function Welcome() {
   const router = useRouter();
   const { loading } = useAuth();
   const { width, height } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
   const [imageError, setImageError] = useState(false);
   if (loading) return <Loading />;
   // Mostrar la portada de la demo también a usuarias que ya han iniciado sesión.
-  const posterWidth = Math.min(width, 560);
+  const posterWidth = Math.min(width, 560, (height * ART_WIDTH) / ART_HEIGHT);
   const posterHeight = height;
   const scale = Math.max(posterWidth / ART_WIDTH, posterHeight / ART_HEIGHT);
   const actualImageHeight = ART_HEIGHT * scale;
