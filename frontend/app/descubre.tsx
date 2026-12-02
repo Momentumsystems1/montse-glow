@@ -70,6 +70,13 @@ export default function Descubre() {
         </View>
 
         <View style={s.access}>
+          <PressableScale testID="discover-demo-documents" onPress={() => router.push("/documentos")} style={s.docsLink}>
+            <View style={{ flex: 1, gap: 5 }}>
+              <Body weight="600" size={15}>Documentación de la aplicación</Body>
+              <Body muted size={12}>Condiciones, privacidad y fotografías · borradores para revisión</Body>
+            </View>
+            <Feather name="arrow-right" size={19} color={c.brand} />
+          </PressableScale>
           <Button testID="discover-create-account" title="Crear mi espacio" icon="arrow-right" onPress={() => router.push({ pathname: "/onboarding", params: { step: "legal", path: path || "centro" } })} />
           <PressableScale testID="discover-login" onPress={() => router.push("/login")} style={s.login}><Body size={14}>¿Ya tienes cuenta? <Body size={14} weight="600" style={{ textDecorationLine: "underline" }}>Entrar</Body></Body></PressableScale>
         </View>
@@ -99,5 +106,6 @@ const useStyles = makeStyles(c => ({
   value: { flexDirection: "row", gap: spacing.md, alignItems: "flex-start" },
   valueIcon: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: c.brandPrimary, alignItems: "center", justifyContent: "center" },
   access: { padding: spacing.xl, gap: spacing.sm },
+  docsLink: { flexDirection: "row", alignItems: "center", gap: 12, padding: 18, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, borderRadius: 4, minHeight: 75, marginBottom: 8 },
   login: { minHeight: 44, alignItems: "center", justifyContent: "center" },
 }));

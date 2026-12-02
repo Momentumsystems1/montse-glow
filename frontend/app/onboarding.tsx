@@ -45,6 +45,7 @@ export default function Onboarding() {
           <Display size={32} italic style={{ color: colors.brand, marginTop: -6 }}>claros y a tu medida</Display>
           <Body muted size={14}>Para crear tu espacio necesitamos tu aceptación. Lo opcional puedes cambiarlo cuando quieras desde Cuenta › Privacidad.</Body>
         </Animated.View>
+        <Pressable testID="onboarding-demo-documents" onPress={() => router.push("/documentos")} style={s.docsLink}><Feather name="file-text" size={17} color={colors.brand} /><Body size={13} weight="600" style={{ textDecorationLine: "underline" }}>Consultar la documentación de la demo</Body><Feather name="arrow-right" size={16} color={colors.brand} /></Pressable>
         <View style={s.legalCard}><LegalConsent value={consent} onChange={setConsent} /></View>
         <Button testID="onboarding-accept-button" title="Aceptar y crear mi cuenta" icon="arrow-right" disabled={!consentReady(consent)} onPress={next} />
         <Pressable testID="onboarding-guest" onPress={() => router.push({ pathname: "/descubre", params: { path } })} style={s.guest}><Body size={13} muted>Seguir explorando sin cuenta</Body></Pressable>
@@ -90,5 +91,6 @@ const useStyles = makeStyles((c) => ({
   content: { flex: 1, paddingHorizontal: spacing.xl, justifyContent: "space-between", marginTop: -spacing.lg },
   legalBody: { paddingHorizontal: spacing.xl, paddingTop: spacing.lg, gap: spacing.lg },
   legalCard: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, padding: spacing.lg, borderRadius: 4 },
+  docsLink: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9, minHeight: 44 },
   guest: { minHeight: 44, alignItems: "center", justifyContent: "center" },
 }));
