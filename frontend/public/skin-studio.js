@@ -190,7 +190,9 @@ function updatePhase(phase){
  const filters=["none","none","contrast(1.35) saturate(.65)","contrast(1.18) saturate(1.65)","grayscale(.95) contrast(1.55)","none"];
  BY_ID("scan-filter").textContent=labels[phase];
  BY_ID("scan-description").textContent=desc[phase];
- BY_ID("scan-progress").style.width=Math.round(7+phase*18)+"%";
+ const progress = Math.round(7 + phase * 18);
+ BY_ID("scan-progress").style.width = progress + "%";
+ BY_ID("scan-meter").setAttribute("aria-valuenow", progress);
  BY_ID("scan-canvas").style.filter=filters[phase];
  const rows=[...document.querySelectorAll(".progress-row")];
  rows.forEach((row,i)=>{
@@ -319,7 +321,17 @@ function renderResults(m){
  BY_ID("skin-type-result").textContent="";
  const list=BY_ID("result-list");list.replaceChildren();
  const obs=buildObservations(m);
- obs.forEach(o=>{
+ const sampledZones = [
+  ["forehead", "leftCheek", "rightCheek"],
+  ["underLeft", "underRight", "leftCheek", "rightCheek"],
+  ["forehead", "leftCheek", "rightCheek"],
+  ["aroundLeft", "aroundRight", "leftCheek", "rightCheek"],
+  ["leftCheek", "rightCheek"],
+  ["forehead", "nose"],
+  ["forehead", "leftCheek", "rightCheek"],
+ ];
+ obs.forEach((o, index)=>{
+
   const item=document.createElement("article");item.className="result-item";
   const mark=document.createElement("div");mark.className="result-icon";mark.textContent=o.icon;
   const copy=document.createElement("div");copy.className="result-copy";
@@ -327,7 +339,24 @@ function renderResults(m){
   const name=document.createElement("strong");name.textContent=o.name;
   const badge=document.createElement("span");badge.className="result-status";badge.textContent=o.value;
   const text=document.createElement("p");text.textContent=o.detail;
-  head.append(name,badge);copy.append(head,text);item.append(mark,copy);list.append(item);
+  const control = document.createElement("button");
+  control.type = "button";
+  control.className = "zone-control";
+  control.textContent = "Ver zonas";
+  control.setAttribute("aria-label", "Ver zonas de " + o.name.toLowerCase());
+  control.setAttribute("aria-pressed", "false");
+  control.addEventListener("click", () => {
+   const active = control.getAttribute("aria-pressed") !== "true";
+   list.querySelectorAll(".zone-control").forEach(button => button.setAttribute("aria-pressed", String(active && button === control)));
+   const layer = BY_ID("report-markers");
+   layer.classList.toggle("has-selection", active);
+   layer.querySelectorAll(".marker").forEach(marker => marker.classList.toggle("is-selected", active && sampledZones[index].includes(marker.dataset.zone)));
+   if (active && !showMarkers) BY_ID("toggle-markers").click();
+   if (active && matchMedia("(max-width: 760px)").matches) {
+    BY_ID("report-canvas").scrollIntoView({ block: "nearest", behavior: "instant" });
+   }
+  });
+  head.append(name,badge);copy.append(head,text,control);item.append(mark,copy);list.append(item);
  });
  let highlights=[];
  if(m.shade>5)highlights.push("sombras en el contorno de ojos");
@@ -340,11 +369,17 @@ function renderResults(m){
  BY_ID("quality-badge").textContent="Geometría facial detectada con IA";
  BY_ID("quality-note").textContent="Interpretación estética orientativa · 7 categorías";
  const marks=BY_ID("report-markers");marks.replaceChildren();
- const zones=[["Frente",m.points.forehead],["Mejilla",m.points.leftCheek],["Mejilla",m.points.rightCheek],["Ojera",m.points.underLeft],["Ojera",m.points.underRight],["Nariz",m.points.nose]];
- zones.forEach(([label,p],i)=>{
-  const div=document.createElement("div");div.className="marker";div.style.left=(clip(p.x,.07,.93)*100)+"%";div.style.top=(clip(p.y,.07,.93)*100)+"%";
-  div.title="Zona muestreada: "+label+" (no es una lesión detectada)";
-  const b=document.createElement("span");b.textContent=String(i+1);div.append(b);marks.append(div);
+ marks.classList.remove("has-selection");
+ const zones = ["forehead", "leftCheek", "rightCheek", "underLeft", "underRight", "nose", "aroundLeft", "aroundRight"];
+ zones.forEach(zone => {
+  const p = m.points[zone];
+  if (!p) return;
+  const marker = document.createElement("span");
+  marker.className = "marker";
+  marker.dataset.zone = zone;
+  marker.style.left = (clip(p.x, .07, .93) * 100) + "%";
+  marker.style.top = (clip(p.y, .07, .93) * 100) + "%";
+  marks.append(marker);
  });
 }
 async function analyzeSource(){
@@ -378,6 +413,7 @@ async function analyzeSource(){
   }
   if(id!==runId)return;
   BY_ID("scan-progress").style.width="100%";
+  BY_ID("scan-meter").setAttribute("aria-valuenow", "100");
   renderResults(measurements);
   showMarkers=true;
   highContrast=false;

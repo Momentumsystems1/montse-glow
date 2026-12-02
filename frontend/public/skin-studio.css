@@ -61,3 +61,14 @@ h1 em,h2 em{font-family:Georgia,serif;font-weight:400;letter-spacing:-.03em;colo
 .inci-actions{display:flex;gap:10px;flex-wrap:wrap}
 .inci-results{padding-left:22px}
 .inci-results li{padding:10px 0;border-bottom:1px solid var(--border)}
+.scan-image-box{background:#271e21}
+.scan-frame{inset:5%;border-radius:16px;border-color:rgba(255,235,213,.38)}
+.scan-frame::before,.scan-frame::after{content:"";position:absolute;width:24px;height:24px;border:solid #f6dbac}
+.scan-frame::before{left:-1px;top:-1px;border-width:2px 0 0 2px;border-radius:12px 0 0}
+.scan-frame::after{right:-1px;bottom:-1px;border-width:0 2px 2px 0;border-radius:0 0 12px}
+#report-markers .marker{width:clamp(22px,6%,34px);height:auto;aspect-ratio:1;border:1px solid #fff4d8;background:rgba(255,219,153,.22);box-shadow:0 0 0 4px rgba(255,234,189,.16);animation:none;transition:opacity .2s,box-shadow .2s}
+#report-markers.has-selection .marker{opacity:.23}
+#report-markers.has-selection .marker.is-selected{opacity:1;background:rgba(255,229,173,.34);box-shadow:0 0 0 6px rgba(255,231,184,.25)}
+.zone-control{display:inline-flex;align-items:center;min-height:44px;margin-top:3px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--wine);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.zone-control[aria-pressed=true]{background:#f0e2d4}
+@media (prefers-reduced-motion:reduce){.scan-beam{animation:none;top:50%}#report-markers .marker{transition:none}}

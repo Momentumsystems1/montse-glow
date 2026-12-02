@@ -75,8 +75,8 @@
    <div class="scan-narrative">
      <p class="eyebrow">OBSERVACIÓN VISUAL</p>
      <h2>Una imagen, <em>muchos matices.</em></h2>
-     <p class="scan-description" id="scan-description">El modelo local está localizando los puntos de tu rostro.</p>
-     <div class="progressbar"><span id="scan-progress" style="width:7%"></span></div>
+     <p class="scan-description" id="scan-description" role="status">El modelo local está localizando los puntos de tu rostro.</p>
+     <div class="progressbar" id="scan-meter" role="progressbar" aria-label="Progreso del escaneo" aria-valuenow="7"><span id="scan-progress" style="width:7%"></span></div>
      <div class="progress-steps" id="scan-steps">
        <div data-phase="0" class="progress-row active"><b>01</b><span>Geometría facial con IA</span><i>·</i></div>
        <div data-phase="1" class="progress-row"><b>02</b><span>Zoom y encuadre</span><i>·</i></div>
@@ -96,8 +96,8 @@
   <div class="review-warning"><b>OBSERVACIÓN VISUAL PRELIMINAR</b><span>La IA reconoce las zonas del rostro. Los indicios de color y textura se estiman con procesamiento local; no identifican enfermedades ni determinan tu tipo de piel. Montse debe revisar personalmente cualquier recomendación.</span></div>
   <div class="report-grid">
    <div class="report-face glass">
-     <div class="report-image-wrap"><canvas id="report-canvas" width="720" height="960"></canvas><div id="report-markers"></div></div>
-     <p class="photo-caption">Rostro encuadrado automáticamente mediante puntos faciales.</p>
+     <div class="report-image-wrap"><canvas id="report-canvas" width="720" height="960"></canvas><div id="report-markers" aria-hidden="true"></div></div>
+     <p class="photo-caption">Selecciona una observación para ver las zonas que se midieron.</p>
      <div class="photo-actions"><button class="text-btn" id="toggle-markers">Ocultar marcadores</button><button class="text-btn" id="toggle-contrast">Ver contraste</button></div>
    </div>
    <div class="report-results">
