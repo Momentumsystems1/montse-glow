@@ -5,7 +5,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CATEGORY_PHOTOS } from "@/src/brand";
-import { CAMPAIGN_ASSETS, TEAM_PORTRAIT } from "@/src/brand-assets";
+import { CAMPAIGN_ASSETS } from "@/src/brand-assets";
+import { MontseShowcase } from "@/src/components/montse-showcase";
 import Feather from "@/src/components/icon";
 import { Body, Button, Eyebrow, IconButton, PressableScale } from "@/src/components/ui";
 import { makeStyles, spacing, useTheme } from "@/src/theme";
@@ -46,29 +47,16 @@ export default function Descubre() {
         <View style={{ width: 44 }} />
       </View>
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xxl }}>
-        <Animated.View entering={FadeInDown.duration(450)} style={s.intro}>
-          <Eyebrow>Descubre a tu ritmo</Eyebrow>
-          <Body style={s.title}>{"Explora sin\ncompromiso."}</Body>
-        </Animated.View>
-        <View style={s.doors}>{path === "tienda" ? doors.reverse() : doors}</View>
-
-        <View style={s.montse} testID="discover-montse">
-          <Image source={{ uri: TEAM_PORTRAIT }} style={s.portrait} contentFit="cover" contentPosition="top" transition={300} />
-          <View style={s.montseCopy}>
-            <Body style={s.lightEyebrow}>LA ESTETICISTA</Body>
-            <Body style={s.montseTitle}>{"Montse Jiménez,\nexperiencia y dedicación."}</Body>
-            <Body size={14} style={{ color: c.inverseMuted }}>Directora del centro con 35 años de experiencia. Una forma de trabajar cercana y exigente, que hoy comparte con su equipo y con su línea cosmética.</Body>
-            <View style={s.values}>
-              {VALUES.map(v => (
-                <View key={v.title} style={s.value}>
-                  <View style={s.valueIcon}><Feather name={v.icon as any} size={18} color={c.brandPrimary} /></View>
-                  <View style={{ flex: 1, gap: 2 }}><Body size={14} weight="600" style={{ color: c.onSurfaceInverse }}>{v.title}</Body><Body size={12} style={{ color: c.inverseMuted }}>{v.text}</Body></View>
-                </View>
-              ))}
-            </View>
+        <MontseShowcase context="guest" />
+        <View style={s.exploreSection}>
+          <LinearGradient colors={["#C7EBE7","#ECF7F1","#D5EBF6"]} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFill} />
+          <View style={s.exploreInner}>
+            <Eyebrow>03 / SIGUE DESCUBRIENDO</Eyebrow>
+            <Body style={s.exploreTitle}>Tu bienestar, a tu ritmo.</Body>
+            <Body muted size={13}>Tratamientos, tienda y asesoramiento en una misma experiencia.</Body>
+            <View style={s.doors}>{path === "tienda" ? doors.reverse() : doors}</View>
           </View>
         </View>
-
         <View style={s.access}>
           <PressableScale testID="discover-demo-documents" onPress={() => router.push("/documentos")} style={s.docsLink}>
             <View style={{ flex: 1, gap: 5 }}>
@@ -108,4 +96,7 @@ const useStyles = makeStyles(c => ({
   access: { padding: spacing.xl, gap: spacing.sm },
   docsLink: { flexDirection: "row", alignItems: "center", gap: 12, padding: 18, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, borderRadius: 4, minHeight: 75, marginBottom: 8 },
   login: { minHeight: 44, alignItems: "center", justifyContent: "center" },
+  exploreSection: { marginHorizontal: 12, marginTop: 16, borderRadius: 22, overflow: "hidden", backgroundColor: "#D7EBEA" },
+  exploreInner: { padding: 18, gap: 10 },
+  exploreTitle: { fontSize: 24, lineHeight: 31, color: c.header, fontWeight: "300" },
 }));

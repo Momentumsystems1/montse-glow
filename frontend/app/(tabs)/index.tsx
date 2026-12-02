@@ -15,6 +15,7 @@ import { setChosenStaff, useChosenStaff } from "@/src/chosen-staff";
 import { Celebration, Counter, Progress, Rise, useScrollDepth } from "@/src/components/fx";
 import { MemberCard } from "@/src/components/member-card";
 import { ProductPhoto } from "@/src/components/shop/product-photo";
+import { MontseShowcase } from "@/src/components/montse-showcase";
 import { BrandHeader } from "@/src/components/brand-header";
 import { HomeTools } from "@/src/components/home-tools";
 import { notificationCopy } from "@/src/notification-copy";
@@ -89,6 +90,7 @@ export default function Home() {
     <View style={styles.root}>
       <BrandHeader prefix="home" />
       <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: 20, paddingBottom: insets.bottom + TAB_SPACE + 20, gap: 24 }} refreshControl={<RefreshControl refreshing={home.isRefetching} onRefresh={refetchAll} tintColor={colors.brand} />} showsVerticalScrollIndicator={false}>
+        <MontseShowcase context="home" />
         {alert ? (
           <Rise>
             <PressableScale testID="home-alert" onPress={() => { dismiss(); if (alert.action_url) router.push(alert.action_url); }} style={styles.alert}>
@@ -101,24 +103,6 @@ export default function Home() {
             </PressableScale>
           </Rise>
         ) : null}
-
-        <Rise style={[styles.pad, { gap: 6 }]} testID="home-team">
-          <Eyebrow>¿Con quién quieres tratarte?</Eyebrow>
-          <View style={styles.team}>
-            {(team.data || []).slice(0, 3).map((s) => {
-              const active = chosenStaff ? chosenStaff === s.id : h?.professional.id === s.id;
-              return (
-                <PressableScale key={s.id} testID={`home-team-${s.id}`} selected={active} onPress={() => { setChosenStaff(s.id); router.push({ pathname: "/reservar", params: { staff: s.id } }); }} style={[styles.teamBtn, active && styles.teamOn]}>
-                  <View style={styles.teamName}>
-                    <Body size={14} weight="700" style={active ? styles.teamTextOn : undefined}>{s.name}</Body>
-                    <Feather name={active ? "check" : "arrow-right"} size={12} color={active ? colors.brandSecondary : colors.brand} />
-                  </View>
-                  <Body size={10} numberOfLines={1} style={active ? styles.teamHintOn : styles.teamHint}>{chosenStaff === s.id ? "Elegida" : h?.professional.id === s.id ? "Tu profesional" : "Reservar"}</Body>
-                </PressableScale>
-              );
-            })}
-          </View>
-        </Rise>
 
         <Rise style={[styles.pad, styles.memberSection]}>
           <Body testID="home-section-membership" style={styles.sectionLabel}>01 / TU ESPACIO</Body>
@@ -277,18 +261,6 @@ export default function Home() {
           </Rise>
         ) : null}
 
-        <Rise index={10} style={styles.section}>
-          <View style={styles.pad}><Head title="Cosmética Montse Jiménez" action="Ver todo" testID="home-see-shop" onPress={() => router.push("/(tabs)/tienda")} /></View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
-            {(products.data || []).map((p) => (
-              <PressableScale key={p.id} testID={`home-product-${p.id}`} onPress={() => router.push(`/producto/${p.id}`)} style={styles.prod}>
-                <ProductPhoto product={p} campaign testID={`home-product-image-${p.id}`} style={styles.prodImg} />
-                <Body testID={`home-product-name-${p.id}`} size={13} weight="600" numberOfLines={2}>{p.name}</Body>
-                <Body testID={`home-product-price-${p.id}`} size={12} muted>{p.size} · {eur(p.price)}</Body>
-              </PressableScale>
-            ))}
-          </ScrollView>
-        </Rise>
         <Body size={12} muted style={{ textAlign: "center" }}>35 años escuchando tu piel. No hay dos pieles iguales.</Body>
       </Animated.ScrollView>
       <Celebration fire={fire} />
