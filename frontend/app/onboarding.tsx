@@ -116,7 +116,7 @@ export default function Onboarding() {
           </Pressable>
         </View>
 
-        <View style={[styles.editorial, wide && styles.editorialWide]}>
+        <View style={[styles.editorial, wide && styles.editorialWide, wide && { height: imageHeight }]}>
           <View style={[styles.imageFrame, { height: imageHeight, backgroundColor: slide.background }, wide && styles.imageWide]}
                 testID={`onboarding-image-frame-${index}`}>
             <Image key={index} testID="onboarding-story-image" source={slide.image}
@@ -177,7 +177,7 @@ const styles=StyleSheet.create({
  topBar:{minHeight:57,flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12,marginBottom:15},
  topButton:{width:42,height:42,borderRadius:6,backgroundColor:"#FFFFFF",borderColor:"#E8DBCF",borderWidth:1,justifyContent:"center",alignItems:"center"},
  brandWrap:{alignItems:"center",flex:1},
- brand:{fontSize:12,letterSpacing:2.1,fontWeight:"650",color:"#37252B",textAlign:"center"},
+ brand:{fontSize:12,letterSpacing:2.1,fontWeight:"600",color:"#37252B",textAlign:"center"},
  brandSub:{fontSize:9,color:"#A48A74",letterSpacing:2,marginTop:4,textAlign:"center"},
  skipButton:{minWidth:56,height:40,justifyContent:"center",alignItems:"center"},
  skipText:{fontSize:10,letterSpacing:1.6,fontWeight:"700",color:"#71554D"},
@@ -186,13 +186,13 @@ const styles=StyleSheet.create({
  imageFrame:{position:"relative",width:"100%",overflow:"hidden",borderRadius:5},
  imageWide:{width:"52%",height:"100%",borderTopRightRadius:0,borderBottomRightRadius:0},
  photoTag:{position:"absolute",left:16,top:17,paddingHorizontal:10,paddingVertical:8,backgroundColor:"rgba(45,28,30,.53)",borderColor:"rgba(255,255,255,.32)",borderWidth:1},
- photoTagText:{fontSize:10,letterSpacing:1.5,color:"#FFF9F2",fontWeight:"650"},
+ photoTagText:{fontSize:10,letterSpacing:1.5,color:"#FFF9F2",fontWeight:"600"},
  photoFooter:{position:"absolute",left:16,right:16,bottom:15,flexDirection:"row",alignItems:"center",gap:10},
  photoRule:{height:1,width:31,backgroundColor:"#FCE6C8"},
  photoCaption:{fontSize:10,letterSpacing:1.4,color:"#FFF8ED",fontWeight:"600"},
  info:{gap:10,paddingHorizontal:5,paddingBottom:0,flexGrow:1},
  infoWide:{width:"48%",paddingHorizontal:46,paddingVertical:40,gap:16},
- eyebrow:{color:"#966D4C",fontSize:10,letterSpacing:2.2,fontWeight:"750"},
+ eyebrow:{color:"#966D4C",fontSize:10,letterSpacing:2.2,fontWeight:"700"},
  title:{fontSize:39,lineHeight:39.5,color:"#21191A",fontFamily:"OutfitSemi",letterSpacing:-1.9,marginTop:2},
  titleWide:{fontSize:58,lineHeight:59,letterSpacing:-2.3,marginTop:7},
  accent:{fontSize:21,lineHeight:24,color:"#9A6E51",fontFamily:"CormorantItalic"},
