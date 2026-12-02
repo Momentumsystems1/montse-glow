@@ -57,7 +57,7 @@ jobs:
       - name: Checkout Montse editorial preview
         uses: actions/checkout@v4
         with:
-          ref: preview/welcome-onboarding-20261202
+          ref: 9b88bd8d06a2e2d57e5cfc06b5d390c59f052a6a
           path: editorial-preview-src
           persist-credentials: false
       - name: Install dependencies for editorial preview
