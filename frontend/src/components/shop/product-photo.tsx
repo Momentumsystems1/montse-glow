@@ -1,20 +1,39 @@
-import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
+import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 import { Image } from "expo-image";
 import { Product } from "@/src/api";
-import { img } from "@/src/brand";
-import { productArt } from "@/src/product-art";
-import { Body } from "@/src/components/ui";
-import { makeStyles, useTheme } from "@/src/theme";
+import { makeStyles } from "@/src/theme";
 
-export function ProductPhoto({ product, campaign = false, style, testID }: { product: Product; campaign?: boolean; style?: StyleProp<ViewStyle>; testID: string }) {
-  const s = useStyles(); const { colors } = useTheme();
-  const uri = campaign ? productArt(product).campaign : img(product.image);
-  const [fallback, setFallback] = useState(false); const [failed, setFailed] = useState(false); const [loaded, setLoaded] = useState(false);
-  useEffect(() => { setFallback(false); setFailed(false); setLoaded(false); }, [uri]);
+// Imágenes locales de la colección de demostración: no dependen de la API de medios.
+// Los seis productos del catálogo se repiten en tres colecciones de muestra.
+// Estas imágenes son composiciones conceptuales y pueden sustituirse por fotografías finales.
+const PRODUCT_IMAGES: Record<string, number> = {
+  "prod-serum-c.jpg": require("../../../assets/montse-v1/product-gold.jpg"),
+  "prod-crema-hialuronica.jpg": require("../../../assets/montse-v1/product-cream.jpg"),
+  "prod-despigmentante.jpg": require("../../../assets/montse-v1/product-rose.jpg"),
+  "prod-gel-limpiador.jpg": require("../../../assets/montse-v1/product-aqua.jpg"),
+  "prod-contorno.jpg": require("../../../assets/montse-v1/product-blue.jpg"),
+  "prod-aceite.jpg": require("../../../assets/montse-v1/product-green.jpg"),
+};
+const FALLBACK = require("../../../assets/montse-v1/product-cream.jpg");
+
+export function ProductPhoto({ product, campaign = false, style, testID }: {
+  product: Product;
+  campaign?: boolean;
+  style?: StyleProp<ViewStyle>;
+  testID: string;
+}) {
+  const s = useStyles();
+  const key = product.image?.split("?")[0]?.split("/").pop()?.toLowerCase() || "";
+  const source = PRODUCT_IMAGES[key] || FALLBACK;
+
   return <View style={[s.root, style]}>
-    {failed || !uri ? <View style={s.center}><Body testID={`${testID}-unavailable`} size={12} muted>Imagen no disponible</Body></View> : <Image testID={testID} accessibilityLabel={product.name} source={{ uri: fallback ? img(product.image) : uri }} style={StyleSheet.absoluteFill} contentFit={campaign && !fallback ? "cover" : "contain"} transition={220} cachePolicy="memory-disk" onLoad={() => setLoaded(true)} onError={() => { if (campaign && !fallback) setFallback(true); else setFailed(true); }} />}
-    {!loaded && !failed && !!uri && <View pointerEvents="none" style={s.center}><ActivityIndicator size="small" color={colors.brand} /></View>}
+    <Image testID={testID} accessibilityLabel={product.name}
+      source={source} style={StyleSheet.absoluteFill}
+      contentFit="cover" contentPosition="center"
+      transition={180} cachePolicy="memory-disk" />
   </View>;
 }
-const useStyles = makeStyles(c => ({ root: { overflow: "hidden", backgroundColor: c.surfaceSecondary }, center: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" } }));
+
+const useStyles = makeStyles(c => ({
+  root: { overflow: "hidden", backgroundColor: c.surfaceSecondary },
+}));
