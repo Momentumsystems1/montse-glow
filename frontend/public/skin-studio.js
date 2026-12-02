@@ -4,6 +4,14 @@
    The user's picture is not transmitted, persisted or sent to external APIs.
 */
 const ROOT = location.pathname.startsWith("/montse-glow/editorial/") ? "/montse-glow/editorial/" : (location.hostname.includes("raw.githack.com") ? "https://momentum-systems-montse.vercel.app/descubre" : "/descubre");
+// GitHub Pages serves an SPA without automatic rewrites. Keep Safari's Back button
+// and the header brand inside the same verified editorial experience.
+if (location.pathname.startsWith("/montse-glow/editorial/")) {
+  const logo = document.querySelector("header .brand");
+  if (logo) logo.setAttribute("href", ROOT);
+  history.pushState({ montseStudioBackGuard: true }, "", location.href);
+  window.addEventListener("popstate", () => { window.location.replace(ROOT); });
+}
 const VISION_MODULE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/vision_bundle.mjs";
 const VISION_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm";
 const VISION_MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
