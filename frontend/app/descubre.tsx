@@ -55,7 +55,7 @@ export default function Descubre() {
             <Body style={s.preevalTitle}>Una primera mirada a tu piel.</Body>
             <Body size={13} muted>Abre tu cámara, acerca el rostro y descubre cambios de color, sombras y textura con visión artificial y procesamiento local.</Body>
             <View style={s.preevalBadge}><Feather name="eye" size={16} color="#47656B" /><Body size={12} weight="600" style={{ color: "#47656B" }}>Informe de ejemplo · sin diagnóstico</Body></View>
-            <PressableScale testID="discover-open-pre-evaluation" label="Analizar mi fotografía en el móvil" onPress={() => Platform.OS === "web" ? window.location.assign("/skin-studio.html") : Linking.openURL("https://momentum-systems-montse.vercel.app/skin-studio.html")} style={s.preevalButton}>
+            <PressableScale testID="discover-open-pre-evaluation" label="Analizar mi fotografía en el móvil" onPress={() => Platform.OS === "web" ? window.location.assign(window.location.pathname.startsWith("/montse-glow/editorial") ? "/montse-glow/editorial/skin-studio.html" : "/skin-studio.html") : Linking.openURL("https://momentum-systems-montse.vercel.app/skin-studio.html")} style={s.preevalButton}>
               <Body size={14} weight="600" style={{ color: "#FFFDF7" }}>Iniciar análisis con mi foto</Body>
               <Feather name="arrow-right" size={19} color="#FFFDF7" />
             </PressableScale>

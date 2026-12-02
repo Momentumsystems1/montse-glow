@@ -3,7 +3,7 @@
    Observations: transparent color/contrast/texture heuristics, NOT medical diagnosis.
    The user's picture is not transmitted, persisted or sent to external APIs.
 */
-const ROOT = location.hostname.includes("raw.githack.com") ? "https://momentum-systems-montse.vercel.app/descubre" : "/descubre";
+const ROOT = location.pathname.startsWith("/montse-glow/editorial/") ? "/montse-glow/editorial/" : (location.hostname.includes("raw.githack.com") ? "https://momentum-systems-montse.vercel.app/descubre" : "/descubre");
 const VISION_MODULE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/vision_bundle.mjs";
 const VISION_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm";
 const VISION_MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";

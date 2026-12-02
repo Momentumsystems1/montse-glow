@@ -71,7 +71,7 @@ export default function Onboarding() {
   const next = () => index < SLIDES.length - 1 ? setIndex(index + 1) : enter();
   const scan = () => {
     if (Platform.OS === "web") {
-      window.location.assign("/skin-studio.html");
+      window.location.assign(window.location.pathname.startsWith("/montse-glow/editorial") ? "/montse-glow/editorial/skin-studio.html" : "/skin-studio.html");
     } else {
       Linking.openURL("https://momentum-systems-montse.vercel.app/skin-studio.html");
     }
