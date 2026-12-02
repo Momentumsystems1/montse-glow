@@ -91,6 +91,21 @@ jobs:
           mkdir -p frontend/dist/editorial
           cp -a editorial-preview-src/frontend/dist/. frontend/dist/editorial/
           touch frontend/dist/editorial/.nojekyll
+      - name: Safe navigation fallback for direct links and Safari back
+        run: |
+          cat > frontend/dist/404.html <<'EOF'
+          <!doctype html>
+          <html lang="es"><meta charset="utf-8"><title>Montse Jiménez</title>
+          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <script>
+          var target = location.pathname.startsWith("/montse-glow/editorial/") ? "/montse-glow/editorial/" : "/montse-glow/";
+          location.replace(target);
+          </script>
+          <body style="font-family:Arial,sans-serif;background:#fbf7f1;color:#4b2735;padding:30px">
+          <p>Regresar a la experiencia de Montse Jiménez.</p>
+          <a href="/montse-glow/editorial/">Volver a la demo</a>
+          </body></html>
+          EOF
       - name: Disable Jekyll
         run: touch frontend/dist/.nojekyll
       - name: Configure GitHub Pages
